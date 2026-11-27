@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../widgets/ganapati_badge.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,6 +10,7 @@ import '../font_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/achievement_localizations.dart';
 import '../widgets/sound_settings.dart';
+import '../widgets/notification_settings.dart';
 import '../services/font_service.dart';
 import '../services/google_auth_service.dart';
 import '../services/notification_service.dart';
@@ -301,7 +303,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  CircleAvatar(
+                  FestivalProfilePhoto(enabled: isGoogle, diameter: 80, child: CircleAvatar(
                     radius: 40,
                     backgroundColor: colorScheme.primaryContainer,
                     // Strict check: must be Google user AND have a non-null, non-empty photo URL
@@ -320,7 +322,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             color: colorScheme.primary,
                           )
                         : null,
-                  ),
+                  )),
                   const SizedBox(height: 16),
                   Text(
                     isGuest
@@ -485,6 +487,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const Divider(height: 1),
                 const SoundSettings(),
+                if (NotificationService.isSupported) ...[
+                  const Divider(height: 1),
+                  const NotificationSettings(),
+                ],
               ],
             ),
           ),
@@ -603,40 +609,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
           contentPadding: const EdgeInsets.only(top: 12, bottom: 12),
           content: SizedBox(
             width: double.maxFinite,
-            child: ListView(
-              shrinkWrap: true,
-              children: [
-                for (final language in LanguageProvider.languages)
-                  RadioListTile<String>(
-                    value: language.code,
-                    groupValue: currentLanguage,
-                    title: Text(language.nativeName),
-                    subtitle: LanguageProvider.isUiAvailable(language.code)
-                        ? null
-                        : Text(
-                            localizations.accountWelcomeTranslationNotAvailable,
-                          ),
-                    secondary: Text(
-                      language.flag,
-                      style: const TextStyle(fontSize: 24),
+            child: RadioGroup<String>(
+              groupValue: currentLanguage,
+              onChanged: (value) async {
+                if (value == null || !LanguageProvider.isUiAvailable(value)) {
+                  return;
+                }
+                await context.read<LanguageProvider>().changeLanguage(value);
+                if (NotificationService.isSupported) {
+                  await NotificationService.instance.scheduleDailyNotifications(
+                    languageCode: value,
+                  );
+                }
+                if (!dialogContext.mounted) return;
+                Navigator.pop(dialogContext);
+              },
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final language in LanguageProvider.languages)
+                    RadioListTile<String>(
+                      value: language.code,
+                      enabled: LanguageProvider.isUiAvailable(language.code),
+                      title: Text(language.nativeName),
+                      subtitle: LanguageProvider.isUiAvailable(language.code)
+                          ? null
+                          : Text(
+                              localizations
+                                  .accountWelcomeTranslationNotAvailable,
+                            ),
+                      secondary: Text(
+                        language.flag,
+                        style: const TextStyle(fontSize: 24),
+                      ),
                     ),
-                    onChanged: LanguageProvider.isUiAvailable(language.code)
-                        ? (value) async {
-                            if (value != null) {
-                              await context
-                                  .read<LanguageProvider>()
-                                  .changeLanguage(value);
-                              await NotificationService.instance
-                                  .scheduleDailyNotifications(
-                                    languageCode: value,
-                                  );
-                              if (!dialogContext.mounted) return;
-                              Navigator.pop(dialogContext);
-                            }
-                          }
-                        : null,
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         );

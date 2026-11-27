@@ -31,9 +31,7 @@ class ReferralProfile {
 }
 
 class ReferralService {
-  ReferralService({FirebaseAuth? auth, FirebaseFirestore? firestore})
-    : _auth = auth,
-      _firestore = firestore;
+  ReferralService({this._auth, this._firestore});
 
   final FirebaseAuth? _auth;
   final FirebaseFirestore? _firestore;
@@ -60,11 +58,12 @@ class ReferralService {
       _user!.emailVerified;
 
   String get _uid {
-    if (!isSignedIn)
+    if (!isSignedIn) {
       throw FirebaseAuthException(
         code: 'requires-google-sign-in',
         message: 'Sign in with Google to use referrals.',
       );
+    }
     return _user!.uid;
   }
 
@@ -124,8 +123,9 @@ class ReferralService {
 
   Future<ReferralProfile> redeem(String input) async {
     final code = normalizeCode(input);
-    if (code == null)
+    if (code == null) {
       throw const FormatException('Enter a valid DEV referral code.');
+    }
     final uid = _uid;
     await getProfile();
     return _db.runTransaction<ReferralProfile>(
@@ -136,13 +136,15 @@ class ReferralService {
         final account = await transaction.get(accountRef);
         final invitation = await transaction.get(codeRef);
         final existingClaim = await transaction.get(claimRef);
-        if (!invitation.exists)
+        if (!invitation.exists) {
           throw const FormatException('This referral code was not found.');
+        }
         final owner = invitation.data()!['ownerUid'] as String;
-        if (owner == uid)
+        if (owner == uid) {
           throw const FormatException(
             'You cannot redeem your own referral code.',
           );
+        }
         if (existingClaim.exists || account.data()?['referredBy'] != null) {
           throw const FormatException(
             'This account has already redeemed a referral code.',

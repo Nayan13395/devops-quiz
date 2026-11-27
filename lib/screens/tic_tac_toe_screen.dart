@@ -4,6 +4,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
+import '../widgets/game_board_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/point_service.dart';
@@ -278,7 +280,9 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final finished = _winner != null || _draw;
 
@@ -296,139 +300,134 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(20),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 440),
-                    child: Column(
-                      children: [
-                        SegmentedButton<_TicTacToeMode>(
-                          segments: [
-                            ButtonSegment(
-                              value: _TicTacToeMode.computer,
-                              label: Text(gameL10n(context).gameUiVsComputer),
-                              icon: const Icon(Icons.smart_toy_outlined),
-                            ),
-                            ButtonSegment(
-                              value: _TicTacToeMode.local,
-                              label: Text(gameL10n(context).gameUi2Players),
-                              icon: const Icon(Icons.people_outline_rounded),
-                            ),
-                          ],
-                          selected: {_mode},
-                          onSelectionChanged: (selection) {
-                            setState(() => _mode = selection.first);
-                            _resetBoard();
-                          },
-                        ),
-                        const SizedBox(height: 22),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            _Score(
-                              label: _mode == _TicTacToeMode.computer
-                                  ? GamePlayerNames.playerOne(
-                                      fallback: gameL10n(context).gameUiYou,
-                                    )
-                                  : GamePlayerNames.signedInFirstName ?? 'X',
-                              score: _xWins,
-                              color: colors.primary,
-                            ),
-                            const SizedBox(width: 28),
-                            _Score(
-                              label: gameL10n(context).gameUiDraws,
-                              score: _draws,
-                              color: colors.onSurfaceVariant,
-                            ),
-                            const SizedBox(width: 28),
-                            _Score(
-                              label: _mode == _TicTacToeMode.computer
-                                  ? 'CPU'
-                                  : GamePlayerNames.signedInFirstName == null
-                                  ? 'O'
-                                  : gameL10n(context).gameUiPlayer2,
-                              score: _oWins,
-                              color: colors.tertiary,
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 24),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 180),
-                          child: Text(
-                            _status,
-                            key: ValueKey(_status),
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        AspectRatio(
-                          aspectRatio: 1,
-                          child: GridView.builder(
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: 9,
-                            gridDelegate:
-                                const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  crossAxisSpacing: 8,
-                                  mainAxisSpacing: 8,
-                                ),
-                            itemBuilder: (context, index) {
-                              final marker = _board[index];
-                              return Semantics(
-                                button: true,
-                                label: gameL10n(context).gameUiCell(
-                                  (index + 1).toString(),
-                                  (marker == null ? '' : ': $marker')
-                                      .toString(),
-                                ),
-                                child: Material(
-                                  color: marker == null
-                                      ? colors.surfaceContainerHighest
-                                      : marker == 'X'
-                                      ? colors.primaryContainer
-                                      : colors.tertiaryContainer,
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: InkWell(
-                                    key: ValueKey('tic-tac-toe-cell-$index'),
-                                    borderRadius: BorderRadius.circular(16),
-                                    onTap: finished ? null : () => _play(index),
-                                    child: Center(
-                                      child: AnimatedSwitcher(
-                                        duration: const Duration(
-                                          milliseconds: 140,
-                                        ),
-                                        child: Text(
-                                          marker ?? '',
-                                          key: ValueKey(marker),
-                                          style: TextStyle(
-                                            fontSize: 44,
-                                            fontWeight: FontWeight.w800,
-                                            color: marker == 'X'
-                                                ? colors.primary
-                                                : colors.tertiary,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton.icon(
-                          onPressed: _resetBoard,
-                          icon: const Icon(Icons.replay_rounded),
-                          label: Text(gameL10n(context).gameUiPlayAgain),
-                        ),
-                      ],
+              child: GameBoardLayout(
+                maxBoardWidth: 440,
+                padding: const EdgeInsets.all(20),
+                header: [
+                  SegmentedButton<_TicTacToeMode>(
+                    segments: [
+                      ButtonSegment(
+                        value: _TicTacToeMode.computer,
+                        label: Text(gameL10n(context).gameUiVsComputer),
+                        icon: const Icon(Icons.smart_toy_outlined),
+                      ),
+                      ButtonSegment(
+                        value: _TicTacToeMode.local,
+                        label: Text(gameL10n(context).gameUi2Players),
+                        icon: const Icon(Icons.people_outline_rounded),
+                      ),
+                    ],
+                    selected: {_mode},
+                    onSelectionChanged: (selection) {
+                      setState(() => _mode = selection.first);
+                      _resetBoard();
+                    },
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _Score(
+                        label: _mode == _TicTacToeMode.computer
+                            ? GamePlayerNames.playerOne(
+                                fallback: gameL10n(context).gameUiYou,
+                              )
+                            : GamePlayerNames.signedInFirstName ?? 'X',
+                        score: _xWins,
+                        color: colors.primary,
+                      ),
+                      const SizedBox(width: 28),
+                      _Score(
+                        label: gameL10n(context).gameUiDraws,
+                        score: _draws,
+                        color: colors.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 28),
+                      _Score(
+                        label: _mode == _TicTacToeMode.computer
+                            ? 'CPU'
+                            : GamePlayerNames.signedInFirstName == null
+                            ? 'O'
+                            : gameL10n(context).gameUiPlayer2,
+                        score: _oWins,
+                        color: colors.tertiary,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 180),
+                    child: Text(
+                      _status,
+                      key: ValueKey(_status),
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                ],
+                boardBuilder: (width) => AspectRatio(
+                  aspectRatio: 1,
+                  child: GridView.builder(
+                    padding: EdgeInsets.zero,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: 9,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
+                    itemBuilder: (context, index) {
+                      final marker = _board[index];
+                      return Semantics(
+                        button: true,
+                        label: gameL10n(context).gameUiCell(
+                          (index + 1).toString(),
+                          (marker == null ? '' : ': $marker').toString(),
+                        ),
+                        child: Material(
+                          color: marker == null
+                              ? colors.surfaceContainerHighest
+                              : marker == 'X'
+                              ? colors.primaryContainer
+                              : colors.tertiaryContainer,
+                          borderRadius: BorderRadius.circular(16),
+                          child: InkWell(
+                            key: ValueKey('tic-tac-toe-cell-$index'),
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: finished ? null : () => _play(index),
+                            child: Center(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 140),
+                                child: Text(
+                                  marker ?? '',
+                                  key: ValueKey(marker),
+                                  style: TextStyle(
+                                    fontSize: 44,
+                                    fontWeight: FontWeight.w800,
+                                    color: marker == 'X'
+                                        ? colors.primary
+                                        : colors.tertiary,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
+                controls: [
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
+                    onPressed: _resetBoard,
+                    icon: const Icon(Icons.replay_rounded),
+                    label: Text(gameL10n(context).gameUiPlayAgain),
+                  ),
+                ],
               ),
             ),
     );

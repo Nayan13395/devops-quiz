@@ -28,6 +28,10 @@ class LudoGameScreen extends StatefulWidget {
 class _LudoGameScreenState extends State<LudoGameScreen>
     with WidgetsBindingObserver {
   LudoController? _controller;
+  Timer? _autoMoveTimer;
+  bool _paused = false;
+  bool _inForeground = true;
+  bool _dialogOpen = false;
   bool _rewarded = false;
   bool _matchRecorded = false;
   String _matchId = LudoMatchHistoryService.createMatchId();
@@ -48,16 +52,24 @@ class _LudoGameScreenState extends State<LudoGameScreen>
     if (!mounted) return;
     _rewarded = saved?.rewarded ?? false;
     _matchId = saved?.matchId ?? LudoMatchHistoryService.createMatchId();
-    final bots = saved?.botPlayers ?? {1, 2, 3};
+    _paused = saved?.paused ?? false;
     final players = _withSignedInPlayerName(
       saved?.state.players ?? _players(4, true),
     );
+    final bots = (saved?.autoPlay ?? false)
+        ? {
+            for (int seat = 0; seat < players.length; seat++)
+              if (players[seat].name != ludoInactiveSeatName) seat,
+          }
+        : saved?.botPlayers ?? {1, 2, 3};
     final controller = _createController(players, bots);
     if (saved != null) {
       controller.restore(saved.state.copyWith(players: players));
     }
     controller.addListener(_onChanged);
     setState(() => _controller = controller);
+    _updatePlayback();
+    _maybeAutoMove();
     if (migrateTwoPlayers) await _save();
     if (controller.state.isFinished) {
       unawaited(_recordMatch(controller.state.winners));
@@ -155,6 +167,8 @@ class _LudoGameScreenState extends State<LudoGameScreen>
       botPlayers: {for (final seat in saved.botPlayers) seat == 1 ? 2 : seat},
       rewarded: saved.rewarded,
       matchId: saved.matchId,
+      autoPlay: saved.autoPlay,
+      paused: saved.paused,
     );
   }
 
@@ -167,7 +181,11 @@ class _LudoGameScreenState extends State<LudoGameScreen>
     return [
       for (int seat = 0; seat < players.length; seat++)
         LudoPlayer(
-          name: seat == 0 && name != null ? name : players[seat].name,
+          // Only the untouched default is replaced, so a name typed by the
+          // player is never overwritten by the account name.
+          name: seat == 0 && name != null && players[seat].name == 'You'
+              ? name
+              : players[seat].name,
           color: _currentLudoColour(players[seat].color),
         ),
     ];
@@ -213,6 +231,91 @@ class _LudoGameScreenState extends State<LudoGameScreen>
     if (!mounted) return;
     setState(() {});
     if (!_controller!.isAnimating) unawaited(_save());
+    _maybeAutoMove();
+  }
+
+  Widget _playerAutoSwitch(LudoController controller, int seat) {
+    final player = controller.state.players[seat];
+    final name = gamePlayerName(context, player.name);
+    final label = '${gameL10n(context).gameUiAutoPlay}: $name';
+    return Expanded(
+      child: Tooltip(
+        message: label,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white),
+            ),
+            Semantics(
+              label: label,
+              child: Switch(
+                key: ValueKey('ludo-auto-play-$seat'),
+                value: controller.isBot(seat),
+                activeTrackColor: player.color,
+                onChanged: controller.state.isFinished
+                    ? null
+                    : (enabled) => controller.setBot(seat, enabled),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _togglePause() {
+    final controller = _controller;
+    if (controller == null || controller.state.isFinished) return;
+    _autoMoveTimer?.cancel();
+    setState(() => _paused = !_paused);
+    _updatePlayback();
+  }
+
+  void _updatePlayback() {
+    final controller = _controller;
+    if (controller == null) return;
+    if (_paused || !_inForeground || _dialogOpen) {
+      _autoMoveTimer?.cancel();
+      controller.pause();
+    } else {
+      controller.resume();
+    }
+  }
+
+  Future<T?> _showGameDialog<T>(WidgetBuilder builder) async {
+    _dialogOpen = true;
+    _updatePlayback();
+    try {
+      return await showDialog<T>(context: context, builder: builder);
+    } finally {
+      _dialogOpen = false;
+      if (mounted) _updatePlayback();
+    }
+  }
+
+  // A turn with exactly one possible move needs no decision from the player.
+  void _maybeAutoMove() {
+    final controller = _controller;
+    if (controller == null ||
+        (_autoMoveTimer?.isActive ?? false) ||
+        !controller.canSelectPiece ||
+        controller.state.legalMoves.length != 1) {
+      return;
+    }
+    final pieceId = controller.state.legalMoves.single.pieceId;
+    _autoMoveTimer = Timer(const Duration(milliseconds: 450), () {
+      if (!mounted || controller != _controller) return;
+      if (!controller.canSelectPiece ||
+          controller.state.legalMoves.length != 1 ||
+          controller.state.legalMoves.single.pieceId != pieceId) {
+        return;
+      }
+      unawaited(controller.selectPiece(pieceId));
+    });
   }
 
   Future<void> _save() async {
@@ -223,6 +326,7 @@ class _LudoGameScreenState extends State<LudoGameScreen>
         controller,
         rewarded: _rewarded,
         matchId: _matchId,
+        paused: _paused,
       );
     } catch (error) {
       debugPrint('Ludo save failed: $error');
@@ -231,14 +335,9 @@ class _LudoGameScreenState extends State<LudoGameScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final controller = _controller;
-    if (controller == null) return;
-    if (state == AppLifecycleState.resumed) {
-      controller.resume();
-    } else {
-      controller.pause();
-      unawaited(_save());
-    }
+    _inForeground = state == AppLifecycleState.resumed;
+    _updatePlayback();
+    if (!_inForeground) unawaited(_save());
   }
 
   void _onGameFinished(List<int> winnersInOrder) {
@@ -288,9 +387,8 @@ class _LudoGameScreenState extends State<LudoGameScreen>
   Future<void> _showMatchStats() async {
     final stats = await LudoMatchHistoryService.loadStats();
     if (!mounted) return;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
+    await _showGameDialog<void>(
+      (context) => AlertDialog(
         title: Text(gameL10n(context).gameUiLudoMatchStats),
         content: stats.isEmpty
             ? Text(gameL10n(context).gameUiNoCompletedMatchesYet)
@@ -345,43 +443,71 @@ class _LudoGameScreenState extends State<LudoGameScreen>
   Future<void> _newGame() async {
     final old = _controller;
     if (old == null) return;
-    old.pause();
     int count = _isTwoPlayerOppositeGame(old.state.players)
         ? 2
         : old.state.players.length;
-    bool bots = old.botPlayers.isNotEmpty;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
+    bool bots = old.botPlayers.any((seat) => seat != 0);
+    final oldFirstName = old.state.players[0].name;
+    final nameFields = [
+      for (int slot = 0; slot < 4; slot++)
+        TextEditingController(
+          text: slot == 0 && oldFirstName != 'You' ? oldFirstName : '',
+        ),
+    ];
+    final confirmed = await _showGameDialog<bool>(
+      (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
           title: Text(gameL10n(context).gameUiNewLudoGame),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 2, label: Text('2')),
-                  ButtonSegment(value: 3, label: Text('3')),
-                  ButtonSegment(value: 4, label: Text('4')),
-                ],
-                selected: {count},
-                onSelectionChanged: (selection) =>
-                    update(() => count = selection.single),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(gameL10n(context).gameUiBotOpponents),
-                value: bots,
-                onChanged: (value) => update(() => bots = value),
-              ),
-              if (old.state.rollCount > 0)
-                Text(
-                  gameL10n(
-                    context,
-                  ).gameUiStartingANewMatchReplacesYourSavedGame,
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment(value: 2, label: Text('2')),
+                    ButtonSegment(value: 3, label: Text('3')),
+                    ButtonSegment(value: 4, label: Text('4')),
+                  ],
+                  selected: {count},
+                  onSelectionChanged: (selection) =>
+                      update(() => count = selection.single),
                 ),
-            ],
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(gameL10n(context).gameUiBotOpponents),
+                  value: bots,
+                  onChanged: (value) => update(() => bots = value),
+                ),
+                for (int slot = 0; slot < (bots ? 1 : count); slot++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: TextField(
+                      key: ValueKey('ludo-name-$slot'),
+                      controller: nameFields[slot],
+                      maxLength: 12,
+                      textInputAction: TextInputAction.next,
+                      decoration: InputDecoration(
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                        counterText: '',
+                        labelText: gamePlayerName(
+                          context,
+                          slot == 0
+                              ? GamePlayerNames.playerOne(fallback: 'You')
+                              : 'Player ${slot + 1}',
+                        ),
+                      ),
+                    ),
+                  ),
+                if (old.state.rollCount > 0)
+                  Text(
+                    gameL10n(
+                      context,
+                    ).gameUiStartingANewMatchReplacesYourSavedGame,
+                  ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -396,11 +522,9 @@ class _LudoGameScreenState extends State<LudoGameScreen>
         ),
       ),
     );
+    final typedNames = [for (final field in nameFields) field.text.trim()];
     if (!mounted) return;
-    if (confirmed != true) {
-      old.resume();
-      return;
-    }
+    if (confirmed != true) return;
     final previousColours = old.state.players
         .map((player) => player.color)
         .toList();
@@ -415,15 +539,28 @@ class _LudoGameScreenState extends State<LudoGameScreen>
               .players[_isTwoPlayerOppositeGame(old.state.players) ? 2 : 1]
               .color
         : null;
+    // Typed names map to the active seats in order; two-player games skip
+    // the unused seat in the middle.
+    final humanSlots = [
+      for (int seat = 0; seat < playerTemplates.length; seat++)
+        if (playerTemplates[seat].name != ludoInactiveSeatName) seat,
+    ];
     final players = [
       for (int seat = 0; seat < playerTemplates.length; seat++)
         LudoPlayer(
-          name: playerTemplates[seat].name,
+          name: _typedName(
+            typedNames,
+            humanSlots.indexOf(seat),
+            bots,
+            playerTemplates[seat].name,
+          ),
           color: count == 2 && seat == 2
               ? twoPlayerOpponentColor!
               : colours[seat],
         ),
     ];
+    _autoMoveTimer?.cancel();
+    _paused = false;
     final controller = _createController(players, _botSeats(count, bots));
     old.removeListener(_onChanged);
     old.dispose();
@@ -432,18 +569,24 @@ class _LudoGameScreenState extends State<LudoGameScreen>
     _matchId = LudoMatchHistoryService.createMatchId();
     controller.addListener(_onChanged);
     setState(() => _controller = controller);
+    _updatePlayback();
     await _save();
+  }
+
+  String _typedName(List<String> typed, int slot, bool bots, String fallback) {
+    if (slot < 0 || (bots && slot > 0) || typed[slot].isEmpty) {
+      return fallback;
+    }
+    return typed[slot];
   }
 
   Future<void> _chooseColours() async {
     final controller = _controller;
     if (controller == null || controller.isAnimating) return;
-    controller.pause();
     final players = controller.state.players;
     final colours = players.map((player) => player.color).toList();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => StatefulBuilder(
+    final confirmed = await _showGameDialog<bool>(
+      (context) => StatefulBuilder(
         builder: (context, update) => AlertDialog(
           title: Text(gameL10n(context).gameUiPlayerColours),
           content: SizedBox(
@@ -492,8 +635,9 @@ class _LudoGameScreenState extends State<LudoGameScreen>
                                         final other = colours.indexOf(
                                           ludoPlayerColours[colour],
                                         );
-                                        if (other >= 0)
+                                        if (other >= 0) {
                                           colours[other] = colours[seat];
+                                        }
                                         colours[seat] =
                                             ludoPlayerColours[colour];
                                       }),
@@ -539,11 +683,11 @@ class _LudoGameScreenState extends State<LudoGameScreen>
       );
       await _save();
     }
-    if (mounted) controller.resume();
   }
 
   @override
   void dispose() {
+    _autoMoveTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     final controller = _controller;
     if (controller != null) {
@@ -557,6 +701,7 @@ class _LudoGameScreenState extends State<LudoGameScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF0B1E62),
       appBar: AppBar(
         title: Text(gameL10n(context).gameUiLudo),
         actions: [
@@ -583,7 +728,57 @@ class _LudoGameScreenState extends State<LudoGameScreen>
       ),
       body: _controller == null
           ? const Center(child: CircularProgressIndicator())
-          : SafeArea(child: LudoBoardView(controller: _controller!)),
+          : SafeArea(
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.smart_toy_outlined,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            gameL10n(context).gameUiAutoPlay,
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ),
+                        IconButton(
+                          key: const ValueKey('ludo-pause'),
+                          tooltip: _paused
+                              ? gameL10n(context).gameUiResume
+                              : gameL10n(context).gameUiPause,
+                          onPressed: _controller!.state.isFinished
+                              ? null
+                              : _togglePause,
+                          color: Colors.white,
+                          icon: Icon(
+                            _paused
+                                ? Icons.play_arrow_rounded
+                                : Icons.pause_rounded,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      for (
+                        int seat = 0;
+                        seat < _controller!.state.players.length;
+                        seat++
+                      )
+                        if (!_isInactiveSeat(_controller!.state, seat))
+                          _playerAutoSwitch(_controller!, seat),
+                    ],
+                  ),
+                  Expanded(child: LudoBoardView(controller: _controller!)),
+                ],
+              ),
+            ),
     );
   }
 }

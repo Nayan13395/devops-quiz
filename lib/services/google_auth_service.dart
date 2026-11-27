@@ -1,3 +1,4 @@
+import 'user_profile_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -95,6 +96,11 @@ class GoogleAuthService {
       debugPrint('Name: ${user.displayName}');
       debugPrint('==============================================');
 
+      try {
+        await UserProfileService.rememberName(user.uid, user.displayName);
+      } catch (error) {
+        debugPrint('Could not cache the Google display name: $error');
+      }
       return user;
     } on GoogleSignInException catch (e, stackTrace) {
       lastError = _googleErrorMessage(e);

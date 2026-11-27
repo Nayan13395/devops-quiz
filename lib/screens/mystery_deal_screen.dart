@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/mystery_deal_service.dart';
@@ -329,7 +330,9 @@ class _MysteryDealScreenState extends State<MysteryDealScreen> {
   // =========================================================
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     if (_checkingDailyStatus) {

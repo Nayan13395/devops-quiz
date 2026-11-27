@@ -261,13 +261,33 @@ def source_inventory():
 
 
 def evidence(path, needle):
-    text = (ROOT / path).read_text(encoding="utf-8")
-    offset = text.index(needle)
+    """Where the problem still exists in the source, or None if it no longer does."""
+    try:
+        text = (ROOT / path).read_text(encoding="utf-8")
+    except OSError:
+        return None
+    offset = text.find(needle)
+    if offset < 0:
+        return None
     return {"file": path, "line": text.count("\n", 0, offset) + 1,
             "excerpt": needle}
 
 
 def verified_findings():
+    """Candidate findings whose evidence is still present in the source.
+
+    A finding whose evidence has disappeared has been fixed, so it is dropped
+    rather than reported (and rather than crashing the audit).
+    """
+    findings = []
+    for finding in _candidate_findings():
+        remaining = [item for item in finding["evidence"] if item]
+        if remaining:
+            findings.append({**finding, "evidence": remaining})
+    return findings
+
+
+def _candidate_findings():
     return [
         {
             "id": "NOTIFICATIONS", "severity": "high", "languages": "All 31 non-English UI languages",

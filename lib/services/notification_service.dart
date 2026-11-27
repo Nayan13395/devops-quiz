@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -21,21 +22,72 @@ class NotificationService extends WidgetsBindingObserver {
   NotificationService._();
 
   static final NotificationService instance = NotificationService._();
+  static const enabledPreferenceKey = 'notifications_enabled';
+
+  static bool get isSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
       FlutterLocalNotificationsPlugin();
 
   Timer? _streakReminderRefreshTimer;
   bool _lifecycleObserverAttached = false;
+  Future<void>? _pendingWork;
 
   static const int _streakReminderNotificationId = 4;
+
+  Future<bool> isEnabled() async {
+    if (!isSupported) return false;
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(enabledPreferenceKey) ?? true;
+  }
+
+  Future<void> setEnabled(bool enabled) async {
+    if (!isSupported) return;
+    final prefs = await SharedPreferences.getInstance();
+    final previous = prefs.getBool(enabledPreferenceKey) ?? true;
+    if (!await prefs.setBool(enabledPreferenceKey, enabled)) {
+      throw StateError('Could not save notification preference');
+    }
+    try {
+      if (enabled) {
+        await initialize();
+      } else {
+        _streakReminderRefreshTimer?.cancel();
+        await _queue(() async {
+          _streakReminderRefreshTimer?.cancel();
+          await flutterLocalNotificationsPlugin.cancelAll();
+        });
+      }
+    } catch (_) {
+      await prefs.setBool(enabledPreferenceKey, previous);
+      rethrow;
+    }
+  }
+
+  Future<void> _queue(Future<void> Function() action) async {
+    final previous = _pendingWork;
+    final completed = Completer<void>();
+    _pendingWork = completed.future;
+    try {
+      if (previous != null) await previous;
+      await action();
+    } finally {
+      if (identical(_pendingWork, completed.future)) _pendingWork = null;
+      completed.complete();
+    }
+  }
 
   // =========================================================
   // INITIALIZE
   // =========================================================
 
-  Future<void> initialize() async {
-    if (kIsWeb) {
+  Future<void> initialize() => _queue(_initialize);
+
+  Future<void> _initialize() async {
+    if (!await isEnabled()) {
       return;
     }
 
@@ -118,7 +170,10 @@ class NotificationService extends WidgetsBindingObserver {
           AndroidInitializationSettings('@mipmap/ic_launcher');
 
       const InitializationSettings initializationSettings =
-          InitializationSettings(android: initializationSettingsAndroid);
+          InitializationSettings(
+            android: initializationSettingsAndroid,
+            iOS: DarwinInitializationSettings(),
+          );
 
       await flutterLocalNotificationsPlugin.initialize(
         settings: initializationSettings,
@@ -159,7 +214,7 @@ class NotificationService extends WidgetsBindingObserver {
       // ===========================================
 
       try {
-        await scheduleDailyNotifications();
+        await _scheduleDailyNotifications();
       } catch (e, stackTrace) {
         debugPrint('Unable to schedule daily notifications: $e');
 
@@ -192,8 +247,11 @@ class NotificationService extends WidgetsBindingObserver {
   // UPDATE AVAILABLE
   // =========================================================
 
-  Future<void> showUpdateAvailable(String version) async {
-    if (kIsWeb) {
+  Future<void> showUpdateAvailable(String version) =>
+      _queue(() => _showUpdateAvailable(version));
+
+  Future<void> _showUpdateAvailable(String version) async {
+    if (!await isEnabled()) {
       return;
     }
 
@@ -223,8 +281,10 @@ class NotificationService extends WidgetsBindingObserver {
   // TEST IMMEDIATE NOTIFICATION
   // =========================================================
 
-  Future<void> showTestNotification() async {
-    if (kIsWeb) {
+  Future<void> showTestNotification() => _queue(_showTestNotification);
+
+  Future<void> _showTestNotification() async {
+    if (!await isEnabled()) {
       return;
     }
 
@@ -258,8 +318,10 @@ class NotificationService extends WidgetsBindingObserver {
   // TEST SCHEDULED NOTIFICATION
   // =========================================================
 
-  Future<void> testScheduleNotification() async {
-    if (kIsWeb) {
+  Future<void> testScheduleNotification() => _queue(_testScheduleNotification);
+
+  Future<void> _testScheduleNotification() async {
+    if (!await isEnabled()) {
       return;
     }
 
@@ -356,8 +418,11 @@ class NotificationService extends WidgetsBindingObserver {
   // DAILY NOTIFICATIONS
   // =========================================================
 
-  Future<void> scheduleDailyNotifications({String? languageCode}) async {
-    if (kIsWeb) {
+  Future<void> scheduleDailyNotifications({String? languageCode}) =>
+      _queue(() => _scheduleDailyNotifications(languageCode: languageCode));
+
+  Future<void> _scheduleDailyNotifications({String? languageCode}) async {
+    if (!await isEnabled()) {
       return;
     }
 
@@ -501,7 +566,7 @@ class NotificationService extends WidgetsBindingObserver {
         );
       }
 
-      await scheduleStreakSaveReminder();
+      await _scheduleStreakSaveReminder();
     } catch (e, stackTrace) {
       // Notification scheduling must never
       // crash the application.
@@ -512,8 +577,11 @@ class NotificationService extends WidgetsBindingObserver {
     }
   }
 
-  Future<void> scheduleStreakSaveReminder() async {
-    if (kIsWeb) return;
+  Future<void> scheduleStreakSaveReminder() =>
+      _queue(_scheduleStreakSaveReminder);
+
+  Future<void> _scheduleStreakSaveReminder() async {
+    if (!await isEnabled()) return;
 
     try {
       await flutterLocalNotificationsPlugin.cancel(
@@ -553,13 +621,13 @@ class NotificationService extends WidgetsBindingObserver {
       debugPrint('Streak reminder scheduling failed: $error');
       debugPrint('$stackTrace');
     } finally {
-      _scheduleStreakReminderRefresh();
+      if (await isEnabled()) _scheduleStreakReminderRefresh();
     }
   }
 
   void _scheduleStreakReminderRefresh() {
     _streakReminderRefreshTimer?.cancel();
-    if (kIsWeb) return;
+    if (!isSupported) return;
 
     final now = tz.TZDateTime.now(tz.local);
     final nextMidnight = tz.TZDateTime(

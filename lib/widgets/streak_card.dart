@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../l10n/game_localizations.dart';
+import '../screens/leaderboard_screen.dart';
+import '../screens/streak_screen.dart';
 import '../services/point_service.dart';
 import '../services/streak_service.dart';
 
@@ -34,6 +37,7 @@ class _StreakCardState extends State<StreakCard> {
   @override
   Widget build(BuildContext context) {
     final nextReward = (streak + 1) * 100;
+    final text = gameL10n(context);
 
     return Card(
       elevation: 8,
@@ -46,47 +50,61 @@ class _StreakCardState extends State<StreakCard> {
             Row(
               children: [
                 Expanded(
-                  child: Column(
-                    children: [
-                      const Text(
-                        "🔥 Streak",
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const StreakScreen(),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        "$streak Day${streak == 1 ? '' : 's'}",
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          '${text.streak} ›',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        Text(
+                          '$streak ${text.days}',
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 Container(width: 1, height: 60, color: Colors.grey.shade300),
                 Expanded(
-                  child: Column(
-                    children: [
-                      const Text(
-                        "⭐ Points",
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                  child: InkWell(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const LeaderboardScreen(),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        totalPoints.toString(),
-                        style: const TextStyle(
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          text.points,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 8),
+                        Text(
+                          totalPoints.toString(),
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
             const Divider(height: 28),
             Text(
-              "🎁 Tomorrow's Reward: $nextReward Points",
+              '${text.tomorrowsReward}: $nextReward ${text.points}',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],

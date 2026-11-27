@@ -1,14 +1,49 @@
-import '../l10n/game_localizations.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 import 'package:flutter/services.dart';
 
-import '../services/jigsaw_puzzle_service.dart';
+import '../l10n/game_localizations.dart';
 import '../services/game_sound_service.dart';
+import '../services/jigsaw_board.dart';
+import '../services/jigsaw_puzzle_service.dart';
+import '../widgets/jigsaw_piece_painter.dart';
 import '../widgets/level_picker_dialog.dart';
+
+/// Screen measurements derived from the viewport. The finished picture is
+/// laid out in the middle; model lengths are in units of its width.
+class _Layout {
+  _Layout(this.viewport, this.model)
+    : pictureWidth = math.min(
+        math.min(viewport.width * 0.64, viewport.height * 0.52 * model.aspect),
+        640.0,
+      );
+
+  final Size viewport;
+  final JigsawBoardModel model;
+  final double pictureWidth;
+
+  double get pictureHeight => pictureWidth / model.aspect;
+
+  Size get cell =>
+      Size(model.cellWidth * pictureWidth, model.cellHeight * pictureWidth);
+
+  double get margin => jigsawPieceMargin(cell);
+
+  Offset get origin => Offset(
+    (viewport.width - pictureWidth) / 2,
+    (viewport.height - pictureHeight) / 2,
+  );
+
+  Offset get originUnits => origin / pictureWidth;
+
+  Size get viewportUnits => viewport / pictureWidth;
+
+  double get marginUnits => margin / pictureWidth;
+}
 
 class JigsawPuzzleScreen extends StatefulWidget {
   const JigsawPuzzleScreen({super.key});
@@ -17,35 +52,59 @@ class JigsawPuzzleScreen extends StatefulWidget {
   State<JigsawPuzzleScreen> createState() => _JigsawPuzzleScreenState();
 }
 
-/// Fraction of a tile kept as breathing room for the interlocking knobs.
-/// Kept small so neighboring pieces sit as close together as possible.
-const double _kPieceInsetFraction = 0.035;
-
-class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
+class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
+    with SingleTickerProviderStateMixin {
+  final _random = math.Random();
   Set<int> _completedLevels = {};
-  late List<int> _tiles;
   int _level = 1;
-  int _moves = 0;
-  int? _selectedSlot;
   bool _loading = true;
   ui.Image? _artwork;
   bool _artworkLoading = true;
   bool _artworkFailed = false;
   int _artworkRequest = 0;
 
-  int get _gridSize => JigsawPuzzleService.gridSizeFor(_level);
+  JigsawBoardModel? _model;
+  List<int> _order = [];
+  Size? _viewport;
+  bool _scattered = false;
+  bool _showPreview = true;
+  bool _started = false;
+  bool _finished = false;
+  int _moves = 0;
+  int _seconds = 0;
+  Timer? _clock;
+
+  int? _dragPointer;
+  int? _dragGroup;
+  bool _dragMoved = false;
+
+  late final AnimationController _settle = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 450),
+  );
+  int? _settleGroup;
+  Offset _settleFrom = Offset.zero;
+
   bool get _busy => _loading || _artworkLoading || _artworkFailed;
-  double get _artworkAspectRatio => _artwork!.width / _artwork!.height;
 
   @override
   void initState() {
     super.initState();
+    _settle
+      ..addListener(_onSettle)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed && _finished && mounted) {
+          unawaited(_finishLevel());
+        }
+      });
     _loadProgress();
   }
 
   @override
   void dispose() {
     _artworkRequest++;
+    _clock?.cancel();
+    _settle.dispose();
     _artwork?.dispose();
     super.dispose();
   }
@@ -72,6 +131,7 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
         _artwork?.dispose();
         _artwork = frame.image;
         _artworkLoading = false;
+        _newBoard();
       });
     } catch (error, stack) {
       debugPrint('Jigsaw artwork failed: $asset: $error\n$stack');
@@ -85,8 +145,7 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
 
   Future<void> _loadProgress() async {
     final completed = await JigsawPuzzleService.loadCompletedLevels();
-    final savedLevel = await JigsawPuzzleService.loadSelectedLevel();
-    var selected = savedLevel;
+    var selected = await JigsawPuzzleService.loadSelectedLevel();
     if (!JigsawPuzzleService.isUnlocked(selected, completed)) {
       selected = 1;
       while (selected < JigsawPuzzleService.levelCount &&
@@ -104,9 +163,9 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
 
   void _prepareLevel(int level) {
     _level = level;
-    _tiles = JigsawPuzzleService.shuffledTiles(level).toList();
-    _moves = 0;
-    _selectedSlot = null;
+    _model = null;
+    _clock?.cancel();
+    _settle.stop();
     _artworkLoading = true;
     _artworkFailed = false;
     unawaited(_loadArtwork(level));
@@ -118,28 +177,226 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
     setState(() => _prepareLevel(level));
   }
 
-  void _reshuffle() {
-    final random = math.Random();
-    var next = JigsawPuzzleService.shuffledTiles(_level, random: random);
-    // Avoid occasionally re-rolling the exact same arrangement.
-    for (var attempt = 0;
-        attempt < 8 && _listEquals(next, _tiles);
-        attempt++) {
-      next = JigsawPuzzleService.shuffledTiles(_level, random: random);
-    }
-    setState(() {
-      _tiles = next.toList();
-      _moves = 0;
-      _selectedSlot = null;
+  /// Fresh, unjoined pieces; they are laid out on the next build.
+  void _newBoard() {
+    final grid = JigsawPuzzleService.gridFor(_level);
+    final image = _artwork!;
+    final model = JigsawBoardModel(
+      cols: grid.cols,
+      rows: grid.rows,
+      aspect: image.width / image.height,
+    );
+    _model = model;
+    _order = model.groupIds.toList()..shuffle(_random);
+    _scattered = false;
+    _showPreview = true;
+    _started = false;
+    _finished = false;
+    _moves = 0;
+    _seconds = 0;
+    _dragPointer = null;
+    _dragGroup = null;
+    _settle.stop();
+    _clock?.cancel();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && !_finished && _model != null) {
+        setState(() => _seconds++);
+      }
     });
   }
 
-  static bool _listEquals(List<int> a, List<int> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
+  /// Lays pieces out around the edges, keeping the middle free for building.
+  void _scatter(Size viewport, {bool looseOnly = false}) {
+    final model = _model!;
+    final layout = _Layout(viewport, model);
+    final area = layout.viewportUnits;
+    final margin = layout.marginUnits;
+    final keepOut = (layout.originUnits & Size(1, 1 / model.aspect)).inflate(
+      margin,
+    );
+    final slotWidth = model.cellWidth * 1.15;
+    final slotHeight = model.cellHeight * 1.15;
+    final slots = <Offset>[];
+    for (
+      var y = margin;
+      y + model.cellHeight + margin <= area.height;
+      y += slotHeight
+    ) {
+      for (
+        var x = margin;
+        x + model.cellWidth + margin <= area.width;
+        x += slotWidth
+      ) {
+        final cell = Offset(x, y) & Size(model.cellWidth, model.cellHeight);
+        if (!cell.inflate(margin * 0.5).overlaps(keepOut)) {
+          slots.add(Offset(x, y));
+        }
+      }
     }
-    return true;
+    slots.shuffle(_random);
+    final pieces = [
+      for (var piece = 0; piece < model.pieceCount; piece++)
+        if (!looseOnly || model.membersOf(model.groupOf(piece)).length == 1)
+          piece,
+    ]..shuffle(_random);
+    final roomX = math.max(0.0, area.width - model.cellWidth - 2 * margin);
+    final roomY = math.max(0.0, area.height - model.cellHeight - 2 * margin);
+    for (var i = 0; i < pieces.length; i++) {
+      final spot = i < slots.length
+          ? slots[i] +
+                Offset(
+                  (_random.nextDouble() - 0.5) * slotWidth * 0.2,
+                  (_random.nextDouble() - 0.5) * slotHeight * 0.2,
+                )
+          : Offset(
+              margin + _random.nextDouble() * roomX,
+              margin + _random.nextDouble() * roomY,
+            );
+      model.placePiece(pieces[i], spot - layout.originUnits);
+    }
+  }
+
+  /// Keeps pieces on screen after the window changes size.
+  void _clampAll(Size viewport) {
+    final model = _model!;
+    for (final group in model.groupIds.toList()) {
+      model.moveGroup(group, _clampDelta(group, Offset.zero, viewport));
+    }
+  }
+
+  Offset _clampDelta(int group, Offset delta, Size viewport) {
+    final model = _model!;
+    final layout = _Layout(viewport, model);
+    final bounds = model
+        .groupRect(group)
+        .shift(layout.originUnits + delta)
+        .inflate(layout.marginUnits);
+    final area = layout.viewportUnits;
+    var dx = 0.0;
+    var dy = 0.0;
+    if (bounds.width < area.width) {
+      if (bounds.left < 0) {
+        dx = -bounds.left;
+      } else if (bounds.right > area.width) {
+        dx = area.width - bounds.right;
+      }
+    }
+    if (bounds.height < area.height) {
+      if (bounds.top < 0) {
+        dy = -bounds.top;
+      } else if (bounds.bottom > area.height) {
+        dy = area.height - bounds.bottom;
+      }
+    }
+    return delta + Offset(dx, dy);
+  }
+
+  void _ensureLayout(Size viewport) {
+    if (!_scattered) {
+      _scatter(viewport);
+      _scattered = true;
+    } else if (_viewport != viewport) {
+      _clampAll(viewport);
+    }
+    _viewport = viewport;
+  }
+
+  void _pointerDown(PointerDownEvent event, int piece) {
+    final model = _model;
+    if (model == null || _dragPointer != null || _finished) return;
+    final group = model.groupOf(piece);
+    setState(() {
+      _dragPointer = event.pointer;
+      _dragGroup = group;
+      _dragMoved = false;
+      _order
+        ..remove(group)
+        ..add(group);
+    });
+  }
+
+  void _pointerMove(PointerMoveEvent event) {
+    final group = _dragGroup;
+    final viewport = _viewport;
+    if (event.pointer != _dragPointer || group == null || viewport == null) {
+      return;
+    }
+    final model = _model!;
+    final layout = _Layout(viewport, model);
+    final delta = _clampDelta(
+      group,
+      event.delta / layout.pictureWidth,
+      viewport,
+    );
+    if (delta == Offset.zero) return;
+    setState(() {
+      _dragMoved = true;
+      model.moveGroup(group, delta);
+    });
+  }
+
+  void _pointerEnd(PointerEvent event) {
+    final group = _dragGroup;
+    if (event.pointer != _dragPointer || group == null) return;
+    final model = _model!;
+    _dragPointer = null;
+    _dragGroup = null;
+    if (!_dragMoved) {
+      setState(() {});
+      return;
+    }
+    final result = model.drop(
+      group,
+      tolerance: math.min(model.cellWidth, model.cellHeight) * 0.4,
+    );
+    setState(() {
+      _started = true;
+      _moves++;
+      _order
+        ..remove(group)
+        ..remove(result.group)
+        ..add(result.group);
+    });
+    if (model.isSolved) {
+      _complete(result.group);
+    } else if (result.joined) {
+      unawaited(GameSoundService.play(GameSoundEffect.correct));
+    } else {
+      unawaited(GameSoundService.play(GameSoundEffect.click));
+    }
+  }
+
+  void _complete(int group) {
+    _finished = true;
+    _clock?.cancel();
+    unawaited(GameSoundService.play(GameSoundEffect.win));
+    _settleGroup = group;
+    _settleFrom = _model!.offsetOf(group);
+    _settle.forward(from: 0);
+  }
+
+  void _onSettle() {
+    final group = _settleGroup;
+    final model = _model;
+    if (group == null || model == null || !model.groupIds.contains(group)) {
+      return;
+    }
+    setState(
+      () => model.setGroupOffset(
+        group,
+        Offset.lerp(
+          _settleFrom,
+          Offset.zero,
+          Curves.easeOutCubic.transform(_settle.value),
+        )!,
+      ),
+    );
+  }
+
+  void _arrangeLoosePieces() {
+    final viewport = _viewport;
+    if (_model == null || viewport == null || _finished) return;
+    setState(() => _scatter(viewport, looseOnly: true));
   }
 
   Future<void> _showLevelPicker() async {
@@ -157,47 +414,24 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
     if (selected != null && mounted) _startLevel(selected);
   }
 
-  void _tapSlot(int slot) {
-    if (_isFixed(slot)) {
-      if (_selectedSlot != null) setState(() => _selectedSlot = null);
-      return;
-    }
-    if (_selectedSlot == null) {
-      setState(() => _selectedSlot = slot);
-      return;
-    }
-    if (_selectedSlot == slot) {
-      setState(() => _selectedSlot = null);
-      return;
-    }
-    _swapSlots(_selectedSlot!, slot);
-  }
-
-  void _swapSlots(int first, int second) {
-    if (first == second || _isFixed(first) || _isFixed(second)) return;
-    setState(() {
-      final value = _tiles[first];
-      _tiles[first] = _tiles[second];
-      _tiles[second] = value;
-      _moves++;
-      _selectedSlot = null;
-    });
-    if (JigsawPuzzleService.isSolved(_tiles)) {
-      unawaited(GameSoundService.play(GameSoundEffect.win));
-      _finishLevel();
-    } else {
-      unawaited(GameSoundService.play(GameSoundEffect.click));
-    }
-  }
-
-  bool _isFixed(int slot) => _tiles[slot] == slot;
+  Future<void> _showHelp() => showDialog<void>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      icon: const Icon(Icons.extension_rounded, size: 40),
+      title: Text(gameL10n(dialogContext).gameUiHowToPlay),
+      content: Text(gameL10n(dialogContext).gameUiJigsawHelp),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: Text(gameL10n(dialogContext).gameUiClose),
+        ),
+      ],
+    ),
+  );
 
   Future<void> _finishLevel() async {
     final completedLevel = _level;
-    final rewarded = await JigsawPuzzleService.completeLevel(
-      completedLevel,
-      _tiles,
-    );
+    final rewarded = await JigsawPuzzleService.completeLevel(completedLevel);
     if (!mounted) return;
     setState(() => _completedLevels.add(completedLevel));
 
@@ -208,17 +442,17 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
       builder: (dialogContext) => AlertDialog(
         icon: const Icon(Icons.auto_awesome_rounded, size: 42),
         title: Text(
-          gameL10n(context).gameUiPuzzleComplete((completedLevel).toString()),
+          gameL10n(context).gameUiPuzzleComplete(completedLevel.toString()),
         ),
         content: Text(
           rewarded
               ? gameL10n(context).gameUiPictureCompleteInMovesYouEarnedPoints(
-                  (_moves).toString(),
-                  (JigsawPuzzleService.rewardPerLevel).toString(),
+                  _moves.toString(),
+                  JigsawPuzzleService.rewardPerLevel.toString(),
                 )
               : gameL10n(
                   context,
-                ).gameUiPictureCompleteInMoves((_moves).toString()),
+                ).gameUiPictureCompleteInMoves(_moves.toString()),
           textAlign: TextAlign.center,
         ),
         actionsAlignment: MainAxisAlignment.center,
@@ -245,80 +479,51 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
     if (action == 'next' && hasNext) {
       _startLevel(completedLevel + 1);
     } else if (action == 'levels') {
-      _showLevelPicker();
+      unawaited(_showLevelPicker());
     }
   }
 
-  Widget _tile(int tile, int slot, Size size, ColorScheme colors) {
-    final selected = _selectedSlot == slot;
-    final fixed = _isFixed(slot);
-    final pieceClipper = JigsawPieceClipper(
-      JigsawPuzzleService.pieceEdgesFor(_level, tile),
-      insetFraction: _kPieceInsetFraction,
-    );
-    final tileImage = ClipPath(
-      key: ValueKey('jigsaw-grid-piece-$tile'),
-      clipper: pieceClipper,
-      child: CustomPaint(
-        painter: JigsawImageTilePainter(
-          image: _artwork!,
-          gridSize: _gridSize,
-          tile: tile,
-          insetFraction: _kPieceInsetFraction,
-        ),
-        child: const SizedBox.expand(),
-      ),
-    );
+  String _clockText() =>
+      '${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')}';
 
-    return DragTarget<int>(
-      onWillAcceptWithDetails: (details) =>
-          details.data != slot && !_isFixed(details.data) && !fixed,
-      onAcceptWithDetails: (details) => _swapSlots(details.data, slot),
-      builder: (context, candidates, rejected) => LongPressDraggable<int>(
-        key: ValueKey('jigsaw-drag-$slot'),
-        data: slot,
-        maxSimultaneousDrags: fixed ? 0 : null,
-        feedback: Material(
-          elevation: 8,
-          borderRadius: BorderRadius.circular(6),
-          child: SizedBox(
-            width: size.width,
-            height: size.height,
-            child: tileImage,
-          ),
-        ),
-        childWhenDragging: Opacity(opacity: 0.3, child: tileImage),
-        child: Semantics(
-          button: true,
-          label: fixed
-              ? gameL10n(context).gameUiPuzzlePieceOfCorrectlyPlaced(
-                  (tile + 1).toString(),
-                  (_tiles.length).toString(),
-                )
-              : gameL10n(context).gameUiPuzzlePieceOf(
-                  (tile + 1).toString(),
-                  (_tiles.length).toString(),
-                ),
-          child: InkWell(
-            key: ValueKey('jigsaw-slot-$slot'),
-            onTap: () => _tapSlot(slot),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              foregroundDecoration: BoxDecoration(
-                color: fixed ? Colors.green.withValues(alpha: 0.24) : null,
-                border: Border.all(
-                  color: fixed
-                      ? Colors.green.shade600
-                      : selected
-                      ? colors.primary
-                      : candidates.isNotEmpty
-                      ? colors.tertiary
-                      : Colors.transparent,
-                  width: selected || candidates.isNotEmpty ? 3 : 1,
-                ),
-                borderRadius: BorderRadius.circular(5),
+  Widget _piece(int piece, int group, _Layout layout) {
+    final model = _model!;
+    final cell = layout.cell;
+    final margin = layout.margin;
+    final position =
+        layout.origin + model.cellPosition(piece) * layout.pictureWidth;
+    final joined = model.membersOf(group).length;
+    return Positioned(
+      key: ValueKey('jigsaw-piece-$piece'),
+      left: position.dx - margin,
+      top: position.dy - margin,
+      width: cell.width + 2 * margin,
+      height: cell.height + 2 * margin,
+      child: Semantics(
+        label: gameL10n(
+          context,
+        ).gameUiPuzzlePieceOf('${piece + 1}', '${model.pieceCount}'),
+        child: Listener(
+          onPointerDown: (event) => _pointerDown(event, piece),
+          onPointerMove: _pointerMove,
+          onPointerUp: _pointerEnd,
+          onPointerCancel: _pointerEnd,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: JigsawPiecePainter(
+                image: _artwork!,
+                cols: model.cols,
+                rows: model.rows,
+                piece: piece,
+                edges: JigsawPuzzleService.pieceEdgesFor(_level, piece),
+                cell: cell,
+                bevel: model.isSolved
+                    ? 0
+                    : joined > 1
+                    ? 0.45
+                    : 1,
+                lifted: group == _dragGroup,
               ),
-              child: tileImage,
             ),
           ),
         ),
@@ -326,103 +531,181 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
     );
   }
 
-  Widget _buildBoard(ColorScheme colors) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final boardWidth = math.min(constraints.maxWidth, 560.0);
-        final contentWidth = boardWidth - 6;
-        final boardHeight = contentWidth / _artworkAspectRatio + 6;
-        final tileSize = Size(
-          contentWidth / _gridSize,
-          (boardHeight - 6) / _gridSize,
-        );
-        return Center(
-          child: SizedBox(
-            width: boardWidth,
-            height: boardHeight,
+  Widget _workspace(Size viewport) {
+    _ensureLayout(viewport);
+    final model = _model!;
+    final layout = _Layout(viewport, model);
+    final origin = layout.origin;
+    return Stack(
+      key: const ValueKey('jigsaw-board'),
+      children: [
+        if (_showPreview && !model.isSolved)
+          Positioned(
+            left: origin.dx,
+            top: origin.dy,
+            width: layout.pictureWidth,
+            height: layout.pictureHeight,
+            child: IgnorePointer(
+              child: Opacity(
+                opacity: _started ? 0.4 : 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: Colors.white70, width: 2),
+                    boxShadow: const [
+                      BoxShadow(color: Colors.black45, blurRadius: 8),
+                    ],
+                  ),
+                  child: RawImage(
+                    key: const ValueKey('jigsaw-preview'),
+                    image: _artwork,
+                    fit: BoxFit.fill,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        for (final group in _order)
+          for (final piece in model.membersOf(group).toList()..sort())
+            _piece(piece, group, layout),
+        Positioned(
+          top: 8,
+          right: 10,
+          child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(10),
+                color: Colors.black38,
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Stack(
-                key: const ValueKey('jigsaw-board-grid'),
-                children: [
-                  for (var piece = 0; piece < _tiles.length; piece++)
-                    _positionedPiece(piece, tileSize, colors),
-                ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                child: Text(
+                  _clockText(),
+                  key: const ValueKey('jigsaw-timer'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _positionedPiece(int piece, Size size, ColorScheme colors) {
-    final slot = _tiles.indexOf(piece);
-    return AnimatedPositioned(
-      key: ValueKey('jigsaw-piece-pos-$piece'),
-      duration: const Duration(milliseconds: 260),
-      curve: Curves.easeInOutCubic,
-      left: 3 + (slot % _gridSize) * size.width,
-      top: 3 + (slot ~/ _gridSize) * size.height,
-      width: size.width,
-      height: size.height,
-      child: _tile(piece, slot, size, colors),
-    );
-  }
-
-  Widget _buildPreview(double maxWidth) {
-    return Center(
-      child: SizedBox(
-        width: maxWidth,
-        child: AspectRatio(
-          aspectRatio: _artworkAspectRatio,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: CustomPaint(
-              key: const ValueKey('jigsaw-preview'),
-              painter: JigsawImageTilePainter(
-                image: _artwork!,
-                gridSize: 1,
-                tile: 0,
-              ),
-              child: const SizedBox.expand(),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
+    final l10n = gameL10n(context);
+    final model = _model;
     return Scaffold(
       appBar: AppBar(
-        title: Text(gameL10n(context).gameUiJigsawPuzzle),
+        title: FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.gameUiPuzzle(_level.toString())),
+              if (model != null)
+                Text(
+                  l10n.gameUiMoves9d0612c(
+                    _level.toString(),
+                    JigsawPuzzleService.levelCount.toString(),
+                    model.cols.toString(),
+                    model.rows.toString(),
+                    _moves.toString(),
+                  ),
+                  style: const TextStyle(fontSize: 11),
+                ),
+            ],
+          ),
+        ),
         actions: [
           IconButton(
-            tooltip: gameL10n(context).gameUiChoosePuzzle,
-            onPressed: _busy ? null : _showLevelPicker,
-            icon: const Icon(Icons.grid_view_rounded),
+            key: const ValueKey('jigsaw-arrange'),
+            tooltip: l10n.gameUiJigsawArrange,
+            onPressed: _busy ? null : _arrangeLoosePieces,
+            icon: const Icon(Icons.dashboard_customize_outlined),
           ),
           IconButton(
-            tooltip: gameL10n(context).gameUiShufflePieces,
-            onPressed: _busy ? null : _reshuffle,
-            icon: const Icon(Icons.shuffle_rounded),
+            key: const ValueKey('jigsaw-picture'),
+            tooltip: l10n.gameUiJigsawShowPicture,
+            onPressed: _busy
+                ? null
+                : () => setState(() => _showPreview = !_showPreview),
+            icon: Icon(
+              _showPreview ? Icons.image_rounded : Icons.image_outlined,
+            ),
+          ),
+          PopupMenuButton<String>(
+            key: const ValueKey('jigsaw-menu'),
+            enabled: !_loading,
+            onSelected: (value) {
+              switch (value) {
+                case 'levels':
+                  unawaited(_showLevelPicker());
+                case 'shuffle':
+                  if (!_busy) setState(_newBoard);
+                case 'previous':
+                  _startLevel(_level - 1);
+                case 'next':
+                  _startLevel(_level + 1);
+                case 'help':
+                  unawaited(_showHelp());
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: 'levels',
+                child: Text(l10n.gameUiChoosePuzzle),
+              ),
+              PopupMenuItem(
+                value: 'shuffle',
+                child: Text(l10n.gameUiShufflePieces),
+              ),
+              PopupMenuItem(
+                value: 'previous',
+                enabled:
+                    _level > 1 &&
+                    JigsawPuzzleService.isUnlocked(
+                      _level - 1,
+                      _completedLevels,
+                    ),
+                child: Text(l10n.gameUiPreviousPuzzle),
+              ),
+              PopupMenuItem(
+                value: 'next',
+                enabled:
+                    _level < JigsawPuzzleService.levelCount &&
+                    JigsawPuzzleService.isUnlocked(
+                      _level + 1,
+                      _completedLevels,
+                    ),
+                child: Text(l10n.gameUiNextPuzzle),
+              ),
+              PopupMenuItem(value: 'help', child: Text(l10n.gameUiHowToPlay)),
+            ],
           ),
         ],
       ),
-      body: _loading || _artworkLoading
+      body: _loading || _artworkLoading || model == null && !_artworkFailed
           ? const Center(child: CircularProgressIndicator())
           : _artworkFailed
           ? Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(gameL10n(context).gameUiUnableToLoadThePuzzlePicture),
+                  Text(
+                    l10n.gameUiUnableToLoadThePuzzlePicture,
+                    style: const TextStyle(color: Colors.white),
+                  ),
                   const SizedBox(height: 12),
                   FilledButton(
                     onPressed: () {
@@ -432,278 +715,18 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen> {
                       });
                       unawaited(_loadArtwork(_level));
                     },
-                    child: Text(gameL10n(context).retry),
+                    child: Text(l10n.retry),
                   ),
                 ],
               ),
             )
           : SafeArea(
+              top: false,
               child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final desktop = constraints.maxWidth >= 900;
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: desktop ? 1200 : 620,
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                IconButton(
-                                  tooltip: gameL10n(
-                                    context,
-                                  ).gameUiPreviousPuzzle,
-                                  onPressed:
-                                      _level > 1 &&
-                                          JigsawPuzzleService.isUnlocked(
-                                            _level - 1,
-                                            _completedLevels,
-                                          )
-                                      ? () => _startLevel(_level - 1)
-                                      : null,
-                                  icon: const Icon(Icons.chevron_left_rounded),
-                                ),
-                                Expanded(
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        gameL10n(
-                                          context,
-                                        ).gameUiPuzzle((_level).toString()),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleLarge
-                                            ?.copyWith(
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                      ),
-                                      Text(
-                                        gameL10n(context).gameUiMoves9d0612c(
-                                          (_level).toString(),
-                                          (JigsawPuzzleService.levelCount)
-                                              .toString(),
-                                          (_gridSize).toString(),
-                                          (_gridSize).toString(),
-                                          (_moves).toString(),
-                                        ),
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: colors.onSurfaceVariant,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  tooltip: gameL10n(context).gameUiNextPuzzle,
-                                  onPressed:
-                                      _level < JigsawPuzzleService.levelCount &&
-                                          JigsawPuzzleService.isUnlocked(
-                                            _level + 1,
-                                            _completedLevels,
-                                          )
-                                      ? () => _startLevel(_level + 1)
-                                      : null,
-                                  icon: const Icon(Icons.chevron_right_rounded),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              gameL10n(
-                                context,
-                              ).gameUiDragPiecesToSwapThemOrTapTwoPieces,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: colors.onSurfaceVariant),
-                            ),
-                            const SizedBox(height: 14),
-                            if (desktop)
-                              Row(
-                                key: const ValueKey('jigsaw-desktop-layout'),
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(child: _buildPreview(560)),
-                                  const SizedBox(width: 24),
-                                  Expanded(child: _buildBoard(colors)),
-                                ],
-                              )
-                            else ...[
-                              _buildPreview(
-                                math.min(200, constraints.maxWidth - 32),
-                              ),
-                              const SizedBox(height: 14),
-                              _buildBoard(colors),
-                            ],
-                            const SizedBox(height: 12),
-                            Text(
-                              gameL10n(context).gameUiPuzzlesSolvedPointsEach(
-                                (_completedLevels.length).toString(),
-                                (JigsawPuzzleService.levelCount).toString(),
-                                (JigsawPuzzleService.rewardPerLevel).toString(),
-                              ),
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: colors.onSurfaceVariant),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
+                builder: (context, constraints) =>
+                    _workspace(constraints.biggest),
               ),
             ),
     );
   }
-}
-
-class JigsawImageTilePainter extends CustomPainter {
-  const JigsawImageTilePainter({
-    required this.image,
-    required this.gridSize,
-    required this.tile,
-    this.insetFraction = 0,
-  });
-
-  final ui.Image image;
-  final int gridSize;
-  final int tile;
-
-  /// When non-zero, the tile's full image region is mapped onto the inset
-  /// piece body (matching [JigsawPieceClipper]), so the knob areas show the
-  /// correct content of the neighboring pieces and nothing of the picture
-  /// is lost between pieces.
-  final double insetFraction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final row = tile ~/ gridSize;
-    final column = tile % gridSize;
-    final margin = math.min(size.width, size.height) * insetFraction;
-    final bodyWidth = size.width - 2 * margin;
-    final bodyHeight = size.height - 2 * margin;
-    canvas.save();
-    canvas.clipRect(Offset.zero & size);
-    canvas.translate(margin - column * bodyWidth, margin - row * bodyHeight);
-    paintImage(
-      canvas: canvas,
-      rect: Rect.fromLTWH(0, 0, bodyWidth * gridSize, bodyHeight * gridSize),
-      image: image,
-      fit: BoxFit.fill,
-      filterQuality: FilterQuality.high,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(JigsawImageTilePainter oldDelegate) =>
-      oldDelegate.image != image ||
-      oldDelegate.gridSize != gridSize ||
-      oldDelegate.tile != tile ||
-      oldDelegate.insetFraction != insetFraction;
-}
-
-class JigsawPieceClipper extends CustomClipper<Path> {
-  const JigsawPieceClipper(this.edges, {this.insetFraction = 0.035});
-
-  final JigsawPieceEdges edges;
-
-  /// Fraction of the tile kept free around the piece body so knobs fit
-  /// inside the widget bounds. Small on purpose: pieces should sit as
-  /// close together as possible.
-  final double insetFraction;
-
-  @override
-  Path getClip(Size size) {
-    final margin = math.min(size.width, size.height) * insetFraction;
-    final depth = margin;
-    final left = margin;
-    final top = margin;
-    final right = size.width - margin;
-    final bottom = size.height - margin;
-    final path = Path()..moveTo(left, top);
-
-    _horizontalEdge(path, left, right, top, edges.top, depth);
-    _verticalEdge(path, top, bottom, right, edges.right, depth);
-    _horizontalEdge(path, right, left, bottom, edges.bottom, -depth);
-    _verticalEdge(path, bottom, top, left, edges.left, -depth);
-    path.close();
-    return path;
-  }
-
-  static void _horizontalEdge(
-    Path path,
-    double start,
-    double end,
-    double y,
-    int edge,
-    double depth,
-  ) {
-    if (edge == 0) {
-      path.lineTo(end, y);
-      return;
-    }
-    final width = end - start;
-    final direction = edge * depth;
-    path
-      ..lineTo(start + width * 0.35, y)
-      ..cubicTo(
-        start + width * 0.38,
-        y,
-        start + width * 0.36,
-        y - direction,
-        start + width * 0.5,
-        y - direction,
-      )
-      ..cubicTo(
-        start + width * 0.64,
-        y - direction,
-        start + width * 0.62,
-        y,
-        start + width * 0.65,
-        y,
-      )
-      ..lineTo(end, y);
-  }
-
-  static void _verticalEdge(
-    Path path,
-    double start,
-    double end,
-    double x,
-    int edge,
-    double depth,
-  ) {
-    if (edge == 0) {
-      path.lineTo(x, end);
-      return;
-    }
-    final height = end - start;
-    final direction = edge * depth;
-    path
-      ..lineTo(x, start + height * 0.35)
-      ..cubicTo(
-        x,
-        start + height * 0.38,
-        x + direction,
-        start + height * 0.36,
-        x + direction,
-        start + height * 0.5,
-      )
-      ..cubicTo(
-        x + direction,
-        start + height * 0.64,
-        x,
-        start + height * 0.62,
-        x,
-        start + height * 0.65,
-      )
-      ..lineTo(x, end);
-  }
-
-  @override
-  bool shouldReclip(JigsawPieceClipper oldClipper) =>
-      oldClipper.edges != edges || oldClipper.insetFraction != insetFraction;
 }

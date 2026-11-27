@@ -5,52 +5,56 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('release sheet shows current app version and highlights', (
-    tester,
-  ) async {
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(900, 900);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  for (final size in [const Size(320, 568), const Size(900, 900)]) {
+    testWidgets('release sheet shows only 1.10.6 highlights at $size', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () => showWhatsNew(context),
-              child: const Text('Open highlights'),
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showWhatsNew(context),
+                child: const Text('Open highlights'),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.tap(find.text('Open highlights'));
-    await tester.pumpAndSettle();
+      );
+      await tester.tap(find.text('Open highlights'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('DevOps Quiz 1.10.4'), findsOneWidget);
-    expect(find.text('Spot the Difference'), findsOneWidget);
-    expect(find.text('More ways to play'), findsOneWidget);
-    expect(find.text('Daily Auto Themes'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Game sound effects'),
-      180,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Game sound effects'), findsOneWidget);
+      expect(find.text('DevOps Quiz 1.10.6'), findsOneWidget);
+      const highlights = [
+        'Festival welcome screens',
+        'Seasonal Android icons',
+        'National-day flags',
+        'More puzzle levels',
+        'Achievement milestones',
+      ];
+      expect(
+        tester.widget<ListView>(find.byType(ListView)).semanticChildCount,
+        highlights.length,
+      );
+      for (final title in highlights) {
+        await tester.scrollUntilVisible(
+          find.text(title),
+          180,
+          scrollable: find.byType(Scrollable).last,
+        );
+        expect(find.text(title), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
 
-    await tester.scrollUntilVisible(
-      find.text('Celebrations by country'),
-      180,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Celebrations by country'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Scratch Card refresh'),
-      180,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Scratch Card refresh'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      await tester.tap(find.text('Got it'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

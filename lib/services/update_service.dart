@@ -30,7 +30,7 @@ class UpdateService {
   /// Contacts Google Play (at most once per [_checkInterval]) and stores
   /// the result. Returns the newer version, or null if up to date.
   static Future<String?> refresh({bool force = false}) async {
-    if (kIsWeb) return null;
+    if (!NotificationService.isSupported) return null;
 
     final prefs = await SharedPreferences.getInstance();
 

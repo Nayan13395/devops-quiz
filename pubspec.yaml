@@ -3,7 +3,7 @@ description: "A new Flutter project."
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
-version: 1.10.4+16
+version: 1.10.6+18
 
 environment:
   sdk: ^3.12.2
@@ -41,6 +41,7 @@ dependencies:
   chess: ^0.8.1
   file_saver: ^0.4.0
 
+  intl: any
 dev_dependencies:
   firebase_core_platform_interface: ^8.1.1
   shared_preferences_platform_interface: ^2.4.2
@@ -3534,6 +3535,13 @@ flutter:
     - assets/learning/
     - assets/national_days.json
     - assets/images/devops_logo.png
+    - assets/images/ganapati_sketch.png
+    - assets/flags/
+    - assets/images/gudi_padwa.svg
+    - assets/images/festival_football.svg
+    - assets/images/world_animal_day.png
+    - assets/images/halloween_pumpkin.png
+    - assets/images/international_sport_day.png
     - assets/images/devops_logo_pipe.png
     - assets/images/devops_logo_pipe_mask.png
     - assets/images/google_play_badge.png
@@ -3570,6 +3578,211 @@ flutter:
       fonts:
         - asset: assets/fonts/comfortaa/Comfortaa-Regular.ttf
         - asset: assets/fonts/comfortaa/Comfortaa-Bold.ttf
+          weight: 700
+    - family: Lato
+      fonts:
+        - asset: assets/fonts/lato/Lato-Regular.ttf
+        - asset: assets/fonts/lato/Lato-Bold.ttf
+          weight: 700
+    - family: Barlow
+      fonts:
+        - asset: assets/fonts/barlow/Barlow-Regular.ttf
+        - asset: assets/fonts/barlow/Barlow-Bold.ttf
+          weight: 700
+    - family: Fira Sans
+      fonts:
+        - asset: assets/fonts/firasans/FiraSans-Regular.ttf
+        - asset: assets/fonts/firasans/FiraSans-Bold.ttf
+          weight: 700
+    - family: Mukta
+      fonts:
+        - asset: assets/fonts/mukta/Mukta-Regular.ttf
+        - asset: assets/fonts/mukta/Mukta-Bold.ttf
+          weight: 700
+    - family: Titillium Web
+      fonts:
+        - asset: assets/fonts/titilliumweb/TitilliumWeb-Regular.ttf
+        - asset: assets/fonts/titilliumweb/TitilliumWeb-Bold.ttf
+          weight: 700
+    - family: Hind
+      fonts:
+        - asset: assets/fonts/hind/Hind-Regular.ttf
+        - asset: assets/fonts/hind/Hind-Bold.ttf
+          weight: 700
+    - family: Kanit
+      fonts:
+        - asset: assets/fonts/kanit/Kanit-Regular.ttf
+        - asset: assets/fonts/kanit/Kanit-Bold.ttf
+          weight: 700
+    - family: Prompt
+      fonts:
+        - asset: assets/fonts/prompt/Prompt-Regular.ttf
+        - asset: assets/fonts/prompt/Prompt-Bold.ttf
+          weight: 700
+    - family: Rajdhani
+      fonts:
+        - asset: assets/fonts/rajdhani/Rajdhani-Regular.ttf
+        - asset: assets/fonts/rajdhani/Rajdhani-Bold.ttf
+          weight: 700
+    - family: Sarabun
+      fonts:
+        - asset: assets/fonts/sarabun/Sarabun-Regular.ttf
+        - asset: assets/fonts/sarabun/Sarabun-Bold.ttf
+          weight: 700
+    - family: Yantramanav
+      fonts:
+        - asset: assets/fonts/yantramanav/Yantramanav-Regular.ttf
+        - asset: assets/fonts/yantramanav/Yantramanav-Bold.ttf
+          weight: 700
+    - family: Oxygen
+      fonts:
+        - asset: assets/fonts/oxygen/Oxygen-Regular.ttf
+        - asset: assets/fonts/oxygen/Oxygen-Bold.ttf
+          weight: 700
+    - family: Cantarell
+      fonts:
+        - asset: assets/fonts/cantarell/Cantarell-Regular.ttf
+        - asset: assets/fonts/cantarell/Cantarell-Bold.ttf
+          weight: 700
+    - family: Play
+      fonts:
+        - asset: assets/fonts/play/Play-Regular.ttf
+        - asset: assets/fonts/play/Play-Bold.ttf
+          weight: 700
+    - family: Chakra Petch
+      fonts:
+        - asset: assets/fonts/chakrapetch/ChakraPetch-Regular.ttf
+        - asset: assets/fonts/chakrapetch/ChakraPetch-Bold.ttf
+          weight: 700
+    - family: Gudea
+      fonts:
+        - asset: assets/fonts/gudea/Gudea-Regular.ttf
+        - asset: assets/fonts/gudea/Gudea-Bold.ttf
+          weight: 700
+    - family: Alegreya Sans
+      fonts:
+        - asset: assets/fonts/alegreyasans/AlegreyaSans-Regular.ttf
+        - asset: assets/fonts/alegreyasans/AlegreyaSans-Bold.ttf
+          weight: 700
+    - family: Martel Sans
+      fonts:
+        - asset: assets/fonts/martelsans/MartelSans-Regular.ttf
+        - asset: assets/fonts/martelsans/MartelSans-Bold.ttf
+          weight: 700
+    - family: PT Sans
+      fonts:
+        - asset: assets/fonts/ptsans/PT_Sans-Web-Regular.ttf
+        - asset: assets/fonts/ptsans/PT_Sans-Web-Bold.ttf
+          weight: 700
+    - family: IBM Plex Sans Condensed
+      fonts:
+        - asset: assets/fonts/ibmplexsanscondensed/IBMPlexSansCondensed-Regular.ttf
+        - asset: assets/fonts/ibmplexsanscondensed/IBMPlexSansCondensed-Bold.ttf
+          weight: 700
+    - family: Overlock
+      fonts:
+        - asset: assets/fonts/overlock/Overlock-Regular.ttf
+        - asset: assets/fonts/overlock/Overlock-Bold.ttf
+          weight: 700
+    - family: Nobile
+      fonts:
+        - asset: assets/fonts/nobile/Nobile-Regular.ttf
+        - asset: assets/fonts/nobile/Nobile-Bold.ttf
+          weight: 700
+    - family: Sintony
+      fonts:
+        - asset: assets/fonts/sintony/Sintony-Regular.ttf
+        - asset: assets/fonts/sintony/Sintony-Bold.ttf
+          weight: 700
+    - family: PT Serif
+      fonts:
+        - asset: assets/fonts/ptserif/PT_Serif-Web-Regular.ttf
+        - asset: assets/fonts/ptserif/PT_Serif-Web-Bold.ttf
+          weight: 700
+    - family: IBM Plex Serif
+      fonts:
+        - asset: assets/fonts/ibmplexserif/IBMPlexSerif-Regular.ttf
+        - asset: assets/fonts/ibmplexserif/IBMPlexSerif-Bold.ttf
+          weight: 700
+    - family: Spectral
+      fonts:
+        - asset: assets/fonts/spectral/Spectral-Regular.ttf
+        - asset: assets/fonts/spectral/Spectral-Bold.ttf
+          weight: 700
+    - family: Martel
+      fonts:
+        - asset: assets/fonts/martel/Martel-Regular.ttf
+        - asset: assets/fonts/martel/Martel-Bold.ttf
+          weight: 700
+    - family: Neuton
+      fonts:
+        - asset: assets/fonts/neuton/Neuton-Regular.ttf
+        - asset: assets/fonts/neuton/Neuton-Bold.ttf
+          weight: 700
+    - family: Caladea
+      fonts:
+        - asset: assets/fonts/caladea/Caladea-Regular.ttf
+        - asset: assets/fonts/caladea/Caladea-Bold.ttf
+          weight: 700
+    - family: Arvo
+      fonts:
+        - asset: assets/fonts/arvo/Arvo-Regular.ttf
+        - asset: assets/fonts/arvo/Arvo-Bold.ttf
+          weight: 700
+    - family: Zilla Slab
+      fonts:
+        - asset: assets/fonts/zillaslab/ZillaSlab-Regular.ttf
+        - asset: assets/fonts/zillaslab/ZillaSlab-Bold.ttf
+          weight: 700
+    - family: IBM Plex Mono
+      fonts:
+        - asset: assets/fonts/ibmplexmono/IBMPlexMono-Regular.ttf
+        - asset: assets/fonts/ibmplexmono/IBMPlexMono-Bold.ttf
+          weight: 700
+    - family: Courier Prime
+      fonts:
+        - asset: assets/fonts/courierprime/CourierPrime-Regular.ttf
+        - asset: assets/fonts/courierprime/CourierPrime-Bold.ttf
+          weight: 700
+    - family: Cousine
+      fonts:
+        - asset: assets/fonts/cousine/Cousine-Regular.ttf
+        - asset: assets/fonts/cousine/Cousine-Bold.ttf
+          weight: 700
+    - family: Fira Mono
+      fonts:
+        - asset: assets/fonts/firamono/FiraMono-Regular.ttf
+        - asset: assets/fonts/firamono/FiraMono-Bold.ttf
+          weight: 700
+    - family: Lekton
+      fonts:
+        - asset: assets/fonts/lekton/Lekton-Regular.ttf
+        - asset: assets/fonts/lekton/Lekton-Bold.ttf
+          weight: 700
+    - family: Kalam
+      fonts:
+        - asset: assets/fonts/kalam/Kalam-Regular.ttf
+        - asset: assets/fonts/kalam/Kalam-Bold.ttf
+          weight: 700
+    - family: Mali
+      fonts:
+        - asset: assets/fonts/mali/Mali-Regular.ttf
+        - asset: assets/fonts/mali/Mali-Bold.ttf
+          weight: 700
+    - family: Amatic SC
+      fonts:
+        - asset: assets/fonts/amaticsc/AmaticSC-Regular.ttf
+        - asset: assets/fonts/amaticsc/AmaticSC-Bold.ttf
+          weight: 700
+    - family: Oleo Script
+      fonts:
+        - asset: assets/fonts/oleoscript/OleoScript-Regular.ttf
+        - asset: assets/fonts/oleoscript/OleoScript-Bold.ttf
+          weight: 700
+    - family: Sansita
+      fonts:
+        - asset: assets/fonts/sansita/Sansita-Regular.ttf
+        - asset: assets/fonts/sansita/Sansita-Bold.ttf
           weight: 700
     
 msix_config:

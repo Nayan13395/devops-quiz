@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 import '../widgets/level_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -284,7 +285,9 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
   // =========================================================
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
     // 1. Loading state
@@ -378,7 +381,9 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.sizeOf(context).width >= 900 ? 900 : 620,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -455,61 +460,89 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
                   ),
 
                 Expanded(
-                  child: GridView.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final desktop =
+                          MediaQuery.sizeOf(context).width >= 900 &&
+                          constraints.maxHeight >= 240;
+                      final columns = desktop
+                          ? sqrt(
+                              _cards.length *
+                                  constraints.maxWidth /
+                                  constraints.maxHeight,
+                            ).ceil().clamp(4, 8)
+                          : 4;
+                      final rows = (_cards.length / columns).ceil();
+                      final cardHeight = desktop
+                          ? min(
+                              (constraints.maxWidth - 12 * (columns - 1)) /
+                                  columns /
+                                  0.85,
+                              (constraints.maxHeight - 12 * (rows - 1)) / rows,
+                            )
+                          : null;
+                      return GridView.builder(
+                        padding: EdgeInsets.zero,
+                        physics: desktop
+                            ? const NeverScrollableScrollPhysics()
+                            : null,
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: columns,
                           mainAxisSpacing: 12,
                           crossAxisSpacing: 12,
                           childAspectRatio: 0.85,
+                          mainAxisExtent: cardHeight,
                         ),
-                    itemCount: _cards.length,
-                    itemBuilder: (context, index) {
-                      final isMatched = _matched.contains(index);
-                      final isFlipped = _flipped.contains(index);
-                      final showEmoji = _isPreviewing || isMatched || isFlipped;
+                        itemCount: _cards.length,
+                        itemBuilder: (context, index) {
+                          final isMatched = _matched.contains(index);
+                          final isFlipped = _flipped.contains(index);
+                          final showEmoji =
+                              _isPreviewing || isMatched || isFlipped;
 
-                      return InkWell(
-                        key: ValueKey('memory-match-card-$index'),
-                        onTap: () => _tapCard(index),
-                        borderRadius: BorderRadius.circular(14),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 250),
-                          decoration: BoxDecoration(
-                            color: isMatched
-                                ? Colors.green.shade600
-                                : showEmoji
-                                ? colorScheme.surfaceContainerHighest
-                                : colorScheme.surface,
+                          return InkWell(
+                            key: ValueKey('memory-match-card-$index'),
+                            onTap: () => _tapCard(index),
                             borderRadius: BorderRadius.circular(14),
-                            boxShadow: [
-                              BoxShadow(
-                                color: colorScheme.primary.withValues(
-                                  alpha: 0.3,
-                                ),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: showEmoji
-                                ? Text(
-                                    _cards[index],
-                                    style: const TextStyle(fontSize: 36),
-                                  )
-                                : Padding(
-                                    padding: const EdgeInsets.all(7),
-                                    child: Image.asset(
-                                      'assets/icon/app_icon.png',
-                                      fit: BoxFit.contain,
-                                      semanticLabel: gameL10n(
-                                        context,
-                                      ).gameUiDevOpsQuizLogo,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 250),
+                              decoration: BoxDecoration(
+                                color: isMatched
+                                    ? Colors.green.shade600
+                                    : showEmoji
+                                    ? colorScheme.surfaceContainerHighest
+                                    : colorScheme.surface,
+                                borderRadius: BorderRadius.circular(14),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colorScheme.primary.withValues(
+                                      alpha: 0.3,
                                     ),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
                                   ),
-                          ),
-                        ),
+                                ],
+                              ),
+                              child: Center(
+                                child: showEmoji
+                                    ? Text(
+                                        _cards[index],
+                                        style: const TextStyle(fontSize: 36),
+                                      )
+                                    : Padding(
+                                        padding: const EdgeInsets.all(7),
+                                        child: Image.asset(
+                                          'assets/icon/app_icon.png',
+                                          fit: BoxFit.contain,
+                                          semanticLabel: gameL10n(
+                                            context,
+                                          ).gameUiDevOpsQuizLogo,
+                                        ),
+                                      ),
+                              ),
+                            ),
+                          );
+                        },
                       );
                     },
                   ),

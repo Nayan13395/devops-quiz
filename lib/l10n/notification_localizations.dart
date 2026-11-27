@@ -16,7 +16,11 @@ class LocalizedNotificationMessage {
 class NotificationLocalizations {
   NotificationLocalizations._(this.locale, this._data);
 
-  static final Map<String, Future<NotificationLocalizations>> _cache = {};
+  // Finished loads are cached as values: a completed Future keeps scheduling
+  // its listeners on the zone that created it, which breaks callers running
+  // in a different zone (for example consecutive widget tests).
+  static final Map<String, NotificationLocalizations> _loaded = {};
+  static final Map<String, Future<NotificationLocalizations>> _loading = {};
 
   final Locale locale;
   final Map<String, dynamic> _data;
@@ -28,7 +32,17 @@ class NotificationLocalizations {
         )
         ? locale.languageCode
         : 'en';
-    return _cache.putIfAbsent(code, () => _load(code));
+    final loaded = _loaded[code];
+    if (loaded != null) return Future.value(loaded);
+    return _loading.putIfAbsent(code, () async {
+      try {
+        final value = await _load(code);
+        _loaded[code] = value;
+        return value;
+      } finally {
+        _loading.remove(code);
+      }
+    });
   }
 
   static Future<NotificationLocalizations> loadSelected({

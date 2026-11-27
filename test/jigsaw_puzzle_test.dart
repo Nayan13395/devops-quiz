@@ -1,8 +1,8 @@
-import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:devops_quiz/screens/games_screen.dart';
 import 'package:devops_quiz/screens/jigsaw_puzzle_screen.dart';
+import 'package:devops_quiz/services/jigsaw_board.dart';
 import 'package:devops_quiz/services/jigsaw_puzzle_service.dart';
 import 'package:devops_quiz/services/point_service.dart';
 import 'package:flutter/material.dart';
@@ -11,198 +11,126 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void setJigsawPreferences([Map<String, Object> values = const {}]) {
-  SharedPreferences.setMockInitialValues(values);
+  SharedPreferences.setMockInitialValues({
+    'game_sound_enabled': false,
+    ...values,
+  });
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('Jigsaw uses all 300 dedicated source images', () async {
-    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
-    final assets = JigsawPuzzleService.artworkAssets;
-    expect(assets, hasLength(300));
-    expect(assets.toSet(), hasLength(300));
-    expect(
-      assets,
-      orderedEquals([
-        for (var level = 1; level <= 300; level++) 'assets/Jigsaw/$level.webp',
-      ]),
-    );
-    for (final asset in assets) {
-      expect(manifest.listAssets(), contains(asset));
-      final data = await rootBundle.load(asset);
-      final codec = await ui.instantiateImageCodec(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-      );
-      final frame = await codec.getNextFrame();
-      expect(frame.image.width, 1536, reason: asset);
-      expect(frame.image.height, 1024, reason: asset);
-      frame.image.dispose();
-      codec.dispose();
-    }
-    for (var level = 1; level <= JigsawPuzzleService.levelCount; level++) {
-      expect(JigsawPuzzleService.artworkFor(level), assets[level - 1]);
-    }
-    expect(() => JigsawPuzzleService.artworkFor(0), throwsRangeError);
-    expect(() => JigsawPuzzleService.artworkFor(301), throwsRangeError);
-  }, timeout: const Timeout(Duration(minutes: 2)));
-
   test(
-    'all grid sizes reconstruct exactly the same picture as the preview',
+    'Jigsaw uses all 300 dedicated source images',
     () async {
-      final data = await rootBundle.load(JigsawPuzzleService.artworkFor(1));
-      final codec = await ui.instantiateImageCodec(
-        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      final assets = JigsawPuzzleService.artworkAssets;
+      expect(assets, hasLength(300));
+      expect(assets.toSet(), hasLength(300));
+      expect(
+        assets,
+        orderedEquals([
+          for (var level = 1; level <= 300; level++)
+            'assets/Jigsaw/$level.webp',
+        ]),
       );
-      final image = (await codec.getNextFrame()).image;
-      codec.dispose();
-      addTearDown(image.dispose);
-
-      Future<List<int>> render(int grid, int width, int height) async {
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder);
-        final tileSize = Size(width / grid, height / grid);
-        for (var tile = 0; tile < grid * grid; tile++) {
-          canvas.save();
-          canvas.translate(
-            (tile % grid) * tileSize.width,
-            (tile ~/ grid) * tileSize.height,
-          );
-          JigsawImageTilePainter(
-            image: image,
-            gridSize: grid,
-            tile: tile,
-          ).paint(canvas, tileSize);
-          canvas.restore();
-        }
-        final picture = recorder.endRecording();
-        final rendered = await picture.toImage(width, height);
-        final bytes = await rendered.toByteData(
-          format: ui.ImageByteFormat.rawRgba,
+      for (final asset in assets) {
+        expect(manifest.listAssets(), contains(asset));
+        final data = await rootBundle.load(asset);
+        final codec = await ui.instantiateImageCodec(
+          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
         );
-        final result = bytes!.buffer.asUint8List().toList();
-        rendered.dispose();
-        picture.dispose();
-        return result;
+        final frame = await codec.getNextFrame();
+        expect(frame.image.width, 1536, reason: asset);
+        expect(frame.image.height, 1024, reason: asset);
+        frame.image.dispose();
+        codec.dispose();
       }
-
-      for (final (width, height) in [(120, 120), (120, 180), (180, 120)]) {
-        final preview = await render(1, width, height);
-        for (final grid in [3, 4, 5]) {
-          expect(
-            await render(grid, width, height),
-            preview,
-            reason: '$grid x $grid board at $width x $height',
-          );
-        }
+      for (var level = 1; level <= JigsawPuzzleService.levelCount; level++) {
+        expect(JigsawPuzzleService.artworkFor(level), assets[level - 1]);
       }
+      expect(() => JigsawPuzzleService.artworkFor(0), throwsRangeError);
+      expect(() => JigsawPuzzleService.artworkFor(301), throwsRangeError);
     },
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 
-  test('all 300 levels use progressive cut counts and movable layouts', () {
-    expect(JigsawPuzzleService.levelCount, 300);
-    final cutCounts = <int>{};
-    expect(JigsawPuzzleService.gridSizeFor(1), 2);
-    expect(JigsawPuzzleService.gridSizeFor(15), 2);
-    expect(JigsawPuzzleService.gridSizeFor(16), 3);
-    expect(JigsawPuzzleService.gridSizeFor(100), 3);
-    expect(JigsawPuzzleService.gridSizeFor(101), 4);
-    expect(JigsawPuzzleService.gridSizeFor(200), 4);
-    expect(JigsawPuzzleService.gridSizeFor(201), 5);
-    expect(JigsawPuzzleService.gridSizeFor(300), 5);
-
-    for (int level = 1; level <= JigsawPuzzleService.levelCount; level++) {
-      final tiles = JigsawPuzzleService.shuffledTiles(level);
-      final count = JigsawPuzzleService.gridSizeFor(level);
-      cutCounts.add(count);
-      expect(JigsawPuzzleService.gridSizeFor(level), count);
-      expect(tiles, hasLength(count * count), reason: 'Level $level');
-      expect(tiles.toSet(), hasLength(count * count), reason: 'Level $level');
-      expect(
-        JigsawPuzzleService.isSolved(tiles),
-        isFalse,
-        reason: 'Level $level',
-      );
-      expect(
-        tiles.indexed.every((entry) => entry.$1 != entry.$2),
-        isTrue,
-        reason: 'Level $level starts with a piece already in place',
-      );
-    }
-    expect(cutCounts, {2, 3, 4, 5});
-  });
-
-  test('reshuffling with a random source produces varied derangements', () {
-    final arrangements = <String>{
-      JigsawPuzzleService.shuffledTiles(16).join(','),
-    };
-    for (var seed = 0; seed < 6; seed++) {
-      final tiles = JigsawPuzzleService.shuffledTiles(
-        16,
-        random: Random(seed),
-      );
-      expect(tiles.indexed.every((entry) => entry.$1 != entry.$2), isTrue);
-      arrangements.add(tiles.join(','));
-    }
-    expect(arrangements.length, greaterThan(3));
-  });
-
-  test('piece cuts are flat outside and complementary between neighbors', () {
-    for (final level in [1, 15, 16, 100, 101, 200, 201, 300]) {
-      final grid = JigsawPuzzleService.gridSizeFor(level);
-      for (var tile = 0; tile < grid * grid; tile++) {
-        final row = tile ~/ grid;
-        final column = tile % grid;
-        final edges = JigsawPuzzleService.pieceEdgesFor(level, tile);
-        if (row == 0) expect(edges.top, 0);
-        if (row == grid - 1) expect(edges.bottom, 0);
-        if (column == 0) expect(edges.left, 0);
-        if (column == grid - 1) expect(edges.right, 0);
-        if (row < grid - 1) {
-          expect(
-            edges.bottom,
-            -JigsawPuzzleService.pieceEdgesFor(level, tile + grid).top,
-          );
+  test('grids grow from easy to medium and neighbouring edges interlock', () {
+    expect(JigsawPuzzleService.gridFor(1), (cols: 3, rows: 2));
+    expect(JigsawPuzzleService.gridFor(30), (cols: 3, rows: 2));
+    expect(JigsawPuzzleService.gridFor(31), (cols: 4, rows: 3));
+    expect(JigsawPuzzleService.gridFor(101), (cols: 5, rows: 4));
+    expect(JigsawPuzzleService.gridFor(300), (cols: 6, rows: 4));
+    for (final level in [1, 40, 150, 250]) {
+      final grid = JigsawPuzzleService.gridFor(level);
+      for (var piece = 0; piece < grid.cols * grid.rows; piece++) {
+        final edges = JigsawPuzzleService.pieceEdgesFor(level, piece);
+        final row = piece ~/ grid.cols;
+        final column = piece % grid.cols;
+        expect(edges.top == 0, row == 0);
+        expect(edges.left == 0, column == 0);
+        expect(edges.bottom == 0, row == grid.rows - 1);
+        expect(edges.right == 0, column == grid.cols - 1);
+        if (column < grid.cols - 1) {
+          final next = JigsawPuzzleService.pieceEdgesFor(level, piece + 1);
+          expect(edges.right, -next.left, reason: 'L$level piece $piece');
         }
-        if (column < grid - 1) {
-          expect(
-            edges.right,
-            -JigsawPuzzleService.pieceEdgesFor(level, tile + 1).left,
+        if (row < grid.rows - 1) {
+          final below = JigsawPuzzleService.pieceEdgesFor(
+            level,
+            piece + grid.cols,
           );
+          expect(edges.bottom, -below.top, reason: 'L$level piece $piece');
         }
       }
     }
+  });
+
+  test('dropping a piece beside its true neighbour joins and snaps them', () {
+    final board = JigsawBoardModel(cols: 3, rows: 2, aspect: 1.5);
+    board.setGroupOffset(0, const Offset(0.5, 0.4));
+    board.setGroupOffset(2, const Offset(0.9, 0.9));
+    board.setGroupOffset(4, const Offset(-0.3, 0.2));
+    board.setGroupOffset(5, const Offset(0.5, 0.4));
+
+    expect(board.drop(4, tolerance: 0.05).joined, isFalse);
+    // Pieces 0 and 5 are not neighbours, so equal offsets alone do not join.
+    expect(board.drop(5, tolerance: 0.05).joined, isFalse);
+
+    board.setGroupOffset(1, const Offset(0.52, 0.41));
+    board.setGroupOffset(2, const Offset(0.5, 0.4));
+    final near = board.drop(1, tolerance: 0.05);
+    expect(near.joined, isTrue);
+    // Piece 1 snaps onto piece 0, which then also reaches pieces 2 and 5.
+    expect(board.membersOf(near.group), {0, 1, 2, 5});
+    expect(board.offsetOf(near.group), const Offset(0.5, 0.4));
+    expect(board.isSolved, isFalse);
+  });
+
+  test('the puzzle is finished once every piece is in one group', () {
+    final board = JigsawBoardModel(cols: 3, rows: 2, aspect: 1.5);
+    for (var group = 0; group < board.pieceCount; group++) {
+      board.setGroupOffset(group, const Offset(0.1, 0.2));
+    }
+    for (var piece = 0; piece < board.pieceCount; piece++) {
+      board.drop(board.groupOf(piece), tolerance: 0.01);
+    }
+    expect(board.isSolved, isTrue);
+    expect(board.membersOf(board.groupOf(0)), hasLength(6));
   });
 
   test(
     'jigsaw levels unlock in order and reward each completion once',
     () async {
       setJigsawPreferences();
-      List<int> solvedBoard(int level) {
-        final size = JigsawPuzzleService.gridSizeFor(level);
-        return List<int>.generate(size * size, (index) => index);
-      }
-
-      expect(
-        await JigsawPuzzleService.completeLevel(2, solvedBoard(2)),
-        isFalse,
-      );
-      expect(
-        await JigsawPuzzleService.completeLevel(1, solvedBoard(1)),
-        isTrue,
-      );
+      expect(await JigsawPuzzleService.completeLevel(2), isFalse);
+      expect(await JigsawPuzzleService.completeLevel(1), isTrue);
       expect(
         await PointService.getTotalPoints(),
         JigsawPuzzleService.rewardPerLevel,
       );
-      expect(
-        await JigsawPuzzleService.completeLevel(1, solvedBoard(1)),
-        isFalse,
-      );
-      expect(
-        await JigsawPuzzleService.completeLevel(2, solvedBoard(2)),
-        isTrue,
-      );
+      expect(await JigsawPuzzleService.completeLevel(1), isFalse);
+      expect(await JigsawPuzzleService.completeLevel(2), isTrue);
       expect(
         await PointService.getTotalPoints(),
         2 * JigsawPuzzleService.rewardPerLevel,
@@ -219,170 +147,12 @@ void main() {
       'jigsaw_selected_level_v2': 100,
       'total_points': 17000,
     });
-    final oldCompleted = await JigsawPuzzleService.loadCompletedLevels();
-    expect(oldCompleted, isEmpty);
+    expect(await JigsawPuzzleService.loadCompletedLevels(), isEmpty);
     expect(await JigsawPuzzleService.loadSelectedLevel(), 1);
     expect(await PointService.getTotalPoints(), 17000);
   });
 
-  testWidgets('portrait and landscape previews retain the source proportions', (
-    tester,
-  ) async {
-    for (final level in [7, 38, 75, 100, 150, 200, 250, 300]) {
-      setJigsawPreferences({
-        'jigsaw_completed_levels_v3': [for (var n = 1; n < level; n++) '$n'],
-        'jigsaw_selected_level_v3': level,
-      });
-      await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
-      await pumpArtwork(tester);
-      final preview = find.byKey(const ValueKey('jigsaw-preview'));
-      final painter =
-          tester.widget<CustomPaint>(preview).painter!
-              as JigsawImageTilePainter;
-      expect(
-        tester.getSize(preview).aspectRatio,
-        closeTo(painter.image.width / painter.image.height, 0.001),
-      );
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    }
-  });
-
-  testWidgets('desktop places the reference left of the puzzle', (
-    tester,
-  ) async {
-    setJigsawPreferences();
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(1400, 900);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-
-    await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
-    await pumpArtwork(tester);
-
-    final preview = tester.getRect(
-      find.byKey(const ValueKey('jigsaw-preview')),
-    );
-    final board = tester.getRect(
-      find.byKey(const ValueKey('jigsaw-board-grid')),
-    );
-    expect(find.byKey(const ValueKey('jigsaw-desktop-layout')), findsOneWidget);
-    expect(preview.center.dx, lessThan(board.center.dx));
-    expect(preview.top, closeTo(board.top, 12));
-  });
-
-  testWidgets('mobile keeps the reference above the puzzle', (tester) async {
-    setJigsawPreferences();
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    addTearDown(tester.view.resetPhysicalSize);
-
-    await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
-    await pumpArtwork(tester);
-
-    final preview = tester.getRect(
-      find.byKey(const ValueKey('jigsaw-preview')),
-    );
-    final board = tester.getRect(
-      find.byKey(const ValueKey('jigsaw-board-grid')),
-    );
-    expect(find.byKey(const ValueKey('jigsaw-desktop-layout')), findsNothing);
-    expect(preview.bottom, lessThan(board.top));
-  });
-
-  testWidgets(
-    'progressive cut counts render deterministic interlocking pieces',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-
-      for (final level in [1, 50, 100, 150, 200, 250, 300]) {
-        setJigsawPreferences({
-          'jigsaw_completed_levels_v3': [for (var n = 1; n < level; n++) '$n'],
-          'jigsaw_selected_level_v3': level,
-        });
-        await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
-        await pumpArtwork(tester);
-        expect(find.text('Puzzle $level'), findsOneWidget);
-        final grid = find.byKey(const ValueKey('jigsaw-board-grid'));
-        final gridSize = JigsawPuzzleService.gridSizeFor(level);
-        final preview = tester.widget<CustomPaint>(
-          find.byKey(const ValueKey('jigsaw-preview')),
-        );
-        final image = (preview.painter! as JigsawImageTilePainter).image;
-        final boardSize = tester.getSize(grid);
-        expect(
-          (boardSize.width - 6) / (boardSize.height - 6),
-          closeTo(image.width / image.height, .01),
-        );
-        // Pieces sit flush against each other: no spacing between cells.
-        final slotRect = tester.getRect(
-          find.byKey(const ValueKey('jigsaw-slot-0')),
-        );
-        final rightNeighbor = tester.getRect(
-          find.byKey(const ValueKey('jigsaw-slot-1')),
-        );
-        expect(rightNeighbor.left - slotRect.right, closeTo(0, 0.5));
-        expect(preview.foregroundPainter, isNull);
-        expect(
-          find.descendant(of: grid, matching: find.byType(ClipPath)),
-          findsNWidgets(gridSize * gridSize),
-        );
-        for (var piece = 0; piece < gridSize * gridSize; piece++) {
-          final clipPath = tester.widget<ClipPath>(
-            find.byKey(ValueKey('jigsaw-grid-piece-$piece')),
-          );
-          expect(clipPath.clipper, isA<JigsawPieceClipper>());
-        }
-        expect(tester.takeException(), isNull);
-        await tester.pumpWidget(const SizedBox());
-      }
-    },
-  );
-
-  testWidgets('correctly placed pieces turn green and stay fixed', (
-    tester,
-  ) async {
-    setJigsawPreferences();
-    tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final tiles = JigsawPuzzleService.shuffledTiles(1);
-    final target = tiles.indexed.firstWhere((entry) => entry.$1 != entry.$2).$1;
-    final source = tiles.indexOf(target);
-
-    await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
-    await pumpArtwork(tester);
-    await tester.tap(find.byKey(ValueKey('jigsaw-slot-$target')));
-    await tester.tap(find.byKey(ValueKey('jigsaw-slot-$source')));
-    await tester.pumpAndSettle();
-
-    final frame = tester.widget<AnimatedContainer>(
-      find.descendant(
-        of: find.byKey(ValueKey('jigsaw-slot-$target')),
-        matching: find.byType(AnimatedContainer),
-      ),
-    );
-    final decoration = frame.foregroundDecoration! as BoxDecoration;
-    final draggable = tester.widget<LongPressDraggable<int>>(
-      find.byKey(ValueKey('jigsaw-drag-$target')),
-    );
-    expect(decoration.color, Colors.green.withValues(alpha: 0.24));
-    expect(decoration.border!.top.color, Colors.green.shade600);
-    expect(draggable.maxSimultaneousDrags, 0);
-
-    await tester.tap(find.byKey(ValueKey('jigsaw-slot-$target')));
-    await tester.tap(find.byKey(const ValueKey('jigsaw-slot-0')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('1 moves'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Jigsaw Puzzle is searchable, opens, and supports tile swaps', (
+  testWidgets('Jigsaw Puzzle is searchable and opens the loose-piece table', (
     tester,
   ) async {
     setJigsawPreferences();
@@ -399,46 +169,66 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Jigsaw Puzzle'), findsOneWidget);
-    expect(find.textContaining('HD animal'), findsOneWidget);
 
     await tester.tap(find.text('Jigsaw Puzzle'));
     await pumpArtwork(tester);
     expect(find.byType(JigsawPuzzleScreen), findsOneWidget);
     expect(find.text('Puzzle 1'), findsOneWidget);
-    expect(find.byKey(const ValueKey('jigsaw-slot-0')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('jigsaw-slot-0')));
-    await tester.tap(find.byKey(const ValueKey('jigsaw-slot-1')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('1 moves'), findsOneWidget);
+    for (var piece = 0; piece < 6; piece++) {
+      expect(find.byKey(ValueKey('jigsaw-piece-$piece')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('jigsaw-timer')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('solving a picture awards points and unlocks the next puzzle', (
+  testWidgets('dragging every piece onto the picture completes the level', (
     tester,
   ) async {
     setJigsawPreferences();
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(412, 760);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final arrangement = JigsawPuzzleService.shuffledTiles(1).toList();
-
     await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
     await pumpArtwork(tester);
 
-    for (int target = 0; target < arrangement.length; target++) {
-      final source = arrangement.indexOf(target);
-      if (source == target) continue;
+    const cols = 3;
+    const rows = 2;
+    final board = tester.getRect(find.byKey(const ValueKey('jigsaw-board')));
+    final width = [
+      board.width * 0.64,
+      board.height * 0.52 * 1.5,
+      640.0,
+    ].reduce((a, b) => a < b ? a : b);
+    final height = width / 1.5;
+    final origin =
+        board.topLeft +
+        Offset((board.width - width) / 2, (board.height - height) / 2);
 
-      await tester.tap(find.byKey(ValueKey('jigsaw-slot-$target')));
-      await tester.tap(find.byKey(ValueKey('jigsaw-slot-$source')));
-      await tester.pumpAndSettle();
-
-      final temporary = arrangement[target];
-      arrangement[target] = arrangement[source];
-      arrangement[source] = temporary;
+    expect(find.byKey(const ValueKey('jigsaw-preview')), findsOneWidget);
+    for (var piece = 0; piece < cols * rows; piece++) {
+      final from = tester.getCenter(
+        find.byKey(ValueKey('jigsaw-piece-$piece')),
+      );
+      final to =
+          origin +
+          Offset(
+            (piece % cols + 0.5) * width / cols,
+            (piece ~/ cols + 0.5) * height / rows,
+          );
+      final gesture = await tester.startGesture(from);
+      for (var step = 1; step <= 6; step++) {
+        await gesture.moveTo(Offset.lerp(from, to, step / 6)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pump(const Duration(milliseconds: 16));
+      if (piece == 0) {
+        expect(find.textContaining('1 moves'), findsOneWidget);
+      }
     }
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('Puzzle 1 complete!'), findsOneWidget);
     expect(
@@ -452,39 +242,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'preview and pieces share one decoded image, including after shuffle',
-    (tester) async {
-      setJigsawPreferences();
-      await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
-      await pumpArtwork(tester);
+  testWidgets('a piece dropped away from its neighbours does not join them', (
+    tester,
+  ) async {
+    setJigsawPreferences();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(412, 760);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
+    await pumpArtwork(tester);
 
-      void expectSharedImage() {
-        final previewFinder = find.byKey(const ValueKey('jigsaw-preview'));
-        expect(tester.getSize(previewFinder).aspectRatio, 1.5);
-        final painters = tester
-            .widgetList<CustomPaint>(find.byType(CustomPaint))
-            .map((widget) => widget.painter)
-            .whereType<JigsawImageTilePainter>()
-            .toList();
-        final gridSize = JigsawPuzzleService.gridSizeFor(1);
-        expect(painters, hasLength(gridSize * gridSize + 1));
-        final image = painters.first.image;
-        expect(image.width, 1536);
-        expect(
-          painters.every((painter) => identical(painter.image, image)),
-          isTrue,
-        );
-      }
+    final piece = find.byKey(const ValueKey('jigsaw-piece-3'));
+    final before = tester.getTopLeft(piece);
+    final gesture = await tester.startGesture(tester.getCenter(piece));
+    await gesture.moveBy(const Offset(0, 40));
+    await tester.pump(const Duration(milliseconds: 16));
+    await gesture.up();
+    await tester.pump(const Duration(milliseconds: 600));
 
-      expectSharedImage();
-      await tester.tap(find.byTooltip('Shuffle pieces'));
-      await pumpArtwork(tester);
-      expectSharedImage();
-      expect(find.textContaining('0 moves'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.text('Puzzle 1 complete!'), findsNothing);
+    expect(tester.getTopLeft(piece).dy, greaterThan(before.dy));
+  });
 
   testWidgets('missing artwork shows an error and retry restores the board', (
     tester,
@@ -509,15 +288,16 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
     await pumpArtwork(tester);
     expect(find.text('Unable to load the puzzle picture.'), findsOneWidget);
-    expect(find.byKey(const ValueKey('jigsaw-slot-0')), findsNothing);
+    expect(find.byKey(const ValueKey('jigsaw-board')), findsNothing);
     fail = false;
     await tester.tap(find.text('Retry'));
     await pumpArtwork(tester);
-    expect(find.byKey(const ValueKey('jigsaw-slot-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('jigsaw-board')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
 
+/// Waits for the real image decode, which fake-async cannot drive.
 Future<void> pumpArtwork(WidgetTester tester) async {
   await tester.runAsync(() async {
     final deadline = DateTime.now().add(const Duration(seconds: 10));
@@ -534,5 +314,5 @@ Future<void> pumpArtwork(WidgetTester tester) async {
     } while (DateTime.now().isBefore(deadline));
     throw StateError('Jigsaw artwork did not finish loading');
   });
-  await tester.pumpAndSettle();
+  await tester.pump(const Duration(milliseconds: 100));
 }

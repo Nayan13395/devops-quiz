@@ -9,6 +9,39 @@ class AppLocalizationsAs extends AppLocalizations {
   AppLocalizationsAs([String locale = 'as']) : super(locale);
 
   @override
+  String get streakCurrent => 'বৰ্তমানৰ ধাৰাবাহিকতা';
+
+  @override
+  String get streakLongest => 'আটাইতকৈ দীঘলীয়া ধাৰাবাহিকতা';
+
+  @override
+  String get gameUiMaze => 'গোলকধাঁধা';
+
+  @override
+  String get gameUiMazeGoal => 'এপৰ আইকনলৈ যোৱাৰ পথ বিচাৰক।';
+
+  @override
+  String get notificationSettingTitle => 'জাননীসমূহ';
+
+  @override
+  String get notificationSettingDescription => 'দৈনিক কুইজ, একেৰাহে খেলাৰ দিন আৰু আপডেটৰ জাননী।';
+
+  @override
+  String get notificationSettingError => 'জাননীৰ ছেটিং সলনি কৰিব পৰা নগ\'ল। পুনৰ চেষ্টা কৰক।';
+
+  @override
+  String get gameUiAutoPlay => 'স্বয়ংক্ৰিয় খেল';
+
+  @override
+  String get gameUiPause => 'বিৰতি দিয়ক';
+
+  @override
+  String get gameUiResume => 'পুনৰ আৰম্ভ কৰক';
+
+  @override
+  String get gameUiPaused => 'বিৰতিত আছে';
+
+  @override
   String get appTour => 'এপৰ পৰিচয়';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsAs extends AppLocalizations {
   String get fontDescRoundedDisplay => 'ঘূৰণীয়া ডিচপ্লে';
 
   @override
+  String get fontDescHumanist => 'মানৱীয় ছান্স-ছেৰিফ';
+
+  @override
+  String get fontDescTechnical => 'প্ৰযুক্তিগত ছান্স-ছেৰিফ';
+
+  @override
+  String get fontDescSerif => 'ক্লাছিক ছেৰিফ';
+
+  @override
+  String get fontDescSlabSerif => 'স্লেব ছেৰিফ';
+
+  @override
+  String get fontDescMonospace => 'মনোস্পেচ';
+
+  @override
+  String get fontDescHandwriting => 'হাতে লিখা';
+
+  @override
+  String get fontDescDisplay => 'সজ্জামূলক ডিচপ্লে';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D দৃশ্য $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'পাইপলাইন সংযোগ';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push ক Deploy ৰ সৈতে সংযোগ কৰিবলৈ পাইপ ঘূৰাওক।';
+
+  @override
+  String get gameUiPipelineConnectHint => 'যিকোনো পাইপ ঘূৰাবলৈ টেপ কৰক আৰু উৎসক Deploy ৰ সৈতে সংযোগ কৰক।';
+
+  @override
+  String get gameUiPipelineConnected => 'পাইপলাইন সংযুক্ত হ’ল!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'পৰৱৰ্তী পাইপলাইন';
+
+  @override
+  String get gameUiPipelineAllComplete => 'সকলো পাইপলাইন সম্পূৰ্ণ!';
+
+  @override
+  String get gameUiCloud2048 => 'ক্লাউড 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'মাল্টি-ক্লাউডলৈকে কণ্টেইনাৰ একত্ৰিত কৰক।';
+
+  @override
+  String get gameUiCloud2048Score => 'স্ক’ৰ';
+
+  @override
+  String get gameUiCloud2048Best => 'সৰ্বশ্ৰেষ্ঠ';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'একে ধৰণৰ স্তৰ একত্ৰিত কৰিবলৈ ছোৱাইপ বা তীৰ বুটাম ব্যৱহাৰ কৰক।';
+
+  @override
+  String get gameUiCloud2048Undo => 'বাতিল কৰক';
+
+  @override
+  String get gameUiCloud2048GameOver => 'ক্লাষ্টাৰ ভৰি গ’ল!';
+
+  @override
+  String get gameUiCloud2048Victory => 'মাল্টি-ক্লাউড লাভ কৰিলে!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'খেলি থাকক';
+
+  @override
+  String get gameUiArrowPuzzle => 'কাঁড় ধাঁধা';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'প্ৰতিটো কাঁড় আন এটাত নালাগাকৈ বোৰ্ডৰ পৰা ওলাই যাবলৈ দিয়ক।';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'কাঁড়ডালে দেখুওৱা দিশত ওলাই যাবলৈ কাঁড়ডাল টেপ কৰক। বাধাপ্ৰাপ্ত কাঁড়ৰ বাবে এটা জীৱন যাব।';
+
+  @override
+  String get gameUiJigsawHelp => 'টুকুৰাটো যিটো টুকুৰাৰ লগত মিলে তাৰ কাষলৈ টানি আনক, ই নিজে ঠাইত লাগি যাব। মিলা টুকুৰাবোৰ এটা গোটত যুক্ত হয়, যিটো আপুনি একেলগে লৰাব পাৰে। সম্পূৰ্ণ ছবিখন চাবলৈ ছবিৰ বুটাম টিপক।';
+
+  @override
+  String get gameUiJigsawShowPicture => 'ছবি দেখুৱাওক বা লুকুৱাওক';
+
+  @override
+  String get gameUiJigsawArrange => 'বিচ্ছিন্ন টুকুৰাবোৰ সজাওক';
 }

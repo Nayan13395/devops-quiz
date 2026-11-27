@@ -9,6 +9,39 @@ class AppLocalizationsSd extends AppLocalizations {
   AppLocalizationsSd([String locale = 'sd']) : super(locale);
 
   @override
+  String get streakCurrent => 'هاڻوڪو سلسلو';
+
+  @override
+  String get streakLongest => 'سڀ کان ڊگهو سلسلو';
+
+  @override
+  String get gameUiMaze => 'ڀول ڀليان';
+
+  @override
+  String get gameUiMazeGoal => 'ايپ جي آئڪن تائين پهچڻ جو رستو ڳوليو.';
+
+  @override
+  String get notificationSettingTitle => 'اطلاع';
+
+  @override
+  String get notificationSettingDescription => 'روزاني کوئز، لڳاتار کيڏڻ وارن ڏينهن ۽ اپڊيٽ جا اطلاع.';
+
+  @override
+  String get notificationSettingError => 'اطلاعن جي سيٽنگ تبديل نه ٿي سگهي. ٻيهر ڪوشش ڪريو.';
+
+  @override
+  String get gameUiAutoPlay => 'پاڻمرادو کيڏو';
+
+  @override
+  String get gameUiPause => 'روڪيو';
+
+  @override
+  String get gameUiResume => 'جاري رکو';
+
+  @override
+  String get gameUiPaused => 'روڪيل';
+
+  @override
   String get appTour => 'ايپ جو تعارف';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsSd extends AppLocalizations {
   String get fontDescRoundedDisplay => 'گول ڊسپلي';
 
   @override
+  String get fontDescHumanist => 'انسانيت پسند سانس-سيرف';
+
+  @override
+  String get fontDescTechnical => 'ٽيڪنيڪل سانس-سيرف';
+
+  @override
+  String get fontDescSerif => 'ڪلاسڪ سيرف';
+
+  @override
+  String get fontDescSlabSerif => 'سليب سيرف';
+
+  @override
+  String get fontDescMonospace => 'مونواسپيس';
+
+  @override
+  String get fontDescHandwriting => 'هٿ لکت';
+
+  @override
+  String get fontDescDisplay => 'سجاوٽي ڊسپلي';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D منظر $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'پائيپ لائين جوڙيو';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push کي Deploy سان جوڙڻ لاءِ پائيپ گھمايو.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'ڪنهن به پائيپ کي گھمائڻ لاءِ ٽيپ ڪريو ۽ Source کي Deploy سان جوڙيو.';
+
+  @override
+  String get gameUiPipelineConnected => 'پائيپ لائين جڙي وئي!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'اڳيون پائيپ لائين';
+
+  @override
+  String get gameUiPipelineAllComplete => 'سڀ پائيپ لائينون مڪمل!';
+
+  @override
+  String get gameUiCloud2048 => 'ڪلائوڊ 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'ملٽي ڪلائوڊ تائين ڪنٽينر ملايو.';
+
+  @override
+  String get gameUiCloud2048Score => 'اسڪور';
+
+  @override
+  String get gameUiCloud2048Best => 'بهترين';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'ساڳيا درجا ملائڻ لاءِ سوائپ يا تير بٽڻ استعمال ڪريو.';
+
+  @override
+  String get gameUiCloud2048Undo => 'واپس ڪريو';
+
+  @override
+  String get gameUiCloud2048GameOver => 'ڪلسٽر ڀرجي ويو!';
+
+  @override
+  String get gameUiCloud2048Victory => 'ملٽي ڪلائوڊ حاصل ٿيو!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'کيڏندا رهو';
+
+  @override
+  String get gameUiArrowPuzzle => 'تير پزل';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'هر تير کي ٻئي تير سان ٽڪرائڻ کانسواءِ بورڊ مان ٻاهر ڪڍو.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'تير جنهن طرف اشارو ڪري ٿو انهيءَ طرف ٻاهر سڪيڙڻ لاءِ ان تي ٽيپ ڪريو. بلاڪ ٿيل تير هڪ جان وٺي ٿو.';
+
+  @override
+  String get gameUiJigsawHelp => 'ٽڪرو ان ٽڪري جي ڀرسان ڇڪيو جنهن سان اهو ميل کائي ٿو، اهو پنهنجي جاءِ تي ويهي ويندو. ميل کائيندڙ ٽڪرا هڪ گروهه ۾ جڙي وڃن ٿا، جنهن کي توهان گڏ هلائي سگهو ٿا. مڪمل تصوير ڏسڻ لاءِ تصوير واري بٽڻ تي ٽيپ ڪريو.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'تصوير ڏيکاريو يا لڪايو';
+
+  @override
+  String get gameUiJigsawArrange => 'ٿڙيل ٽڪرا ترتيب ڏيو';
 }

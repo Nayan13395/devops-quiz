@@ -729,16 +729,29 @@ void main() {
   });
 
   test('release highlights are shown once per release', () async {
-    SharedPreferences.setMockInitialValues({});
+    for (final previousRelease in [null, '1.10.5']) {
+      SharedPreferences.setMockInitialValues({
+        if (previousRelease != null) ...{
+          'whats_new_seen_release': previousRelease,
+          'new_features_seen': ['$previousRelease:${WhatsNewService.games}'],
+        },
+      });
 
-    expect(await WhatsNewService.shouldShowRelease(), isTrue);
-    await WhatsNewService.markReleaseShown();
-    expect(await WhatsNewService.shouldShowRelease(), isFalse);
+      expect(await WhatsNewService.shouldShowRelease(), isTrue);
+      await WhatsNewService.markReleaseShown();
+      expect(await WhatsNewService.shouldShowRelease(), isFalse);
 
-    expect(await WhatsNewService.isFeatureNew(WhatsNewService.games), isTrue);
-    await WhatsNewService.markFeatureSeen(WhatsNewService.games);
-    expect(await WhatsNewService.isFeatureNew(WhatsNewService.games), isFalse);
-    expect(await WhatsNewService.isFeatureNew(WhatsNewService.themes), isTrue);
+      expect(await WhatsNewService.isFeatureNew(WhatsNewService.games), isTrue);
+      await WhatsNewService.markFeatureSeen(WhatsNewService.games);
+      expect(
+        await WhatsNewService.isFeatureNew(WhatsNewService.games),
+        isFalse,
+      );
+      expect(
+        await WhatsNewService.isFeatureNew(WhatsNewService.themes),
+        isTrue,
+      );
+    }
   });
 
   // ==========================================================

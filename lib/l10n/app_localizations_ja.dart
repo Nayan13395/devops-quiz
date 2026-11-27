@@ -9,6 +9,39 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get streakCurrent => '現在の連続日数';
+
+  @override
+  String get streakLongest => '最長連続日数';
+
+  @override
+  String get gameUiMaze => '迷路';
+
+  @override
+  String get gameUiMazeGoal => 'アプリのアイコンまでの道を見つけよう。';
+
+  @override
+  String get notificationSettingTitle => '通知';
+
+  @override
+  String get notificationSettingDescription => '毎日のクイズ、連続プレイ日数、アップデートのお知らせ。';
+
+  @override
+  String get notificationSettingError => '通知設定を変更できませんでした。もう一度お試しください。';
+
+  @override
+  String get gameUiAutoPlay => '自動プレイ';
+
+  @override
+  String get gameUiPause => '一時停止';
+
+  @override
+  String get gameUiResume => '再開';
+
+  @override
+  String get gameUiPaused => '一時停止中';
+
+  @override
   String get appTour => 'アプリツアー';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fontDescRoundedDisplay => '丸みのあるディスプレイ書体';
 
   @override
+  String get fontDescHumanist => 'ヒューマニストサンセリフ';
+
+  @override
+  String get fontDescTechnical => 'テクニカルサンセリフ';
+
+  @override
+  String get fontDescSerif => 'クラシックセリフ';
+
+  @override
+  String get fontDescSlabSerif => 'スラブセリフ';
+
+  @override
+  String get fontDescMonospace => '等幅';
+
+  @override
+  String get fontDescHandwriting => '手書き風';
+
+  @override
+  String get fontDescDisplay => '装飾的なディスプレイ書体';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3Dシーン $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'パイプライン接続';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'パイプを回してGit PushとDeployをつなごう。';
+
+  @override
+  String get gameUiPipelineConnectHint => 'パイプをタップして回転させ、SourceとDeployをつなげます。';
+
+  @override
+  String get gameUiPipelineConnected => 'パイプライン接続完了！';
+
+  @override
+  String get gameUiPipelineNextLevel => '次のパイプライン';
+
+  @override
+  String get gameUiPipelineAllComplete => '全パイプライン完了！';
+
+  @override
+  String get gameUiCloud2048 => 'クラウド 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'コンテナを合体させてマルチクラウドを目指そう。';
+
+  @override
+  String get gameUiCloud2048Score => 'スコア';
+
+  @override
+  String get gameUiCloud2048Best => 'ベスト';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'スワイプか矢印ボタンで同じ階層を合体させます。';
+
+  @override
+  String get gameUiCloud2048Undo => '元に戻す';
+
+  @override
+  String get gameUiCloud2048GameOver => 'クラスター満杯！';
+
+  @override
+  String get gameUiCloud2048Victory => 'マルチクラウド達成！';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => '続ける';
+
+  @override
+  String get gameUiArrowPuzzle => '矢印パズル';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'ほかの矢印にぶつからないように、すべての矢印を盤面の外へスライドさせよう。';
+
+  @override
+  String get gameUiArrowPuzzleHint => '矢印をタップすると、向いている方向へ外にスライドします。ふさがれた矢印はライフを1つ失います。';
+
+  @override
+  String get gameUiJigsawHelp => 'ピースをはまる相手のピースの隣へドラッグすると、ぴったりはまります。つながったピースはグループになり、まとめて動かせます。画像ボタンをタップすると完成図を確認できます。';
+
+  @override
+  String get gameUiJigsawShowPicture => '画像の表示/非表示';
+
+  @override
+  String get gameUiJigsawArrange => 'ばらばらのピースを整列';
 }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -16,6 +17,92 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('all country flag textures match the bundled artwork and fit a compact screen', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final countries = (await tester.runAsync(NationalDayService.load))!;
+    expect(countries, hasLength(249));
+    final key = GlobalKey();
+    await tester.pumpWidget(MaterialApp(home: RepaintBoundary(key: key, child: const SizedBox.expand())));
+    final day = DateTime.utc(2027);
+    for (final country in countries.where((country) => country.code != 'IN')) {
+      final asset = 'assets/flags/${country.code.toLowerCase()}.png';
+      await tester.runAsync(() => precacheImage(AssetImage(asset), key.currentContext!));
+      await tester.pumpWidget(MaterialApp(home: RepaintBoundary(key: key, child: FestivalCelebration(
+        window: FestivalWindow(kind: FestivalKind.nationalDay, countryCode: country.code, startsOn: day, endsOn: day),
+      ))));
+      await tester.runAsync(() async {
+        final boundary = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final frame = await boundary.toImage();
+        final pixels = (await frame.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+        final codec = await ui.instantiateImageCodec(await File(asset).readAsBytes());
+        final source = (await codec.getNextFrame()).image;
+        final reference = (await source.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+        const width = 320 * .27;
+        const top = 568 - width * 2 / 3 - 32;
+        final scale = math.min(width / source.width, width * 2 / 3 / source.height);
+        var matches = 0;
+        var visible = 0;
+        var samples = 0;
+        for (var column = 0; column < 24; column++) {
+          final fraction = (column + .5) / 24;
+          final wave = math.sin(fraction * math.pi * 2) * 4 * fraction;
+          for (var row = 0; row < 16; row++) {
+            final vertical = (row + .5) / 16;
+            final x = (16 + fraction * source.width * scale).floor();
+            final y = (top + vertical * source.height * scale + wave).floor();
+            final rendered = (y * frame.width + x) * 4;
+            final original = ((vertical * source.height).floor() * source.width + (fraction * source.width).floor()) * 4;
+            if (pixels.getUint8(rendered + 3) > 180) visible++;
+            if (List.generate(4, (channel) => (pixels.getUint8(rendered + channel) - reference.getUint8(original + channel)).abs()).every((delta) => delta < 55)) matches++;
+            samples++;
+          }
+        }
+        frame.dispose();
+        source.dispose();
+        codec.dispose();
+        expect(visible / samples, greaterThan(.35), reason: '${country.code} flag is missing or clipped');
+        expect(matches / samples, greaterThan(.72), reason: '${country.code} flag differs from the expected artwork');
+      });
+      expect(tester.takeException(), isNull, reason: country.code);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, timeout: const Timeout(Duration(minutes: 5)));
+
+  testWidgets('France uses its own moving tricolour on the national-day pole', (tester) async {
+    final key = GlobalKey();
+    await tester.pumpWidget(MaterialApp(home: RepaintBoundary(key: key,
+      child: const ColoredBox(color: Colors.white))));
+    await tester.runAsync(() => precacheImage(const AssetImage('assets/flags/fr.png'), key.currentContext!));
+    final day = DateTime.utc(2027, 7, 14);
+    await tester.pumpWidget(MaterialApp(home: RepaintBoundary(key: key, child: ColoredBox(
+      color: Colors.white, child: FestivalCelebration(window: FestivalWindow(
+        kind: FestivalKind.nationalDay, countryCode: 'FR', startsOn: day, endsOn: day))))));
+    Future<ByteData> capture() async {
+      final image = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+      final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      image.dispose();
+      return bytes;
+    }
+    final first = (await tester.runAsync(capture))!;
+    var blue = 0;
+    var red = 0;
+    for (var offset = 0; offset < first.lengthInBytes; offset += 4) {
+      final r = first.getUint8(offset);
+      final b = first.getUint8(offset + 2);
+      if (b > r + 45) blue++;
+      if (r > b + 80) red++;
+    }
+    expect(blue, greaterThan(300));
+    expect(red, greaterThan(300));
+    await tester.pump(const Duration(seconds: 1));
+    final next = (await tester.runAsync(capture))!;
+    expect(next.buffer.asUint8List(), isNot(orderedEquals(first.buffer.asUint8List())));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('Indian tricolour paints its colours and visibly waves', (
     tester,
@@ -69,10 +156,12 @@ void main() {
       final red = first.getUint8(offset);
       final blue = first.getUint8(offset + 2);
       final greenValue = first.getUint8(offset + 1);
-      if (red > 230 && greenValue > 120 && greenValue < 180 && blue < 90)
+      if (red > 230 && greenValue > 120 && greenValue < 180 && blue < 90) {
         saffron++;
-      if (red < 50 && greenValue > 100 && greenValue < 170 && blue < 40)
+      }
+      if (red < 50 && greenValue > 100 && greenValue < 170 && blue < 40) {
         green++;
+      }
       if (red < 20 && greenValue < 20 && blue > 100 && blue < 160) navy++;
     }
     expect(saffron, greaterThan(200));

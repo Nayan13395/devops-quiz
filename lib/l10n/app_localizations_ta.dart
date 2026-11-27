@@ -9,6 +9,39 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
+  String get streakCurrent => 'தற்போதைய தொடர்';
+
+  @override
+  String get streakLongest => 'மிக நீண்ட தொடர்';
+
+  @override
+  String get gameUiMaze => 'புதிர்ப்பாதை';
+
+  @override
+  String get gameUiMazeGoal => 'செயலியின் சின்னத்தை அடையும் வழியைக் கண்டறியுங்கள்.';
+
+  @override
+  String get notificationSettingTitle => 'அறிவிப்புகள்';
+
+  @override
+  String get notificationSettingDescription => 'தினசரி வினாடி வினா, தொடர்ச்சியான ஆட்ட நாட்கள் மற்றும் புதுப்பிப்பு அறிவிப்புகள்.';
+
+  @override
+  String get notificationSettingError => 'அறிவிப்பு அமைப்பை மாற்ற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.';
+
+  @override
+  String get gameUiAutoPlay => 'தானியங்கி ஆட்டம்';
+
+  @override
+  String get gameUiPause => 'இடைநிறுத்து';
+
+  @override
+  String get gameUiResume => 'தொடரவும்';
+
+  @override
+  String get gameUiPaused => 'இடைநிறுத்தப்பட்டது';
+
+  @override
   String get appTour => 'செயலி வழிகாட்டி';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsTa extends AppLocalizations {
   String get fontDescRoundedDisplay => 'வட்டமான டிஸ்ப்ளே';
 
   @override
+  String get fontDescHumanist => 'மனிதநேய சான்ஸ்-செரிஃப்';
+
+  @override
+  String get fontDescTechnical => 'தொழில்நுட்ப சான்ஸ்-செரிஃப்';
+
+  @override
+  String get fontDescSerif => 'பாரம்பரிய செரிஃப்';
+
+  @override
+  String get fontDescSlabSerif => 'ஸ்லாப் செரிஃப்';
+
+  @override
+  String get fontDescMonospace => 'மோனோஸ்பேஸ்';
+
+  @override
+  String get fontDescHandwriting => 'கையெழுத்து';
+
+  @override
+  String get fontDescDisplay => 'அலங்கார டிஸ்ப்ளே';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D காட்சி $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'பைப்லைன் இணைப்பு';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push ஐ Deploy உடன் இணைக்க குழாய்களைச் சுழற்றவும்.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'எந்தக் குழாயையும் சுழற்றத் தட்டி Source ஐ Deploy உடன் இணைக்கவும்.';
+
+  @override
+  String get gameUiPipelineConnected => 'பைப்லைன் இணைக்கப்பட்டது!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'அடுத்த பைப்லைன்';
+
+  @override
+  String get gameUiPipelineAllComplete => 'அனைத்து பைப்லைன்களும் முடிந்தன!';
+
+  @override
+  String get gameUiCloud2048 => 'கிளவுட் 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'மல்டி-கிளவுட் வரை கண்டெய்னர்களை இணைக்கவும்.';
+
+  @override
+  String get gameUiCloud2048Score => 'மதிப்பெண்';
+
+  @override
+  String get gameUiCloud2048Best => 'சிறந்தது';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'ஒத்த நிலைகளை இணைக்க ஸ்வைப் அல்லது அம்பு பொத்தான்களைப் பயன்படுத்தவும்.';
+
+  @override
+  String get gameUiCloud2048Undo => 'செயல்தவிர்';
+
+  @override
+  String get gameUiCloud2048GameOver => 'கிளஸ்டர் நிரம்பியது!';
+
+  @override
+  String get gameUiCloud2048Victory => 'மல்டி-கிளவுட் எட்டப்பட்டது!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'தொடர்ந்து விளையாடு';
+
+  @override
+  String get gameUiArrowPuzzle => 'அம்பு புதிர்';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'ஒவ்வொரு அம்பையும் மற்றொன்றில் மோதாமல் பலகையிலிருந்து வெளியே நகர்த்துங்கள்.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'அம்பு சுட்டும் திசையில் வெளியே நகர்த்த அதைத் தட்டுங்கள். தடைப்பட்ட அம்புக்கு ஒரு உயிர் குறையும்.';
+
+  @override
+  String get gameUiJigsawHelp => 'துண்டை அதற்குப் பொருந்தும் துண்டின் அருகே இழுங்கள், அது தானாக அமர்ந்துவிடும். பொருந்தும் துண்டுகள் ஒரு குழுவாக இணையும், அதை ஒன்றாக நகர்த்தலாம். முழுப் படத்தைப் பார்க்க படப் பொத்தானைத் தட்டுங்கள்.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'படத்தைக் காட்டு அல்லது மறை';
+
+  @override
+  String get gameUiJigsawArrange => 'சிதறிய துண்டுகளை அடுக்கு';
 }

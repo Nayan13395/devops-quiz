@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'ganapati_badge.dart';
 
 import '../l10n/app_localizations.dart';
 import '../screens/about_screen.dart';
@@ -78,7 +79,8 @@ class AppDrawer extends StatelessWidget {
                   // =========================================
                   // GOOGLE PROFILE PHOTO
                   // =========================================
-                  const _UserProfileAvatar(),
+                    FestivalProfilePhoto(diameter: 60, enabled: UserProfileService.isGoogleUser,
+                      child: const _UserProfileAvatar()),
 
                   const SizedBox(width: 16),
 

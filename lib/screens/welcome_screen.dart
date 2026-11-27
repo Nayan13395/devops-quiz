@@ -10,12 +10,14 @@ import '../l10n/app_localizations.dart';
 import '../services/daily_login_bonus_service.dart';
 import '../services/developer_celebration_service.dart';
 import '../services/festival_calendar_service.dart';
+import '../services/festival_launcher_service.dart';
 import '../services/google_auth_service.dart';
 import '../services/notification_service.dart';
 import '../services/national_day_service.dart';
 import '../services/user_profile_service.dart';
 import '../services/user_session_service.dart';
 import '../widgets/animated_devops_logo.dart';
+import '../widgets/ganapati_badge.dart';
 import '../widgets/animated_welcome_greeting.dart';
 import '../widgets/app_drawer.dart';
 import '../widgets/daily_login_bonus_dialog.dart';
@@ -27,7 +29,12 @@ import '../widgets/play_store_badge.dart'; // <-- NEW IMPORT
 import 'category_screen.dart';
 
 class WelcomeScreen extends StatefulWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({super.key}) : previewFestivals = null;
+
+  const WelcomeScreen.preview({super.key, required List<FestivalWindow> festivals})
+      : previewFestivals = festivals;
+
+  final List<FestivalWindow>? previewFestivals;
 
   @override
   State<WelcomeScreen> createState() => _WelcomeScreenState();
@@ -58,6 +65,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   @override
   void initState() {
     super.initState();
+    if (widget.previewFestivals != null) {
+      _sessionLoading = false;
+      return;
+    }
     WidgetsBinding.instance.addObserver(this);
     _loadCelebrationCountry();
     _scheduleFestivalRefresh();
@@ -67,7 +78,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
       if (!mounted) return;
 
-      if (!kIsWeb) {
+      if (NotificationService.isSupported) {
         try {
           await NotificationService.instance.scheduleDailyNotifications();
         } catch (e) {
@@ -129,6 +140,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       countryCode: _countryCode,
     );
     setState(() => _activeFestivals = festivals);
+    if (_countries.isNotEmpty) {
+      unawaited(FestivalLauncherService.refresh(_countryCode));
+    }
     _scheduleFestivalRefresh();
   }
 
@@ -704,8 +718,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         // ===================================================
         // GOOGLE PROFILE PHOTO
         // ===================================================
-        if (googleUser && UserProfileService.photoUrl != null) ...[
-          CircleAvatar(
+        if (googleUser && (_ganapatiActive || UserProfileService.photoUrl != null)) ...[
+          if (_ganapatiActive) const GanapatiBadge(diameter: 64) else CircleAvatar(
             radius: 32,
             backgroundColor: colorScheme.surfaceContainerHighest,
             backgroundImage: NetworkImage(UserProfileService.photoUrl!),
@@ -778,16 +792,18 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             onPressed: _countries.isEmpty ? null : _chooseCelebrationCountry,
             icon: const Icon(Icons.public_rounded),
           ),
-          const Padding(
-            padding: EdgeInsets.only(right: 14),
-            child: Center(child: NotificationButton()),
-          ),
+          if (NotificationService.isSupported)
+            const Padding(
+              padding: EdgeInsets.only(right: 14),
+              child: Center(child: NotificationButton()),
+            ),
         ],
       ),
 
       body: Stack(
         children: [
-          for (final festival in _activeFestivals)
+          for (final festival in widget.previewFestivals ?? _activeFestivals)
+            if (festival.kind != FestivalKind.ganapati)
             Positioned.fill(
               child: SafeArea(
                 top: false,
@@ -849,8 +865,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   // CENTER COLUMN (Your original content)
   // =========================================================
 
+  bool get _ganapatiActive => (widget.previewFestivals ?? _activeFestivals)
+      .any((window) => window.kind == FestivalKind.ganapati);
+
   Widget _buildCenterColumn(BuildContext context) {
-    final logoWidth = math.min(MediaQuery.sizeOf(context).width * 0.98, 720.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isDesktop = kIsWeb
+        ? screenWidth >= 1100
+        : switch (Theme.of(context).platform) {
+            TargetPlatform.windows ||
+            TargetPlatform.macOS ||
+            TargetPlatform.linux => true,
+            _ => false,
+          };
+    final logoWidth = math.min(screenWidth * 0.98, isDesktop ? 420.0 : 720.0);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
@@ -860,7 +888,11 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // =============================================
           // LOGO
           // =============================================
-          AnimatedDevOpsLogo(width: logoWidth),
+            AnimatedDevOpsLogo(width: logoWidth, showSpectacleArms:
+              (widget.previewFestivals ?? _activeFestivals).any((festival) =>
+                festival.kind == FestivalKind.peace && festival.label == 'Gandhi Jayanti')),
+
+                  if (_ganapatiActive) GanapatiBadge(diameter: (logoWidth * .24).clamp(64.0, 116.0).toDouble()),
 
           const SizedBox(height: 25),
 

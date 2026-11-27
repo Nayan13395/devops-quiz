@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../services/achievement_service.dart';
 import '../services/app_tour_service.dart';
 import '../services/point_service.dart';
+import '../services/notification_service.dart';
 import '../services/unlock_notice_service.dart';
 
 class UnlockRouteObserver extends NavigatorObserver {
@@ -59,6 +60,7 @@ class _UnlockNotificationsState extends State<UnlockNotifications>
   @override
   void initState() {
     super.initState();
+    if (!NotificationService.isSupported) return;
     WidgetsBinding.instance.addObserver(this);
     PointService.changes.addListener(_schedule);
     AppTourService.active.addListener(_schedule);
@@ -84,6 +86,7 @@ class _UnlockNotificationsState extends State<UnlockNotifications>
   }
 
   void _schedule() {
+    if (!NotificationService.isSupported) return;
     _needsCheck = true;
     _timer?.cancel();
     _timer = Timer(const Duration(milliseconds: 250), _check);
@@ -95,7 +98,8 @@ class _UnlockNotificationsState extends State<UnlockNotifications>
   }
 
   Future<void> _check() async {
-    if (!mounted ||
+    if (!NotificationService.isSupported ||
+        !mounted ||
         !_active ||
         _checking ||
         _showing ||

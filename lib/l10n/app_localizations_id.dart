@@ -9,6 +9,39 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get streakCurrent => 'Rangkaian saat ini';
+
+  @override
+  String get streakLongest => 'Rangkaian terpanjang';
+
+  @override
+  String get gameUiMaze => 'Labirin';
+
+  @override
+  String get gameUiMazeGoal => 'Temukan jalan menuju ikon aplikasi.';
+
+  @override
+  String get notificationSettingTitle => 'Notifikasi';
+
+  @override
+  String get notificationSettingDescription => 'Pengingat kuis harian, rentetan hari bermain, dan pemberitahuan pembaruan.';
+
+  @override
+  String get notificationSettingError => 'Pengaturan notifikasi tidak dapat diubah. Coba lagi.';
+
+  @override
+  String get gameUiAutoPlay => 'Main otomatis';
+
+  @override
+  String get gameUiPause => 'Jeda';
+
+  @override
+  String get gameUiResume => 'Lanjutkan';
+
+  @override
+  String get gameUiPaused => 'Dijeda';
+
+  @override
   String get appTour => 'Tur aplikasi';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsId extends AppLocalizations {
   String get fontDescRoundedDisplay => 'Display membulat';
 
   @override
+  String get fontDescHumanist => 'Sans-serif humanis';
+
+  @override
+  String get fontDescTechnical => 'Sans-serif teknis';
+
+  @override
+  String get fontDescSerif => 'Serif klasik';
+
+  @override
+  String get fontDescSlabSerif => 'Slab serif';
+
+  @override
+  String get fontDescMonospace => 'Monospace';
+
+  @override
+  String get fontDescHandwriting => 'Tulisan tangan';
+
+  @override
+  String get fontDescDisplay => 'Display dekoratif';
+
+  @override
   String gameScene3dScene(String value1) {
     return 'Adegan 3D $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'Sambung Pipeline';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Putar pipa untuk menghubungkan Git Push ke Deploy.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'Ketuk pipa mana saja untuk memutarnya dan hubungkan Source ke Deploy.';
+
+  @override
+  String get gameUiPipelineConnected => 'Pipeline Terhubung!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'Pipeline Berikutnya';
+
+  @override
+  String get gameUiPipelineAllComplete => 'Semua Pipeline Selesai!';
+
+  @override
+  String get gameUiCloud2048 => 'Cloud 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'Gabungkan kontainer hingga Multi-Cloud.';
+
+  @override
+  String get gameUiCloud2048Score => 'Skor';
+
+  @override
+  String get gameUiCloud2048Best => 'Terbaik';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'Geser atau gunakan tombol panah untuk menggabungkan tingkat yang sama.';
+
+  @override
+  String get gameUiCloud2048Undo => 'Urungkan';
+
+  @override
+  String get gameUiCloud2048GameOver => 'Kluster Penuh!';
+
+  @override
+  String get gameUiCloud2048Victory => 'Multi-Cloud Tercapai!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'Lanjut Bermain';
+
+  @override
+  String get gameUiArrowPuzzle => 'Teka-teki Panah';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'Geser setiap panah keluar dari papan tanpa menabrak panah lain.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'Ketuk panah untuk menggesernya keluar ke arah yang ditunjuk. Panah yang terhalang akan mengurangi satu nyawa.';
+
+  @override
+  String get gameUiJigsawHelp => 'Seret kepingan ke samping kepingan yang cocok dan kepingan akan terpasang. Kepingan yang cocok bergabung menjadi satu kelompok yang bisa digerakkan bersama. Ketuk tombol gambar untuk mengintip gambar yang sudah jadi.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'Tampilkan atau sembunyikan gambar';
+
+  @override
+  String get gameUiJigsawArrange => 'Susun kepingan yang lepas';
 }

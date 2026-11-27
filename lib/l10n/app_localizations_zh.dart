@@ -9,6 +9,39 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get streakCurrent => '当前连续天数';
+
+  @override
+  String get streakLongest => '最长连续天数';
+
+  @override
+  String get gameUiMaze => '迷宫';
+
+  @override
+  String get gameUiMazeGoal => '找到通往应用图标的路线。';
+
+  @override
+  String get notificationSettingTitle => '通知';
+
+  @override
+  String get notificationSettingDescription => '每日测验、连续答题天数提醒及更新通知。';
+
+  @override
+  String get notificationSettingError => '无法更改通知设置，请重试。';
+
+  @override
+  String get gameUiAutoPlay => '自动游戏';
+
+  @override
+  String get gameUiPause => '暂停';
+
+  @override
+  String get gameUiResume => '继续';
+
+  @override
+  String get gameUiPaused => '已暂停';
+
+  @override
   String get appTour => '应用导览';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fontDescRoundedDisplay => '圆润展示体';
 
   @override
+  String get fontDescHumanist => '人文主义无衬线体';
+
+  @override
+  String get fontDescTechnical => '科技感无衬线体';
+
+  @override
+  String get fontDescSerif => '经典衬线体';
+
+  @override
+  String get fontDescSlabSerif => '粗衬线体';
+
+  @override
+  String get fontDescMonospace => '等宽字体';
+
+  @override
+  String get fontDescHandwriting => '手写体';
+
+  @override
+  String get fontDescDisplay => '装饰性展示体';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D 场景 $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => '管道连接';
+
+  @override
+  String get gameUiPipelineConnectDesc => '旋转管道，将 Git Push 连接到 Deploy。';
+
+  @override
+  String get gameUiPipelineConnectHint => '点击任意管道旋转它，将 Source 连接到 Deploy。';
+
+  @override
+  String get gameUiPipelineConnected => '管道已连接！';
+
+  @override
+  String get gameUiPipelineNextLevel => '下一条管道';
+
+  @override
+  String get gameUiPipelineAllComplete => '所有管道已完成！';
+
+  @override
+  String get gameUiCloud2048 => '云端 2048';
+
+  @override
+  String get gameUiCloud2048Desc => '合并容器，一路升级至多云架构。';
+
+  @override
+  String get gameUiCloud2048Score => '得分';
+
+  @override
+  String get gameUiCloud2048Best => '最高分';
+
+  @override
+  String get gameUiCloud2048SwipeHint => '滑动或点击方向键以合并相同层级。';
+
+  @override
+  String get gameUiCloud2048Undo => '撤销';
+
+  @override
+  String get gameUiCloud2048GameOver => '集群已满！';
+
+  @override
+  String get gameUiCloud2048Victory => '已达成多云架构！';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => '继续游戏';
+
+  @override
+  String get gameUiArrowPuzzle => '箭头谜题';
+
+  @override
+  String get gameUiArrowPuzzleDesc => '把每个箭头滑出棋盘，且不要撞到其他箭头。';
+
+  @override
+  String get gameUiArrowPuzzleHint => '点按箭头，让它朝所指方向滑出。被挡住的箭头会损失一条生命。';
+
+  @override
+  String get gameUiJigsawHelp => '把拼图块拖到与它相配的拼图块旁边，它就会吸附到位。相配的拼图块会合并成一组，可以一起移动。点按图片按钮可以偷看完成后的图片。';
+
+  @override
+  String get gameUiJigsawShowPicture => '显示或隐藏图片';
+
+  @override
+  String get gameUiJigsawArrange => '整理散落的拼图块';
 }

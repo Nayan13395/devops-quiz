@@ -1,21 +1,30 @@
 # Bundled Fonts
 
-All fonts in this directory are licensed under the SIL Open Font License 1.1
-(see `OFL.txt` in each family folder) and were obtained from Google Fonts
-(github.com/google/fonts). They are legal alternatives styled after the
-commercial Fontfabric catalog:
+All fonts in this directory are free and licensed under the SIL Open Font
+License 1.1 (see `OFL.txt` in each family folder). They were obtained from
+Google Fonts (github.com/google/fonts, `ofl/` directory). Envato Elements
+fonts are subscription-licensed and are intentionally not bundled.
 
-| Family     | Style                      | Fontfabric counterpart |
-|------------|----------------------------|------------------------|
-| Montserrat | geometric sans             | Nexa / Gabriel Sans    |
-| Poppins    | geometric rounded sans     | Mont                   |
-| Rubik      | friendly sans              | Muller                 |
-| Oswald     | condensed sans             | Uni Sans               |
-| Nunito     | rounded sans               | —                      |
-| Comfortaa  | rounded display            | —                      |
-
-Each family ships Regular (400) and Bold (700) static TTFs, declared in
-`pubspec.yaml`. The in-app font picker lives in Settings → Font (Change Font
-screen, `lib/screens/font_screen.dart`). Non-Latin scripts (Devanagari, Arabic,
-CJK, …) render through the platform fallback fonts via `fontFamilyFallback`,
+Each family ships static Regular (400) and Bold (700) TTFs, declared in
+`pubspec.yaml` and listed in `AppFont` (`lib/services/font_service.dart`).
+The in-app font picker lives in Settings → Font (Change Font screen,
+`lib/screens/font_screen.dart`). Non-Latin scripts (Devanagari, Arabic, CJK,
+…) render through the platform fallback fonts via `fontFamilyFallback`,
 ordered per locale in `lib/services/font_service.dart`.
+
+| Style               | Families |
+|---------------------|----------|
+| Geometric sans      | Montserrat, Poppins, Barlow, Kanit, Prompt |
+| Friendly / rounded  | Rubik, Nunito, Comfortaa, Overlock, Nobile |
+| Humanist sans       | Lato, Fira Sans, Mukta, Hind, Sarabun, Yantramanav, Oxygen, Cantarell, Gudea, Alegreya Sans, Martel Sans, PT Sans, Sintony |
+| Technical sans      | Titillium Web, Rajdhani, Play, Chakra Petch |
+| Condensed           | Oswald, IBM Plex Sans Condensed |
+| Serif               | PT Serif, IBM Plex Serif, Spectral, Martel, Neuton, Caladea |
+| Slab serif          | Arvo, Zilla Slab |
+| Monospace           | IBM Plex Mono, Courier Prime, Cousine, Fira Mono, Lekton |
+| Handwriting         | Kalam, Mali, Amatic SC |
+| Decorative display  | Oleo Script, Sansita |
+
+Montserrat, Poppins, Rubik, Oswald, Nunito and Comfortaa are styled after
+the commercial Fontfabric catalog (Nexa / Gabriel Sans, Mont, Muller, Uni
+Sans).

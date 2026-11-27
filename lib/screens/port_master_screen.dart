@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/port_question_service.dart';
@@ -17,7 +18,9 @@ class PortMasterScreen extends StatelessWidget {
   static const String gameKey = 'port_master';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(gameL10n(context).gameUiPortMaster9c730cf)),
       body: const DailyGameGate(gameKey: gameKey, child: _PortGame()),
@@ -119,8 +122,9 @@ class _PortGameState extends State<_PortGame> {
   Future<void> _finish() async {
     await DailyGameGate.markPlayed(PortMasterScreen.gameKey);
 
-    if (_points > 0)
+    if (_points > 0) {
       await PointService.addPoints(_points, source: PointSource.game);
+    }
 
     if (!mounted) return;
 

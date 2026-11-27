@@ -544,18 +544,17 @@ Future<void> _tapSpot(
     );
   }
 
-  final scroll = tester
-      .state<ScrollableState>(
-        find.ancestor(of: image, matching: find.byType(Scrollable)).first,
-      )
-      .position;
-  final height = tester.view.physicalSize.height / tester.view.devicePixelRatio;
-  scroll.jumpTo(
-    (scroll.pixels + point().dy - height / 2).clamp(
-      scroll.minScrollExtent,
-      scroll.maxScrollExtent,
-    ),
-  );
+  final scrollables = find.ancestor(of: image, matching: find.byType(Scrollable));
+  if (scrollables.evaluate().isNotEmpty) {
+    final scroll = tester.state<ScrollableState>(scrollables.first).position;
+    final height = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    scroll.jumpTo(
+      (scroll.pixels + point().dy - height / 2).clamp(
+        scroll.minScrollExtent,
+        scroll.maxScrollExtent,
+      ),
+    );
+  }
   await tester.pump();
   await tester.tapAt(point());
   await tester.pumpAndSettle();

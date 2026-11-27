@@ -9,6 +9,39 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get streakCurrent => 'Güncel seri';
+
+  @override
+  String get streakLongest => 'En uzun seri';
+
+  @override
+  String get gameUiMaze => 'Labirent';
+
+  @override
+  String get gameUiMazeGoal => 'Uygulama simgesine giden yolu bul.';
+
+  @override
+  String get notificationSettingTitle => 'Bildirimler';
+
+  @override
+  String get notificationSettingDescription => 'Günlük test, gün serisi hatırlatmaları ve güncelleme bildirimleri.';
+
+  @override
+  String get notificationSettingError => 'Bildirim ayarları değiştirilemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get gameUiAutoPlay => 'Otomatik oyun';
+
+  @override
+  String get gameUiPause => 'Duraklat';
+
+  @override
+  String get gameUiResume => 'Devam et';
+
+  @override
+  String get gameUiPaused => 'Duraklatıldı';
+
+  @override
   String get appTour => 'Uygulama turu';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fontDescRoundedDisplay => 'Yuvarlatılmış başlık yazı tipi';
 
   @override
+  String get fontDescHumanist => 'Hümanist sans serif';
+
+  @override
+  String get fontDescTechnical => 'Teknik sans serif';
+
+  @override
+  String get fontDescSerif => 'Klasik serif';
+
+  @override
+  String get fontDescSlabSerif => 'Slab serif';
+
+  @override
+  String get fontDescMonospace => 'Tek aralıklı';
+
+  @override
+  String get fontDescHandwriting => 'El yazısı';
+
+  @override
+  String get fontDescDisplay => 'Dekoratif başlık yazı tipi';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D Sahne $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'Pipeline Bağla';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push ile Deploy bağlantısı için boruları döndür.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'Döndürmek ve Kaynağı Deploy ile bağlamak için boruya dokun.';
+
+  @override
+  String get gameUiPipelineConnected => 'Pipeline Bağlandı!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'Sonraki Pipeline';
+
+  @override
+  String get gameUiPipelineAllComplete => 'Tüm Pipeline’lar Tamam!';
+
+  @override
+  String get gameUiCloud2048 => 'Bulut 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'Çoklu Bulut seviyesine kadar konteynerleri birleştir.';
+
+  @override
+  String get gameUiCloud2048Score => 'Skor';
+
+  @override
+  String get gameUiCloud2048Best => 'En İyi';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'Eşleşen katmanları birleştirmek için kaydır veya ok tuşlarını kullan.';
+
+  @override
+  String get gameUiCloud2048Undo => 'Geri Al';
+
+  @override
+  String get gameUiCloud2048GameOver => 'Küme Dolu!';
+
+  @override
+  String get gameUiCloud2048Victory => 'Çoklu Buluta Ulaşıldı!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'Oynamaya Devam Et';
+
+  @override
+  String get gameUiArrowPuzzle => 'Ok Bulmacası';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'Her oku, başka bir oka çarpmadan tahtadan dışarı kaydırın.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'Bir oku, işaret ettiği yöne doğru dışarı kaydırmak için dokunun. Engellenen ok bir can götürür.';
+
+  @override
+  String get gameUiJigsawHelp => 'Parçayı uyduğu parçanın yanına sürükleyin, yerine oturur. Uyan parçalar birlikte hareket ettirebileceğiniz bir grupta birleşir. Bitmiş görüntüye göz atmak için resim düğmesine dokunun.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'Resmi göster veya gizle';
+
+  @override
+  String get gameUiJigsawArrange => 'Dağınık parçaları düzenle';
 }

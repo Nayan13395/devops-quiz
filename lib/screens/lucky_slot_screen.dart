@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
+import '../widgets/game_board_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/game_sound_service.dart';
@@ -494,7 +496,9 @@ class _LuckySlotScreenState extends State<LuckySlotScreen> {
   // =========================================================
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -503,210 +507,183 @@ class _LuckySlotScreenState extends State<LuckySlotScreen> {
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-              child: SingleChildScrollView(
+              child: GameBoardLayout(
+                maxBoardWidth: 500,
                 padding: const EdgeInsets.all(20),
+                header: [
+                  const SizedBox(height: 10),
 
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 500),
+                  Text(
+                    canPlay
+                        ? gameL10n(
+                            context,
+                          ).gameUiRollTheSlotsThenAnswerAQuestionToClaim
+                        : gameL10n(context).gameUiYouHaveAlreadyPlayedToday,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
 
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 10),
+                  const SizedBox(height: 35),
 
-                        // ===================================
-                        // TITLE
-                        // ===================================
-                        Text(
-                          gameL10n(context).gameUiLuckySlots,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
+                  // ===================================
+                  // SLOT MACHINE
+                  // ===================================
+                ],
+                boardBuilder: (width) => Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: colors.primary.withValues(alpha: 0.35),
+                      width: 2,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black12,
+                        blurRadius: 12,
+                        offset: Offset(0, 5),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        '🎰',
+                        textAlign: TextAlign.center,
 
-                        const SizedBox(height: 8),
+                        style: TextStyle(fontSize: 55),
+                      ),
 
-                        Text(
-                          canPlay
-                              ? gameL10n(
-                                  context,
-                                ).gameUiRollTheSlotsThenAnswerAQuestionToClaim
-                              : gameL10n(
-                                  context,
-                                ).gameUiYouHaveAlreadyPlayedToday,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
+                      const SizedBox(height: 20),
 
-                        const SizedBox(height: 35),
-
-                        // ===================================
-                        // SLOT MACHINE
-                        // ===================================
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: colors.surfaceContainer,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: colors.primary.withValues(alpha: 0.35),
-                              width: 2,
-                            ),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 12,
-                                offset: Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            children: [
-                              const Text(
-                                '🎰',
-                                textAlign: TextAlign.center,
-
-                                style: TextStyle(fontSize: 55),
-                              ),
-
-                              const SizedBox(height: 20),
-
-                              // =============================
-                              // THREE SINGLE-DIGIT REELS
-                              // =============================
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: _SlotReel(
-                                      value: reel1,
-                                      spinning: reel1Spinning,
-                                    ),
-                                  ),
-
-                                  const SizedBox(width: 8),
-
-                                  Expanded(
-                                    child: _SlotReel(
-                                      value: reel2,
-                                      spinning: reel2Spinning,
-                                    ),
-                                  ),
-
-                                  const SizedBox(width: 8),
-
-                                  Expanded(
-                                    child: _SlotReel(
-                                      value: reel3,
-                                      spinning: reel3Spinning,
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 18),
-                            ],
-                          ),
-                        ),
-
-                        const SizedBox(height: 30),
-
-                        // ===================================
-                        // PLAY BUTTON
-                        // ===================================
-                        SizedBox(
-                          width: double.infinity,
-                          height: 55,
-                          child: ElevatedButton.icon(
-                            onPressed: canPlay && !spinning ? _play : null,
-                            icon: spinning
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.casino_outlined),
-                            label: Text(
-                              spinning
-                                  ? gameL10n(context).gameUiSPINNING
-                                  : canPlay
-                                  ? gameL10n(context).gameUiROLLNOW
-                                  : gameL10n(context).gameUiCOMEBACKTOMORROW,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
+                      // =============================
+                      // THREE SINGLE-DIGIT REELS
+                      // =============================
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _SlotReel(
+                              value: reel1,
+                              spinning: reel1Spinning,
                             ),
                           ),
-                        ),
 
-                        // ===================================
-                        // TODAY'S REWARD
-                        // ===================================
-                        if (wonReward != null) ...[
-                          const SizedBox(height: 20),
+                          const SizedBox(width: 8),
 
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: colors.primaryContainer,
-                              borderRadius: BorderRadius.circular(14),
+                          Expanded(
+                            child: _SlotReel(
+                              value: reel2,
+                              spinning: reel2Spinning,
                             ),
-                            child: Text(
-                              wonReward == 777
-                                  ? gameL10n(
-                                      context,
-                                    ).gameUiJACKPOT777PointsAvailable
-                                  : gameL10n(context).gameUiTodaySRewardPoints(
-                                      (wonReward).toString(),
-                                    ),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                                color: colors.onPrimaryContainer,
-                              ),
+                          ),
+
+                          const SizedBox(width: 8),
+
+                          Expanded(
+                            child: _SlotReel(
+                              value: reel3,
+                              spinning: reel3Spinning,
                             ),
                           ),
                         ],
+                      ),
 
-                        const SizedBox(height: 20),
-
-                        // ===================================
-                        // BACK TO GAMES BUTTON (FIXED)
-                        // ===================================
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: ElevatedButton.icon(
-                            // ✅ Simply pop the current screen to return to GamesScreen
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            label: Text(
-                              gameL10n(context).gameUiBackToGames,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-                      ],
-                    ),
+                      const SizedBox(height: 18),
+                    ],
                   ),
                 ),
+                controls: [
+                  const SizedBox(height: 30),
+
+                  // ===================================
+                  // PLAY BUTTON
+                  // ===================================
+                  SizedBox(
+                    width: double.infinity,
+                    height: 55,
+                    child: ElevatedButton.icon(
+                      onPressed: canPlay && !spinning ? _play : null,
+                      icon: spinning
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.casino_outlined),
+                      label: Text(
+                        spinning
+                            ? gameL10n(context).gameUiSPINNING
+                            : canPlay
+                            ? gameL10n(context).gameUiROLLNOW
+                            : gameL10n(context).gameUiCOMEBACKTOMORROW,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // ===================================
+                  // TODAY'S REWARD
+                  // ===================================
+                  if (wonReward != null) ...[
+                    const SizedBox(height: 20),
+
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: colors.primaryContainer,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        wonReward == 777
+                            ? gameL10n(context).gameUiJACKPOT777PointsAvailable
+                            : gameL10n(context).gameUiTodaySRewardPoints(
+                                (wonReward).toString(),
+                              ),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: colors.onPrimaryContainer,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 20),
+
+                  // ===================================
+                  // BACK TO GAMES BUTTON (FIXED)
+                  // ===================================
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton.icon(
+                      // ✅ Simply pop the current screen to return to GamesScreen
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      label: Text(
+                        gameL10n(context).gameUiBackToGames,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
     );
@@ -806,34 +783,6 @@ class _ResultDigit extends StatelessWidget {
           color: jackpot ? Colors.orange : colors.onPrimaryContainer,
         ),
       ),
-    );
-  }
-}
-
-// ===========================================================
-// HOW TO ROW
-// ===========================================================
-
-class _HowToRow extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final bool error;
-
-  const _HowToRow({required this.icon, required this.text}) : error = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: error ? colors.error : colors.primary),
-
-        const SizedBox(width: 12),
-
-        Expanded(child: Text(text)),
-      ],
     );
   }
 }

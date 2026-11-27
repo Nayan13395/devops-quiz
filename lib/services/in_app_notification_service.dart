@@ -6,6 +6,7 @@ import '../l10n/notification_localizations.dart';
 import '../models/app_notification.dart';
 import 'certificate_service.dart';
 import 'daily_login_bonus_service.dart';
+import 'notification_service.dart';
 import 'rate_prompt_service.dart';
 import 'update_service.dart';
 
@@ -23,6 +24,7 @@ class InAppNotificationService {
   static Future<List<AppNotification>> getNotifications({
     String? languageCode,
   }) async {
+    if (!NotificationService.isSupported) return const [];
     final prefs = await SharedPreferences.getInstance();
     final l10n = await NotificationLocalizations.loadSelected(
       languageCode: languageCode,
@@ -70,6 +72,7 @@ class InAppNotificationService {
   // =========================================================
 
   static Future<void> markAsRead(String notificationId) async {
+    if (!NotificationService.isSupported) return;
     final prefs = await SharedPreferences.getInstance();
 
     final List<String> readIds = List<String>.from(
@@ -88,6 +91,7 @@ class InAppNotificationService {
   // =========================================================
 
   static Future<void> markAllAsRead() async {
+    if (!NotificationService.isSupported) return;
     final prefs = await SharedPreferences.getInstance();
 
     final l10n = await NotificationLocalizations.loadSelected();
@@ -106,6 +110,7 @@ class InAppNotificationService {
   // =========================================================
 
   static Future<bool> isRead(String notificationId) async {
+    if (!NotificationService.isSupported) return false;
     final prefs = await SharedPreferences.getInstance();
 
     final List<String> readIds = prefs.getStringList(_readIdsKey) ?? [];
@@ -118,6 +123,7 @@ class InAppNotificationService {
   // =========================================================
 
   static Future<void> resetReadStatus() async {
+    if (!NotificationService.isSupported) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_readIdsKey);
   }
@@ -282,9 +288,9 @@ class InAppNotificationService {
       ),
       _staticNotification(
         l10n,
-        'whats_new_v1104',
+        'whats_new_v1106',
         type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 11, 6, 12, 10),
+        createdAt: DateTime(2026, 11, 27, 12),
         actionRoute: 'whats_new',
       ),
       _staticNotification(

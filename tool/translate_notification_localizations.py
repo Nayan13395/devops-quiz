@@ -27,7 +27,8 @@ LANGUAGES = [
 TARGET_CODES = {"mni": "mni-Mtei"}
 PROTECTED = [
     "DevOps Quiz", "Google Play", "DevOps", "Docker", "Kubernetes", "Linux",
-    "Terraform", "PowerShell", "JavaScript", "Python", "Ruby", "Perl",
+    "Terraform", "PowerShell", "JavaScript", "Python", "Ruby", "Perl", "Bash",
+    "Infrastructure as Code", "Cloud", "cloud", "Container",
     "Connect Four", "Snake and Ladders", "Ludo", "Tic-Tac-Toe",
     "Memory Match", "Word Guess", "Higher or Lower", "Solar Flare",
 ]
@@ -68,27 +69,34 @@ def assign(root, path, value):
     current[path[-1]] = value
 
 
-def translate_batch(items, language):
-    protected_pattern = re.compile(
-        "("
-        + "|".join(
-            [PLACEHOLDER.pattern]
-            + [re.escape(term) for term in sorted(PROTECTED, key=len, reverse=True)]
-        )
-        + ")"
+PROTECTED_PATTERN = re.compile(
+    "("
+    + "|".join(
+        [PLACEHOLDER.pattern]
+        + [re.escape(term) for term in sorted(PROTECTED, key=len, reverse=True)]
     )
+    + ")"
+)
+TOKEN = re.compile(r"\{\s*T(\d+)\s*\}")
+
+
+def _translate_fragments(items, language):
+    """Translate text between protected terms; fallback for failed tokens."""
     chunks = []
     layouts = []
     for _, text in items:
         layout = []
-        for part in protected_pattern.split(text):
+        for part in PROTECTED_PATTERN.split(text):
             if not part:
                 continue
-            if protected_pattern.fullmatch(part) or not re.search(r"[A-Za-z]", part):
-                layout.append(("literal", part))
+            if PROTECTED_PATTERN.fullmatch(part) or not re.search(r"[A-Za-z]", part):
+                layout.append(("literal", part, "", ""))
             else:
-                layout.append(("translated", len(chunks)))
-                chunks.append(part)
+                stripped = part.strip()
+                lead = part[:len(part) - len(part.lstrip())]
+                trail = part[len(part.rstrip()):]
+                layout.append(("translated", len(chunks), lead, trail))
+                chunks.append(stripped)
         layouts.append(layout)
 
     lines = []
@@ -134,8 +142,8 @@ def translate_batch(items, language):
                 "".join(
                     value
                     if kind == "literal"
-                    else translated_chunks[value]
-                    for kind, value in layout
+                    else lead + translated_chunks[value] + trail
+                    for kind, value, lead, trail in layout
                 )
                 for layout in layouts
             ]
@@ -154,6 +162,100 @@ def translate_batch(items, language):
     raise RuntimeError("Translation failed")
 
 
+def _translate_single(text, language):
+    query = urlencode({
+        "client": "gtx",
+        "sl": "en",
+        "tl": TARGET_CODES.get(language, language),
+        "dt": "t",
+        "q": text,
+    })
+    request = Request(
+        f"{TRANSLATE_URL}?{query}",
+        headers={"User-Agent": "DevOpsQuizNotificationTranslator/1.0"},
+    )
+    for attempt in range(5):
+        try:
+            with urlopen(request, timeout=60) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            value = "".join(
+                segment[0] or ""
+                for segment in payload[0]
+                if isinstance(segment, list) and segment
+            ).strip()
+            if not value:
+                raise ValueError("Empty translation response")
+            return value
+        except (
+            HTTPError,
+            URLError,
+            HTTPException,
+            OSError,
+            TimeoutError,
+            ValueError,
+            json.JSONDecodeError,
+        ):
+            if attempt == 4:
+                raise
+            time.sleep(2 ** attempt)
+    raise RuntimeError("Translation failed")
+
+
+def translate_batch(items, language):
+    """Translate whole sentences, keeping protected terms as opaque tokens."""
+    prepared = []
+    for _, text in items:
+        terms = []
+
+        def tokenize(match):
+            terms.append(match.group(0))
+            return "{T%d}" % (len(terms) - 1)
+
+        tokenized = PROTECTED_PATTERN.sub(tokenize, text)
+        prepared.append((text, tokenized, terms))
+
+    results = [None] * len(items)
+    for index, (text, tokenized, terms) in enumerate(prepared):
+        if not re.search(r"[A-Za-z]", TOKEN.sub("", tokenized)):
+            results[index] = text
+        elif terms:
+            # Whole-sentence requests keep word order natural around terms.
+            value = _translate_single(tokenized, language)
+            found = [int(number) for number in TOKEN.findall(value)]
+            if sorted(found) == list(range(len(terms))):
+                results[index] = TOKEN.sub(
+                    lambda match: terms[int(match.group(1))], value
+                )
+
+    plain = [
+        index for index, value in enumerate(results)
+        if value is None and not prepared[index][2]
+    ]
+    if plain:
+        translated = _translate_fragments([items[i] for i in plain], language)
+        for index, value in zip(plain, translated):
+            results[index] = value
+
+    missing = [index for index, value in enumerate(results) if value is None]
+    if missing:
+        fallback = _translate_fragments([items[index] for index in missing], language)
+        for index, value in zip(missing, fallback):
+            results[index] = value
+
+    # The batched request sometimes echoes short strings back in English.
+    for index, (text, tokenized, terms) in enumerate(prepared):
+        if (
+            results[index] == text
+            and not terms
+            and re.search(r"[A-Za-z]{3}", text)
+            and text != "DevOps Quiz"
+        ):
+            retried = _translate_single(text, language)
+            if retried and "\ufffd" not in retried:
+                results[index] = retried
+    return results
+
+
 def validate(source_items, translated_items, language):
     if len(source_items) != len(translated_items):
         raise ValueError(f"{language}: translated value count changed")
@@ -167,10 +269,10 @@ def validate(source_items, translated_items, language):
                 raise ValueError(f"{language}: lost protected term {term} at {path}")
 
 
-def translate_language(source, language, batch_size):
+def translate_language(source, language, batch_size, force=False):
     source_items = list(flatten(source))
     output_path = OUTPUT / f"{language}.json"
-    if output_path.exists():
+    if output_path.exists() and not force:
         existing = list(flatten(read_json(output_path)))
         try:
             validate(source_items, existing, language)
@@ -210,6 +312,11 @@ def main():
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=12)
     parser.add_argument("--verify", action="store_true")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="Regenerate catalogs even when the existing ones pass validation",
+    )
     args = parser.parse_args()
     if args.workers != 1:
         parser.error("Notification translation must use exactly one worker")
@@ -226,7 +333,7 @@ def main():
         print(f"PASS: {len(requested)} notification catalogs")
         return 0
     for language in requested:
-        translate_language(source, language, args.batch_size)
+        translate_language(source, language, args.batch_size, args.force)
     return 0
 
 

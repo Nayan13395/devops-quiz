@@ -120,12 +120,13 @@ class _ReferEarnScreenState extends State<ReferEarnScreen>
     _refreshing = true;
     try {
       if (!_referrals.isSignedIn) {
-        if (mounted)
+        if (mounted) {
           setState(() {
             loading = false;
             _profile = null;
             referralCode = '';
           });
+        }
         return;
       }
       final profile = await _referrals.getProfile();
@@ -138,11 +139,12 @@ class _ReferEarnScreenState extends State<ReferEarnScreen>
       });
       await _referrals.syncRewards();
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           _error = _messageFor(error);
           loading = false;
         });
+      }
     } finally {
       _refreshing = false;
       if (mounted) setState(() {});
@@ -159,10 +161,11 @@ class _ReferEarnScreenState extends State<ReferEarnScreen>
     try {
       await Clipboard.setData(ClipboardData(text: referralCode));
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _error = 'Unable to copy. Select and copy your referral code.',
         );
+      }
       return;
     }
 
@@ -199,28 +202,31 @@ class _ReferEarnScreenState extends State<ReferEarnScreen>
       );
       if (result.status == ShareResultStatus.unavailable) {
         await Clipboard.setData(ClipboardData(text: message));
-        if (mounted)
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Invite copied. Share it with your friend.'),
             ),
           );
+        }
       }
     } catch (_) {
       try {
         await Clipboard.setData(ClipboardData(text: message));
-        if (mounted)
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Invite copied. Share it with your friend.'),
             ),
           );
+        }
       } catch (_) {
-        if (mounted)
+        if (mounted) {
           setState(
             () => _error =
                 'Sharing is unavailable. Copy your referral code instead.',
           );
+        }
       }
     } finally {
       if (mounted) setState(() => _sharing = false);

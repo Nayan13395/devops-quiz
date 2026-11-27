@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/game_sound_service.dart';
@@ -262,7 +263,9 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
   // =========================================================
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     return Scaffold(
@@ -290,20 +293,6 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const SizedBox(height: 10),
-
-                          // =====================================
-                          // TITLE
-                          // =====================================
-                          Text(
-                            gameL10n(context).gameUiDailyScratch,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-
-                          const SizedBox(height: 8),
 
                           Text(
                             canScratch
@@ -458,12 +447,15 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
 
             const SizedBox(height: 6),
 
-            Text(
-              '⭐ $reward',
-              style: TextStyle(
-                fontSize: 38,
-                fontWeight: FontWeight.bold,
-                color: colors.onPrimaryContainer,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '⭐ $reward',
+                style: TextStyle(
+                  fontSize: 38,
+                  fontWeight: FontWeight.bold,
+                  color: colors.onPrimaryContainer,
+                ),
               ),
             ),
 
@@ -507,12 +499,15 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
 
                       const SizedBox(height: 8),
 
-                      Text(
-                        '⭐ $reward',
-                        style: TextStyle(
-                          fontSize: 38,
-                          fontWeight: FontWeight.bold,
-                          color: colors.onPrimaryContainer,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '⭐ $reward',
+                          style: TextStyle(
+                            fontSize: 38,
+                            fontWeight: FontWeight.bold,
+                            color: colors.onPrimaryContainer,
+                          ),
                         ),
                       ),
 
@@ -622,32 +617,4 @@ class _ScratchRevealClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant _ScratchRevealClipper oldClipper) => true;
-}
-
-// ===========================================================
-// HOW TO ROW
-// ===========================================================
-
-class _HowToRow extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final bool error;
-
-  const _HowToRow({required this.icon, required this.text}) : error = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: error ? colors.error : colors.primary),
-
-        const SizedBox(width: 12),
-
-        Expanded(child: Text(text)),
-      ],
-    );
-  }
 }

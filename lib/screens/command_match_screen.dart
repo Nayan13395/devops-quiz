@@ -3,6 +3,7 @@ import '../l10n/game_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/point_service.dart';
@@ -59,7 +60,9 @@ class CommandMatchScreen extends StatelessWidget {
       ]);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(gameL10n(context).gameUiCommandMatch26b0e70)),
       body: const DailyGameGate(gameKey: gameKey, child: _MatchGame()),
@@ -185,82 +188,113 @@ class _MatchGameState extends State<_MatchGame> {
     final ColorScheme colors = Theme.of(context).colorScheme;
 
     return SafeArea(
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 12,
-                children: [
-                  Chip(
-                    label: Text(
-                      gameL10n(context).gameUiRound(
-                        (_round + 1).toString(),
-                        (_rounds).toString(),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final fillHeight = constraints.maxWidth < 600;
+          final pairs = _buildPairs(fillHeight: fillHeight);
+          final children = <Widget>[
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              children: [
+                Chip(
+                  label: Text(
+                    gameL10n(context).gameUiRound(
+                      (_round + 1).toString(),
+                      (_rounds).toString(),
+                    ),
+                  ),
+                ),
+                Chip(label: Text('⭐ $_points')),
+                Chip(label: Text('❌ $_mistakes')),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _selectedCommand == null
+                  ? gameL10n(context).gameUiTapACommandThenTapItsMeaning
+                  : gameL10n(context).gameUiNowTapTheMatchingMeaning,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 14),
+            if (fillHeight) Expanded(child: pairs) else pairs,
+          ];
+          return Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: fillHeight
+                  ? SingleChildScrollView(
+                      padding: const EdgeInsets.all(16),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - 32).clamp(
+                            0.0,
+                            double.infinity,
+                          ),
+                        ),
+                        child: IntrinsicHeight(
+                          child: Column(children: children),
+                        ),
                       ),
+                    )
+                  : ListView(
+                      padding: const EdgeInsets.all(16),
+                      children: children,
                     ),
-                  ),
-                  Chip(label: Text('⭐ $_points')),
-                  Chip(label: Text('❌ $_mistakes')),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _selectedCommand == null
-                    ? gameL10n(context).gameUiTapACommandThenTapItsMeaning
-                    : gameL10n(context).gameUiNowTapTheMatchingMeaning,
-                textAlign: TextAlign.center,
-                style: TextStyle(color: colors.onSurfaceVariant),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      children: [
-                        for (final pair in _roundPairs)
-                          _tile(
-                            text: pair.command,
-                            mono: true,
-                            matched: _matched.contains(pair),
-                            selected: identical(_selectedCommand, pair),
-                            wrong: false,
-                            onTap: () =>
-                                setState(() => _selectedCommand = pair),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        for (final pair in _meanings)
-                          _tile(
-                            text: commandMatchMeaning(context, pair.meaning),
-                            mono: false,
-                            matched: _matched.contains(pair),
-                            selected: false,
-                            wrong: identical(_wrongMeaning, pair),
-                            onTap: () => _pickMeaning(pair),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
 
+  Widget _buildPairs({required bool fillHeight}) => Row(
+    crossAxisAlignment: fillHeight
+        ? CrossAxisAlignment.stretch
+        : CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        child: Column(
+          children: [
+            for (final pair in _roundPairs)
+              _tile(
+                key: ValueKey('command-match-command-${pair.command}'),
+                expand: fillHeight,
+                text: pair.command,
+                mono: true,
+                matched: _matched.contains(pair),
+                selected: identical(_selectedCommand, pair),
+                wrong: false,
+                onTap: () => setState(() => _selectedCommand = pair),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Column(
+          children: [
+            for (final pair in _meanings)
+              _tile(
+                key: ValueKey('command-match-meaning-${pair.command}'),
+                expand: fillHeight,
+                text: commandMatchMeaning(context, pair.meaning),
+                mono: false,
+                matched: _matched.contains(pair),
+                selected: false,
+                wrong: identical(_wrongMeaning, pair),
+                onTap: () => _pickMeaning(pair),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
+
   Widget _tile({
+    required Key key,
+    required bool expand,
     required String text,
     required bool mono,
     required bool matched,
@@ -280,12 +314,13 @@ class _MatchGameState extends State<_MatchGame> {
       background = colors.primaryContainer;
     }
 
-    return Padding(
+    final tile = Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: background,
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
+          key: key,
           borderRadius: BorderRadius.circular(14),
           onTap: matched ? null : onTap,
           child: Container(
@@ -306,5 +341,6 @@ class _MatchGameState extends State<_MatchGame> {
         ),
       ),
     );
+    return expand ? Expanded(child: tile) : tile;
   }
 }

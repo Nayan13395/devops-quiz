@@ -9,6 +9,39 @@ class AppLocalizationsSa extends AppLocalizations {
   AppLocalizationsSa([String locale = 'sa']) : super(locale);
 
   @override
+  String get streakCurrent => 'वर्तमानः क्रमः';
+
+  @override
+  String get streakLongest => 'दीर्घतमः क्रमः';
+
+  @override
+  String get gameUiMaze => 'व्यूहः';
+
+  @override
+  String get gameUiMazeGoal => 'अनुप्रयोगस्य चिह्नं यावत् मार्गं अन्विष्यताम्।';
+
+  @override
+  String get notificationSettingTitle => 'सूचनाः';
+
+  @override
+  String get notificationSettingDescription => 'दैनिकप्रश्नोत्तरीविषये, निरन्तरक्रीडादिवसविषये अद्यतनविषये च सूचनाः।';
+
+  @override
+  String get notificationSettingError => 'सूचनाविन्यासः परिवर्तयितुं न शक्यते। कृपया पुनः प्रयतन्ताम्।';
+
+  @override
+  String get gameUiAutoPlay => 'स्वचालितक्रीडा';
+
+  @override
+  String get gameUiPause => 'विरामं कुर्वन्तु';
+
+  @override
+  String get gameUiResume => 'पुनः आरभन्ताम्';
+
+  @override
+  String get gameUiPaused => 'विरतम्';
+
+  @override
   String get appTour => 'अनुप्रयोगपरिचयः';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsSa extends AppLocalizations {
   String get fontDescRoundedDisplay => 'वर्तुलं प्रदर्शन-रूपम्';
 
   @override
+  String get fontDescHumanist => 'मानवतावादी सान्स-सेरिफ्';
+
+  @override
+  String get fontDescTechnical => 'तान्त्रिकं सान्स-सेरिफ्';
+
+  @override
+  String get fontDescSerif => 'शास्त्रीयं सेरिफ्';
+
+  @override
+  String get fontDescSlabSerif => 'स्लैब् सेरिफ्';
+
+  @override
+  String get fontDescMonospace => 'मोनोस्पेस्';
+
+  @override
+  String get fontDescHandwriting => 'हस्तलेखः';
+
+  @override
+  String get fontDescDisplay => 'अलङ्कृतं प्रदर्शन-रूपम्';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D दृश्यम् $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'नालिका-संयोजनम्';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push तः Deploy पर्यन्तं नालिकाः भ्रामयतु।';
+
+  @override
+  String get gameUiPipelineConnectHint => 'किमपि नालिकां भ्रामयितुं स्पृश्य Source तः Deploy संयोजयतु।';
+
+  @override
+  String get gameUiPipelineConnected => 'नालिका संयोजिता!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'अग्रिमा नालिका';
+
+  @override
+  String get gameUiPipelineAllComplete => 'सर्वाः नालिकाः समाप्ताः!';
+
+  @override
+  String get gameUiCloud2048 => 'मेघ 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'बहु-मेघं यावत् पात्र-सङ्घटनं कुरुत।';
+
+  @override
+  String get gameUiCloud2048Score => 'अङ्काः';
+
+  @override
+  String get gameUiCloud2048Best => 'श्रेष्ठम्';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'समान-स्तराणां सङ्घटनाय स्वाइप् अथवा बाण-बटनं प्रयुज्यताम्।';
+
+  @override
+  String get gameUiCloud2048Undo => 'प्रत्याहरतु';
+
+  @override
+  String get gameUiCloud2048GameOver => 'समूहः पूर्णः!';
+
+  @override
+  String get gameUiCloud2048Victory => 'बहु-मेघः प्राप्तः!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'क्रीडां अनुवर्तयतु';
+
+  @override
+  String get gameUiArrowPuzzle => 'बाणप्रहेलिका';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'अन्येन बाणेन सह अनाघट्य प्रत्येकं बाणं फलकात् बहिः सारयतु।';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'बाणः यां दिशं सूचयति तस्यां बहिः सारयितुं तं स्पृशतु। अवरुद्धः बाणः एकं जीवनं हरति।';
+
+  @override
+  String get gameUiJigsawHelp => 'खण्डं यस्य खण्डेन सह मिलति तस्य समीपं कर्षतु, तत् स्वस्थाने उपविशति। मिलन्तः खण्डाः एकस्मिन् समूहे संयुज्यन्ते, यं भवान् सह चालयितुं शक्नोति। सम्पूर्णं चित्रं द्रष्टुं चित्रबटनं स्पृशतु।';
+
+  @override
+  String get gameUiJigsawShowPicture => 'चित्रं दर्शयतु अथवा गोपयतु';
+
+  @override
+  String get gameUiJigsawArrange => 'विकीर्णान् खण्डान् व्यवस्थापयतु';
 }

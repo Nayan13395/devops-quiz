@@ -19,6 +19,10 @@ import 'chess_screen.dart';
 import 'snake_ladders_screen.dart';
 import 'jigsaw_puzzle_screen.dart';
 import 'spot_the_difference_screen.dart';
+import 'pipeline_connect_screen.dart';
+import 'cloud_2048_screen.dart';
+import 'arrow_puzzle_screen.dart';
+import 'maze_screen.dart';
 
 class GamesScreen extends StatefulWidget {
   const GamesScreen({super.key});
@@ -103,6 +107,16 @@ class _GamesScreenState extends State<GamesScreen> {
     (
       gameL10n(context).gameUiSnakeAndLadders,
       gameL10n(context).gameUiRaceTo100ClimbLaddersAndDodgeSnakes,
+    ),
+    (
+      gameL10n(context).gameUiPipelineConnect,
+      gameL10n(context).gameUiPipelineConnectDesc,
+    ),
+    (gameL10n(context).gameUiCloud2048, gameL10n(context).gameUiCloud2048Desc),
+    (gameL10n(context).gameUiMaze, gameL10n(context).gameUiMazeGoal),
+    (
+      gameL10n(context).gameUiArrowPuzzle,
+      gameL10n(context).gameUiArrowPuzzleDesc,
     ),
   ];
 
@@ -574,6 +588,91 @@ class _GamesScreenState extends State<GamesScreen> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => const PortMasterScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+
+                          // =================================
+                          // PIPELINE CONNECT
+                          // =================================
+                          if (_matchesSearch(
+                            gameL10n(context).gameUiPipelineConnect,
+                            gameL10n(context).gameUiPipelineConnectDesc,
+                          ))
+                            _GameTile(
+                              icon: '🔀',
+                              title: gameL10n(context).gameUiPipelineConnect,
+                              description: gameL10n(
+                                context,
+                              ).gameUiPipelineConnectDesc,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        const PipelineConnectScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+
+                          // =================================
+                          // CLOUD 2048
+                          // =================================
+                          if (_matchesSearch(
+                            gameL10n(context).gameUiCloud2048,
+                            gameL10n(context).gameUiCloud2048Desc,
+                          ))
+                            _GameTile(
+                              icon: '☁️',
+                              title: gameL10n(context).gameUiCloud2048,
+                              description: gameL10n(
+                                context,
+                              ).gameUiCloud2048Desc,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const Cloud2048Screen(),
+                                  ),
+                                );
+                              },
+                            ),
+
+                          // =================================
+                          // ARROW PUZZLE
+                          // =================================
+                          if (_matchesSearch(
+                            gameL10n(context).gameUiMaze,
+                            gameL10n(context).gameUiMazeGoal,
+                          ))
+                            _GameTile(
+                              icon: '🧭',
+                              title: gameL10n(context).gameUiMaze,
+                              description: gameL10n(context).gameUiMazeGoal,
+                              onTap: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const MazeScreen(),
+                                ),
+                              ),
+                            ),
+                          if (_matchesSearch(
+                            gameL10n(context).gameUiArrowPuzzle,
+                            gameL10n(context).gameUiArrowPuzzleDesc,
+                          ))
+                            _GameTile(
+                              icon: '🏹',
+                              title: gameL10n(context).gameUiArrowPuzzle,
+                              description: gameL10n(
+                                context,
+                              ).gameUiArrowPuzzleDesc,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const ArrowPuzzleScreen(),
                                   ),
                                 );
                               },

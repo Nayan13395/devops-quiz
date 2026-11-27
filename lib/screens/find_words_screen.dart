@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
+import '../widgets/game_background.dart';
 import '../widgets/level_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -112,7 +114,9 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
         levelCount: maxUnlocked,
         isUnlocked: (_) => true,
         isCompleted: (level) => level <= _completedLevels,
-        currentLevel: _level,
+        currentLevel: _allLevelsComplete
+            ? FindWordsLevelService.totalLevels
+            : _level,
         levelKeyPrefix: 'find-words',
       ),
     );
@@ -280,14 +284,17 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
   Color? _foundColorForCell(int cell, ColorScheme colors) {
     var wordIndex = 0;
     for (final entry in _foundPaths.entries) {
-      if (entry.value.contains(cell))
+      if (entry.value.contains(cell)) {
         return _wordColors[wordIndex % _wordColors.length];
+      }
       wordIndex++;
     }
     return null;
   }
 
   Widget _buildBoard(ColorScheme colors) {
+    final pantry = _puzzle.isPantryRound;
+    const leaf = Color(0xFF286B36);
     return LayoutBuilder(
       builder: (context, constraints) {
         final side = math.min(constraints.maxWidth, constraints.maxHeight);
@@ -302,64 +309,85 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
           dimension: side,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            dragStartBehavior: DragStartBehavior.down,
             onPanStart: (details) => _beginSelection(details, boardSize),
             onPanUpdate: (details) => _updateSelection(details, boardSize),
             onPanEnd: _finishSelection,
-            child: GridView.builder(
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _puzzle.letters.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: _puzzle.gridSize,
-                crossAxisSpacing: 1,
-                mainAxisSpacing: 1,
-              ),
-              itemBuilder: (context, index) {
-                final selected = selectedPath.contains(index);
-                final foundColor = _foundColorForCell(index, colors);
-                final hinted = _hintCell == index;
-                final background = hinted
-                    ? colors.tertiaryContainer
-                    : selected
-                    ? colors.primaryContainer
-                    : foundColor?.withValues(alpha: 0.18) ??
-                          colors.surfaceContainerHighest;
-                final border = hinted
-                    ? colors.tertiary
-                    : selected
-                    ? colors.primary
-                    : foundColor ??
-                          colors.outlineVariant.withValues(alpha: 0.3);
-                final letterSize = math.max(
-                  9.0,
-                  math.min(22.0, side / _puzzle.gridSize * 0.56),
-                );
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: GridView.builder(
+                padding: EdgeInsets.zero,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _puzzle.letters.length,
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: _puzzle.gridSize,
+                  crossAxisSpacing: 1,
+                  mainAxisSpacing: 1,
+                ),
+                itemBuilder: (context, index) {
+                  final selected = selectedPath.contains(index);
+                  final foundColor = _foundColorForCell(index, colors);
+                  final hinted = _hintCell == index;
+                  final background = hinted
+                      ? colors.tertiaryContainer
+                      : selected
+                      ? colors.primaryContainer
+                      : foundColor?.withValues(alpha: 0.18) ??
+                            colors.surfaceContainerHighest;
+                  final border = hinted
+                      ? colors.tertiary
+                      : selected
+                      ? colors.primary
+                      : foundColor ??
+                            colors.outlineVariant.withValues(alpha: 0.3);
+                  final letterSize = math.max(
+                    9.0,
+                    math.min(22.0, side / _puzzle.gridSize * 0.56),
+                  );
 
-                return DecoratedBox(
-                  key: ValueKey('find-words-cell-$index'),
-                  decoration: BoxDecoration(
-                    color: background,
-                    border: Border.all(
-                      color: border,
-                      width: selected || hinted ? 1.5 : 0.5,
-                    ),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                  child: Center(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        _puzzle.letters[index],
-                        style: TextStyle(
-                          fontSize: letterSize,
-                          fontWeight: FontWeight.w700,
-                          color: colors.onSurface,
+                  final filled = selected || foundColor != null;
+                  return DecoratedBox(
+                    key: ValueKey('find-words-cell-$index'),
+                    decoration: pantry
+                        ? ShapeDecoration(
+                            color: hinted
+                                ? const Color(0xFFFFD362)
+                                : filled
+                                ? leaf
+                                : const Color(0xFFF4FAEC),
+                            shape: StarBorder.polygon(
+                              sides: 5,
+                              side: BorderSide(color: leaf, width: 1.5),
+                            ),
+                          )
+                        : BoxDecoration(
+                            color: background,
+                            border: Border.all(
+                              color: border,
+                              width: selected || hinted ? 1.5 : 0.5,
+                            ),
+                            borderRadius: BorderRadius.circular(3),
+                          ),
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _puzzle.letters[index],
+                          style: TextStyle(
+                            fontSize: letterSize,
+                            fontWeight: FontWeight.w700,
+                            color: pantry
+                                ? (filled && !hinted
+                                      ? Colors.white
+                                      : const Color(0xFF193720))
+                                : colors.onSurface,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         );
@@ -367,8 +395,74 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
     );
   }
 
+  Widget _pantryChecklist(ColorScheme colors) => Wrap(
+    key: const ValueKey('find-words-pantry-checklist'),
+    spacing: 10,
+    runSpacing: 3,
+    children: [
+      for (final word in _puzzle.words)
+        Semantics(
+          checked: _foundWords.contains(word),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                _foundWords.contains(word)
+                    ? Icons.pentagon
+                    : Icons.pentagon_outlined,
+                size: 16,
+                color: const Color(0xFF9EDF84),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                word,
+                style: TextStyle(
+                  color: colors.onSurface,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  decoration: _foundWords.contains(word)
+                      ? TextDecoration.lineThrough
+                      : null,
+                ),
+              ),
+            ],
+          ),
+        ),
+    ],
+  );
+
+  Widget _pantryLayout(ColorScheme colors) => LayoutBuilder(
+    builder: (context, bounds) {
+      if (bounds.maxWidth >= 540 && bounds.maxWidth > bounds.maxHeight) {
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 112,
+              child: SingleChildScrollView(child: _pantryChecklist(colors)),
+            ),
+            const SizedBox(width: 12),
+            Flexible(child: Center(widthFactor: 1, child: _buildBoard(colors))),
+          ],
+        );
+      }
+      return Column(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: bounds.maxHeight * .35),
+            child: SingleChildScrollView(child: _pantryChecklist(colors)),
+          ),
+          const SizedBox(height: 6),
+          Expanded(child: Center(child: _buildBoard(colors))),
+        ],
+      );
+    },
+  );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     if (_isLoading) {
       return Scaffold(
@@ -469,29 +563,33 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
                 borderRadius: BorderRadius.circular(4),
               ),
               const SizedBox(height: 8),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 6,
-                runSpacing: 3,
-                children: [
-                  for (final word in _puzzle.words)
-                    Text(
-                      word,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: _foundWords.contains(word)
-                            ? colors.onSurfaceVariant.withValues(alpha: 0.55)
-                            : colors.onSurface,
-                        decoration: _foundWords.contains(word)
-                            ? TextDecoration.lineThrough
-                            : null,
+              if (_puzzle.isPantryRound)
+                Expanded(child: _pantryLayout(colors))
+              else ...[
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 6,
+                  runSpacing: 3,
+                  children: [
+                    for (final word in _puzzle.words)
+                      Text(
+                        word,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: _foundWords.contains(word)
+                              ? colors.onSurfaceVariant.withValues(alpha: 0.55)
+                              : colors.onSurface,
+                          decoration: _foundWords.contains(word)
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Expanded(child: Center(child: _buildBoard(colors))),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Expanded(child: Center(child: _buildBoard(colors))),
+              ],
               const SizedBox(height: 4),
               Row(
                 children: [

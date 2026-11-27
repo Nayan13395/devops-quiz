@@ -26,14 +26,16 @@ class JigsawPuzzleService {
     return artworkAssets[level - 1];
   }
 
-  static int gridSizeFor(int level) {
+  /// Columns and rows of the grid: 6, 12, 20 and 24 pieces. The pictures are
+  /// all 3:2, so pieces stay close to square.
+  static ({int cols, int rows}) gridFor(int level) {
     if (level < 1 || level > levelCount) {
       throw RangeError.range(level, 1, levelCount, 'level');
     }
-    if (level <= 15) return 2;
-    if (level <= 100) return 3;
-    if (level <= 200) return 4;
-    return 5;
+    if (level <= 30) return (cols: 3, rows: 2);
+    if (level <= 100) return (cols: 4, rows: 3);
+    if (level <= 200) return (cols: 5, rows: 4);
+    return (cols: 6, rows: 4);
   }
 
   static int _edgeDirection(int level, int row, int column, int orientation) {
@@ -45,42 +47,25 @@ class JigsawPuzzleService {
     return Random(seed).nextBool() ? 1 : -1;
   }
 
-  static JigsawPieceEdges pieceEdgesFor(int level, int tile) {
-    final grid = gridSizeFor(level);
-    if (tile < 0 || tile >= grid * grid) {
-      throw RangeError.range(tile, 0, grid * grid - 1, 'tile');
+  /// For each side: 1 for a knob, -1 for a socket and 0 for a flat border.
+  /// Touching sides of neighbouring pieces always have opposite values.
+  static JigsawPieceEdges pieceEdgesFor(int level, int piece) {
+    final grid = gridFor(level);
+    final total = grid.cols * grid.rows;
+    if (piece < 0 || piece >= total) {
+      throw RangeError.range(piece, 0, total - 1, 'piece');
     }
-    final row = tile ~/ grid;
-    final column = tile % grid;
+    final row = piece ~/ grid.cols;
+    final column = piece % grid.cols;
     return (
       top: row == 0 ? 0 : -_edgeDirection(level, row - 1, column, 0),
-      right: column == grid - 1 ? 0 : _edgeDirection(level, row, column, 1),
-      bottom: row == grid - 1 ? 0 : _edgeDirection(level, row, column, 0),
+      right: column == grid.cols - 1
+          ? 0
+          : _edgeDirection(level, row, column, 1),
+      bottom: row == grid.rows - 1 ? 0 : _edgeDirection(level, row, column, 0),
       left: column == 0 ? 0 : -_edgeDirection(level, row, column - 1, 1),
     );
   }
-
-  /// Returns a derangement of the tiles: no piece ever starts on its
-  /// correct slot. Pass [random] (e.g. an unseeded [Random]) to get a
-  /// different arrangement each call, as the shuffle button does.
-  static List<int> shuffledTiles(int level, {Random? random}) {
-    final count = gridSizeFor(level);
-    final total = count * count;
-    final tiles = List<int>.generate(total, (index) => index);
-    final rng = random ?? Random(0x4A165A + level * 7919);
-    // Sattolo's algorithm produces a single-cycle permutation, which
-    // guarantees that no tile remains at its solved position.
-    for (var i = total - 1; i > 0; i--) {
-      final j = rng.nextInt(i);
-      final temporary = tiles[i];
-      tiles[i] = tiles[j];
-      tiles[j] = temporary;
-    }
-    return List.unmodifiable(tiles);
-  }
-
-  static bool isSolved(List<int> tiles) =>
-      tiles.indexed.every((entry) => entry.$1 == entry.$2);
 
   static Future<Set<int>> loadCompletedLevels() async {
     final prefs = await SharedPreferences.getInstance();
@@ -109,13 +94,8 @@ class JigsawPuzzleService {
   static bool isUnlocked(int level, Set<int> completed) =>
       level == 1 || completed.contains(level - 1);
 
-  static Future<bool> completeLevel(int level, List<int> tiles) async {
-    if (level < 1 ||
-        level > levelCount ||
-        tiles.length != gridSizeFor(level) * gridSizeFor(level) ||
-        !isSolved(tiles)) {
-      return false;
-    }
+  static Future<bool> completeLevel(int level) async {
+    if (level < 1 || level > levelCount) return false;
 
     final prefs = await SharedPreferences.getInstance();
     final completed = <int>{

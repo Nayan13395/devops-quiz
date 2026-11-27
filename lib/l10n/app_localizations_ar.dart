@@ -9,6 +9,39 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get streakCurrent => 'السلسلة الحالية';
+
+  @override
+  String get streakLongest => 'أطول سلسلة';
+
+  @override
+  String get gameUiMaze => 'المتاهة';
+
+  @override
+  String get gameUiMazeGoal => 'اعثر على الطريق إلى أيقونة التطبيق.';
+
+  @override
+  String get notificationSettingTitle => 'الإشعارات';
+
+  @override
+  String get notificationSettingDescription => 'تذكيرات الاختبار اليومي وسلسلة الأيام وتنبيهات التحديثات.';
+
+  @override
+  String get notificationSettingError => 'تعذر تحديث إعدادات الإشعارات. حاول مجددًا.';
+
+  @override
+  String get gameUiAutoPlay => 'اللعب التلقائي';
+
+  @override
+  String get gameUiPause => 'إيقاف مؤقت';
+
+  @override
+  String get gameUiResume => 'استئناف';
+
+  @override
+  String get gameUiPaused => 'متوقف مؤقتًا';
+
+  @override
   String get appTour => 'جولة في التطبيق';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fontDescRoundedDisplay => 'خط عرض مستدير';
 
   @override
+  String get fontDescHumanist => 'خط بلا زوائد إنساني';
+
+  @override
+  String get fontDescTechnical => 'خط بلا زوائد تقني';
+
+  @override
+  String get fontDescSerif => 'خط بزوائد كلاسيكي';
+
+  @override
+  String get fontDescSlabSerif => 'خط بزوائد سميكة';
+
+  @override
+  String get fontDescMonospace => 'خط أحادي المسافة';
+
+  @override
+  String get fontDescHandwriting => 'خط يدوي';
+
+  @override
+  String get fontDescDisplay => 'خط عرض زخرفي';
+
+  @override
   String gameScene3dScene(String value1) {
     return 'مشهد 3D $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'ربط خط الأنابيب';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'دوّر الأنابيب لربط Git Push بالنشر.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'اضغط على أي أنبوب لتدويره وربط المصدر بالنشر.';
+
+  @override
+  String get gameUiPipelineConnected => 'تم ربط خط الأنابيب!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'الخط التالي';
+
+  @override
+  String get gameUiPipelineAllComplete => 'اكتملت جميع الخطوط!';
+
+  @override
+  String get gameUiCloud2048 => 'سحابة 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'ادمج الحاويات وصولاً إلى السحابة المتعددة.';
+
+  @override
+  String get gameUiCloud2048Score => 'النقاط';
+
+  @override
+  String get gameUiCloud2048Best => 'الأفضل';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'اسحب أو استخدم الأسهم لدمج المستويات المتطابقة.';
+
+  @override
+  String get gameUiCloud2048Undo => 'تراجع';
+
+  @override
+  String get gameUiCloud2048GameOver => 'العنقود ممتلئ!';
+
+  @override
+  String get gameUiCloud2048Victory => 'تم الوصول إلى السحابة المتعددة!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'واصل اللعب';
+
+  @override
+  String get gameUiArrowPuzzle => 'لغز الأسهم';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'أخرج كل سهم من اللوحة دون أن يصطدم بسهم آخر.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'اضغط على سهم لينزلق خارجًا في الاتجاه الذي يشير إليه. السهم المحجوب يكلفك حياة.';
+
+  @override
+  String get gameUiJigsawHelp => 'اسحب القطعة بجانب القطعة التي تنتمي إليها لتثبت في مكانها. القطع المتطابقة تنضم في مجموعة يمكنك تحريكها معًا. اضغط على زر الصورة لإلقاء نظرة على الصورة النهائية.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'إظهار الصورة أو إخفاؤها';
+
+  @override
+  String get gameUiJigsawArrange => 'ترتيب القطع المتفرقة';
 }

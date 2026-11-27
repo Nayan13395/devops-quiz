@@ -9,6 +9,39 @@ class AppLocalizationsMl extends AppLocalizations {
   AppLocalizationsMl([String locale = 'ml']) : super(locale);
 
   @override
+  String get streakCurrent => 'നിലവിലെ തുടർച്ച';
+
+  @override
+  String get streakLongest => 'ഏറ്റവും നീണ്ട തുടർച്ച';
+
+  @override
+  String get gameUiMaze => 'ചുറ്റുവഴി';
+
+  @override
+  String get gameUiMazeGoal => 'ആപ്പിന്റെ ഐക്കണിലേക്കുള്ള വഴി കണ്ടെത്തൂ.';
+
+  @override
+  String get notificationSettingTitle => 'അറിയിപ്പുകൾ';
+
+  @override
+  String get notificationSettingDescription => 'ദൈനംദിന ക്വിസ്, തുടർച്ചയായ കളിദിനങ്ങൾ, അപ്‌ഡേറ്റുകൾ എന്നിവയുടെ അറിയിപ്പുകൾ.';
+
+  @override
+  String get notificationSettingError => 'അറിയിപ്പ് ക്രമീകരണം മാറ്റാനായില്ല. വീണ്ടും ശ്രമിക്കുക.';
+
+  @override
+  String get gameUiAutoPlay => 'സ്വയം കളിക്കുക';
+
+  @override
+  String get gameUiPause => 'താൽക്കാലികമായി നിർത്തുക';
+
+  @override
+  String get gameUiResume => 'തുടരുക';
+
+  @override
+  String get gameUiPaused => 'താൽക്കാലികമായി നിർത്തി';
+
+  @override
   String get appTour => 'ആപ്പ് പരിചയം';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsMl extends AppLocalizations {
   String get fontDescRoundedDisplay => 'ഉരുണ്ട ഡിസ്‌പ്ലേ';
 
   @override
+  String get fontDescHumanist => 'ഹ്യൂമനിസ്റ്റ് സാൻസ്-സെരിഫ്';
+
+  @override
+  String get fontDescTechnical => 'സാങ്കേതിക സാൻസ്-സെരിഫ്';
+
+  @override
+  String get fontDescSerif => 'ക്ലാസിക് സെരിഫ്';
+
+  @override
+  String get fontDescSlabSerif => 'സ്ലാബ് സെരിഫ്';
+
+  @override
+  String get fontDescMonospace => 'മോണോസ്പേസ്';
+
+  @override
+  String get fontDescHandwriting => 'കൈയക്ഷരം';
+
+  @override
+  String get fontDescDisplay => 'അലങ്കാര ഡിസ്‌പ്ലേ';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D രംഗം $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'പൈപ്പ്‌ലൈൻ കണക്റ്റ്';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push ഉം Deploy ഉം ബന്ധിപ്പിക്കാൻ പൈപ്പ് തിരിക്കുക.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'ഏതെങ്കിലും പൈപ്പ് തിരിക്കാൻ ടാപ്പ് ചെയ്ത് Source നെ Deploy ഉമായി ബന്ധിപ്പിക്കുക.';
+
+  @override
+  String get gameUiPipelineConnected => 'പൈപ്പ്‌ലൈൻ ബന്ധിപ്പിച്ചു!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'അടുത്ത പൈപ്പ്‌ലൈൻ';
+
+  @override
+  String get gameUiPipelineAllComplete => 'എല്ലാ പൈപ്പ്‌ലൈനുകളും പൂർത്തിയായി!';
+
+  @override
+  String get gameUiCloud2048 => 'ക്ലൗഡ് 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'മൾട്ടി-ക്ലൗഡ് വരെ കണ്ടെയ്നറുകൾ ലയിപ്പിക്കുക.';
+
+  @override
+  String get gameUiCloud2048Score => 'സ്കോർ';
+
+  @override
+  String get gameUiCloud2048Best => 'മികച്ചത്';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'സമാന നിലകൾ ലയിപ്പിക്കാൻ സ്വൈപ്പ് ചെയ്യുകയോ ആരോ ബട്ടണുകൾ ഉപയോഗിക്കുകയോ ചെയ്യുക.';
+
+  @override
+  String get gameUiCloud2048Undo => 'പഴയപടിയാക്കുക';
+
+  @override
+  String get gameUiCloud2048GameOver => 'ക്ലസ്റ്റർ നിറഞ്ഞു!';
+
+  @override
+  String get gameUiCloud2048Victory => 'മൾട്ടി-ക്ലൗഡ് നേടി!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'തുടർന്ന് കളിക്കുക';
+
+  @override
+  String get gameUiArrowPuzzle => 'അമ്പ് പസിൽ';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'മറ്റൊന്നിൽ തട്ടാതെ ഓരോ അമ്പും ബോർഡിന് പുറത്തേക്ക് നീക്കുക.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'അമ്പ് ചൂണ്ടുന്ന ദിശയിൽ പുറത്തേക്ക് നീക്കാൻ അതിൽ ടാപ്പ് ചെയ്യുക. തടസ്സപ്പെട്ട അമ്പിന് ഒരു ജീവൻ നഷ്ടമാകും.';
+
+  @override
+  String get gameUiJigsawHelp => 'കഷണം അതിന് ചേരുന്ന കഷണത്തിന്റെ അടുത്തേക്ക് വലിച്ചിടുക, അത് സ്ഥാനത്ത് ഉറയ്ക്കും. ചേരുന്ന കഷണങ്ങൾ ഒരു കൂട്ടമായി ചേരും, അവ ഒരുമിച്ച് നീക്കാം. പൂർത്തിയായ ചിത്രം കാണാൻ ചിത്ര ബട്ടണിൽ ടാപ്പ് ചെയ്യുക.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'ചിത്രം കാണിക്കുക അല്ലെങ്കിൽ മറയ്ക്കുക';
+
+  @override
+  String get gameUiJigsawArrange => 'ചിതറിയ കഷണങ്ങൾ ക്രമീകരിക്കുക';
 }

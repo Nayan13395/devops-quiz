@@ -556,9 +556,12 @@ class ResultScreen extends StatelessWidget {
                               ? score * 10
                               : points;
 
-                          Share.share(
-                            '${AppLocalizations.of(context)!.shareMessage(score, totalQuestions, sharePoints, bonus, percentage.toStringAsFixed(0))}\n'
-                            'https://play.google.com/store/apps/details?id=com.nayan.devops',
+                          SharePlus.instance.share(
+                            ShareParams(
+                              text:
+                                  '${AppLocalizations.of(context)!.shareMessage(score, totalQuestions, sharePoints, bonus, percentage.toStringAsFixed(0))}\n'
+                                  'https://play.google.com/store/apps/details?id=com.nayan.devops',
+                            ),
                           );
                         },
                       );

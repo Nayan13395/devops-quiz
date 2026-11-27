@@ -3,6 +3,8 @@ import '../l10n/game_scene_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
+import '../widgets/game_board_layout.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/point_service.dart';
@@ -376,7 +378,9 @@ class _SpotTheDifferenceScreenState extends State<SpotTheDifferenceScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final nextLevel = _levelNumber + 1;
     return Scaffold(
@@ -422,153 +426,140 @@ class _SpotTheDifferenceScreenState extends State<SpotTheDifferenceScreen> {
               ),
             )
           : SafeArea(
-              child: SingleChildScrollView(
+              child: GameBoardLayout(
+                maxBoardWidth: 820,
+                boardAspectRatio: _level.aspectRatio * 2,
+                boardExtraHeight:
+                    MediaQuery.textScalerOf(context).scale(14) * 1.5 + 6,
                 padding: const EdgeInsets.all(16),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 820),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
+                header: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    gameL10n(context).gameUiLevel01cef48(
-                                      (_levelNumber).toString(),
-                                      (SpotDifferenceService.levelCount)
-                                          .toString(),
-                                    ),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleLarge,
-                                  ),
-                                  Text(_levelTitle(context)),
-                                ],
-                              ),
-                            ),
                             Text(
-                              '${_found.length} / ${_level.differences.length}',
-                              key: const ValueKey('difference-progress'),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        LinearProgressIndicator(
-                          value: _found.length / _level.differences.length,
-                          minHeight: 8,
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _levelComplete
-                              ? gameL10n(context).gameUiAllDifferencesFound
-                              : gameL10n(
-                                  context,
-                                ).gameUiFindFiveDifferencesTapEachOneInEitherPicture(
-                                  _level.differences.length,
-                                ),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 14),
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            if (constraints.maxWidth >= 640) {
-                              return Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: _imagePanel(
-                                      right: false,
-                                      colors: colors,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Expanded(
-                                    child: _imagePanel(
-                                      right: true,
-                                      colors: colors,
-                                    ),
-                                  ),
-                                ],
-                              );
-                            }
-                            return Column(
-                              children: [
-                                _imagePanel(right: false, colors: colors),
-                                const SizedBox(height: 12),
-                                _imagePanel(right: true, colors: colors),
-                              ],
-                            );
-                          },
-                        ),
-                        const SizedBox(height: 14),
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final (index, spot)
-                                in _level.differences.indexed)
-                              CircleAvatar(
-                                key: ValueKey('difference-marker-${index + 1}'),
-                                radius: 15,
-                                child: _found.contains(spot.feature)
-                                    ? const Icon(Icons.check_rounded, size: 18)
-                                    : Text('${index + 1}'),
+                              gameL10n(context).gameUiLevel01cef48(
+                                (_levelNumber).toString(),
+                                (SpotDifferenceService.levelCount).toString(),
                               ),
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            Text(_levelTitle(context)),
                           ],
                         ),
-                        const SizedBox(height: 10),
-                        Text(
-                          gameL10n(context).gameUiMissesHintsPtsLevelsComplete(
-                            (_misses).toString(),
-                            (_hintsUsed).toString(),
-                            (_hintsUsed * SpotDifferenceService.hintPenalty)
-                                .toString(),
-                            (_completedLevels.length).toString(),
+                      ),
+                      Text(
+                        '${_found.length} / ${_level.differences.length}',
+                        key: const ValueKey('difference-progress'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  LinearProgressIndicator(
+                    value: _found.length / _level.differences.length,
+                    minHeight: 8,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _levelComplete
+                        ? gameL10n(context).gameUiAllDifferencesFound
+                        : gameL10n(
+                            context,
+                          ).gameUiFindFiveDifferencesTapEachOneInEitherPicture(
+                            _level.differences.length,
                           ),
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                        if (_levelComplete &&
-                            nextLevel <= SpotDifferenceService.levelCount &&
-                            SpotDifferenceService.isUnlocked(
-                              nextLevel,
-                              _completedLevels,
-                            )) ...[
-                          const SizedBox(height: 14),
-                          Center(
-                            child: FilledButton.icon(
-                              key: const ValueKey('difference-next-level'),
-                              onPressed: _busy
-                                  ? null
-                                  : () => _startLevel(nextLevel),
-                              icon: const Icon(Icons.arrow_forward_rounded),
-                              label: Text(
-                                gameL10n(context).gameUiNextLevel50934e0(
-                                  (nextLevel).toString(),
-                                ),
-                              ),
-                            ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                boardBuilder: (width) => LayoutBuilder(
+                  builder: (context, constraints) {
+                    if (constraints.maxWidth >= 640 ||
+                        MediaQuery.sizeOf(context).width >= 900) {
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _imagePanel(right: false, colors: colors),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: _imagePanel(right: true, colors: colors),
                           ),
                         ],
-                        if (_levelComplete &&
-                            _completedLevels.length ==
-                                SpotDifferenceService.levelCount)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 14),
-                            child: Text(
-                              gameL10n(context).gameUiYouCompletedEveryPicture,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        _imagePanel(right: false, colors: colors),
+                        const SizedBox(height: 12),
+                        _imagePanel(right: true, colors: colors),
                       ],
-                    ),
-                  ),
+                    );
+                  },
                 ),
+                controls: [
+                  const SizedBox(height: 14),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final (index, spot) in _level.differences.indexed)
+                        CircleAvatar(
+                          key: ValueKey('difference-marker-${index + 1}'),
+                          radius: 15,
+                          child: _found.contains(spot.feature)
+                              ? const Icon(Icons.check_rounded, size: 18)
+                              : Text('${index + 1}'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    gameL10n(context).gameUiMissesHintsPtsLevelsComplete(
+                      (_misses).toString(),
+                      (_hintsUsed).toString(),
+                      (_hintsUsed * SpotDifferenceService.hintPenalty)
+                          .toString(),
+                      (_completedLevels.length).toString(),
+                    ),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  if (_levelComplete &&
+                      nextLevel <= SpotDifferenceService.levelCount &&
+                      SpotDifferenceService.isUnlocked(
+                        nextLevel,
+                        _completedLevels,
+                      )) ...[
+                    const SizedBox(height: 14),
+                    Center(
+                      child: FilledButton.icon(
+                        key: const ValueKey('difference-next-level'),
+                        onPressed: _busy ? null : () => _startLevel(nextLevel),
+                        icon: const Icon(Icons.arrow_forward_rounded),
+                        label: Text(
+                          gameL10n(
+                            context,
+                          ).gameUiNextLevel50934e0((nextLevel).toString()),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (_levelComplete &&
+                      _completedLevels.length ==
+                          SpotDifferenceService.levelCount)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Text(
+                        gameL10n(context).gameUiYouCompletedEveryPicture,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                ],
               ),
             ),
     );

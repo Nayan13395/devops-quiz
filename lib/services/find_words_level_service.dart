@@ -12,6 +12,7 @@ class FindWordsPuzzle {
   });
 
   final int level;
+  bool get isPantryRound => FindWordsLevelService.isPantryRound(level);
   final int gridSize;
   final List<String> words;
   final List<String> letters;
@@ -72,6 +73,59 @@ class FindWordsLevelService {
   static const int maximumGridSize = 12;
   static const int easyLastLevel = 125;
   static const int mediumLastLevel = 300;
+
+  static bool isPantryRound(int level) => level % 10 == 0;
+
+  static const _pantry = [
+    'EGGS',
+    'MILK',
+    'OIL',
+    'BREAD',
+    'CORN',
+    'BACON',
+    'CHEESE',
+    'PASTA',
+    'BUTTER',
+    'CEREAL',
+    'COFFEE',
+    'ALMONDS',
+    'APPLE',
+    'BASIL',
+    'BEANS',
+    'BERRIES',
+    'BROCCOLI',
+    'CARROT',
+    'CASHEWS',
+    'CELERY',
+    'CHERRIES',
+    'CHICKPEAS',
+    'COCOA',
+    'CUCUMBER',
+    'FLOUR',
+    'GARLIC',
+    'GRAPES',
+    'HONEY',
+    'LEMON',
+    'LENTILS',
+    'MANGO',
+    'MUSHROOM',
+    'MUSTARD',
+    'OATS',
+    'OLIVES',
+    'ONION',
+    'ORANGE',
+    'PEACH',
+    'PEPPER',
+    'POTATO',
+    'RICE',
+    'SESAME',
+    'SPINACH',
+    'SQUASH',
+    'TOMATO',
+    'VANILLA',
+    'WALNUTS',
+    'YOGURT',
+  ];
 
   static final List<List<String>> _levelWords = _buildLevelWords();
 
@@ -143,10 +197,17 @@ class FindWordsLevelService {
     final baseGridSize =
         minimumGridSize +
         (levelProgress * (maximumGridSize - minimumGridSize) ~/ progressRange);
-    final words = _levelWords[level - 1];
+    final pantryRound = isPantryRound(level);
+    final words = pantryRound
+        ? (level == 10
+                  ? _pantry
+                  : (_pantry.toList()..shuffle(math.Random(level * 131))))
+              .take(11)
+              .toList()
+        : _levelWords[level - 1];
 
     final gridSize = math.max(
-      baseGridSize,
+      pantryRound ? math.max(11, baseGridSize) : baseGridSize,
       words.map((word) => word.length).reduce(math.max),
     );
     final directions = level <= easyLastLevel

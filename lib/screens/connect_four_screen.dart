@@ -2,9 +2,11 @@ import '../l10n/game_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/point_service.dart';
+import '../widgets/game_board_layout.dart';
 
 enum _ConnectFourMode { vsBot, twoPlayer }
 
@@ -171,7 +173,9 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final done = _winner != null || _draw;
     final status = _winner != null
@@ -212,141 +216,133 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
         ],
       ),
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(18),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 500),
-              child: Column(
-                children: [
-                  SegmentedButton<_ConnectFourMode>(
-                    segments: [
-                      ButtonSegment(
-                        value: _ConnectFourMode.vsBot,
-                        label: Text(gameL10n(context).gameUiVsBot),
-                        icon: const Icon(Icons.smart_toy_outlined),
-                      ),
-                      ButtonSegment(
-                        value: _ConnectFourMode.twoPlayer,
-                        label: Text(gameL10n(context).gameUi2Player),
-                        icon: const Icon(Icons.people_outline),
-                      ),
-                    ],
-                    selected: {_mode},
-                    onSelectionChanged: (selection) =>
-                        _setMode(selection.first),
-                  ),
-                  const SizedBox(height: 18),
-                  Text(
-                    status,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
+        child: GameBoardLayout(
+          maxBoardWidth: 500,
+          boardAspectRatio: _columns / _rows,
+          padding: const EdgeInsets.all(18),
+          header: [
+            SegmentedButton<_ConnectFourMode>(
+              segments: [
+                ButtonSegment(
+                  value: _ConnectFourMode.vsBot,
+                  label: Text(gameL10n(context).gameUiVsBot),
+                  icon: const Icon(Icons.smart_toy_outlined),
+                ),
+                ButtonSegment(
+                  value: _ConnectFourMode.twoPlayer,
+                  label: Text(gameL10n(context).gameUi2Player),
+                  icon: const Icon(Icons.people_outline),
+                ),
+              ],
+              selected: {_mode},
+              onSelectionChanged: (selection) => _setMode(selection.first),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              status,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _mode == _ConnectFourMode.vsBot
+                  ? gameL10n(context).gameUiPlayAgainstTheBotTapAColumnToDrop
+                  : gameL10n(context).gameUiTwoPlayersTapAColumnToDropADisc,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
+            const SizedBox(height: 20),
+          ],
+          boardBuilder: (width) => AspectRatio(
+            aspectRatio: _columns / _rows,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.primary,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: LayoutBuilder(
+                  builder: (context, gridConstraints) => GridView.builder(
+                    padding: EdgeInsets.zero,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _rows * _columns,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: _columns,
+                      crossAxisSpacing: 5,
+                      mainAxisSpacing: 5,
+                      mainAxisExtent:
+                          (gridConstraints.maxHeight - 5 * (_rows - 1)) / _rows,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    _mode == _ConnectFourMode.vsBot
-                        ? gameL10n(
-                            context,
-                          ).gameUiPlayAgainstTheBotTapAColumnToDrop
-                        : gameL10n(
-                            context,
-                          ).gameUiTwoPlayersTapAColumnToDropADisc,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  AspectRatio(
-                    aspectRatio: _columns / _rows,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: GridView.builder(
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: _rows * _columns,
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: _columns,
-                                crossAxisSpacing: 5,
-                                mainAxisSpacing: 5,
-                              ),
-                          itemBuilder: (context, index) {
-                            final piece = _board[index];
-                            final pieceColor = piece == 1
-                                ? Colors.red.shade600
-                                : piece == 2
-                                ? Colors.amber.shade400
-                                : colors.surface;
-                            final winning = _winningCells.contains(index);
+                    itemBuilder: (context, index) {
+                      final piece = _board[index];
+                      final pieceColor = piece == 1
+                          ? Colors.red.shade600
+                          : piece == 2
+                          ? Colors.amber.shade400
+                          : colors.surface;
+                      final winning = _winningCells.contains(index);
 
-                            return Semantics(
-                              button: true,
-                              label: gameL10n(
-                                context,
-                              ).gameUiColumn((index % _columns + 1).toString()),
-                              child: InkWell(
-                                key: ValueKey('connect-four-cell-$index'),
-                                customBorder: const CircleBorder(),
-                                onTap: done
-                                    ? null
-                                    : () => _drop(index % _columns),
-                                child: AnimatedContainer(
-                                  key: ValueKey('connect-four-disc-$index'),
-                                  duration: const Duration(milliseconds: 180),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: winning
-                                        ? Colors.lightGreenAccent
-                                        : pieceColor,
-                                    border: Border.all(
-                                      color: colors.onPrimary.withValues(
-                                        alpha: 0.18,
-                                      ),
-                                      width: 1,
-                                    ),
-                                  ),
-                                ),
+                      return Semantics(
+                        button: true,
+                        label: gameL10n(
+                          context,
+                        ).gameUiColumn((index % _columns + 1).toString()),
+                        child: InkWell(
+                          key: ValueKey('connect-four-cell-$index'),
+                          customBorder: const CircleBorder(),
+                          onTap: done ? null : () => _drop(index % _columns),
+                          child: AnimatedContainer(
+                            key: ValueKey('connect-four-disc-$index'),
+                            duration: const Duration(milliseconds: 180),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: winning
+                                  ? Colors.lightGreenAccent
+                                  : pieceColor,
+                              border: Border.all(
+                                color: colors.onPrimary.withValues(alpha: 0.18),
+                                width: 1,
                               ),
-                            );
-                          },
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
-                  const SizedBox(height: 20),
-                  Wrap(
-                    spacing: 18,
-                    runSpacing: 8,
-                    children: [
-                      _Legend(
-                        color: Colors.red.shade600,
-                        label: _mode == _ConnectFourMode.vsBot
-                            ? gameL10n(context).gameUiYouRed
-                            : gameL10n(context).gameUiRedPlayer1,
-                      ),
-                      _Legend(
-                        color: Colors.amber.shade400,
-                        label: _mode == _ConnectFourMode.vsBot
-                            ? gameL10n(context).gameUiBotYellow
-                            : gameL10n(context).gameUiYellowPlayer2,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                  FilledButton.icon(
-                    onPressed: _reset,
-                    icon: const Icon(Icons.replay_rounded),
-                    label: Text(gameL10n(context).gameUiNewGame),
-                  ),
-                ],
+                ),
               ),
             ),
           ),
+          controls: [
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 18,
+              runSpacing: 8,
+              children: [
+                _Legend(
+                  color: Colors.red.shade600,
+                  label: _mode == _ConnectFourMode.vsBot
+                      ? gameL10n(context).gameUiYouRed
+                      : gameL10n(context).gameUiRedPlayer1,
+                ),
+                _Legend(
+                  color: Colors.amber.shade400,
+                  label: _mode == _ConnectFourMode.vsBot
+                      ? gameL10n(context).gameUiBotYellow
+                      : gameL10n(context).gameUiYellowPlayer2,
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: _reset,
+              icon: const Icon(Icons.replay_rounded),
+              label: Text(gameL10n(context).gameUiNewGame),
+            ),
+          ],
         ),
       ),
     );

@@ -12,7 +12,48 @@ enum AppFont {
   rubik('Rubik'),
   oswald('Oswald'),
   nunito('Nunito'),
-  comfortaa('Comfortaa');
+  comfortaa('Comfortaa'),
+  lato('Lato'),
+  barlow('Barlow'),
+  firaSans('Fira Sans'),
+  mukta('Mukta'),
+  titilliumWeb('Titillium Web'),
+  hind('Hind'),
+  kanit('Kanit'),
+  prompt('Prompt'),
+  rajdhani('Rajdhani'),
+  sarabun('Sarabun'),
+  yantramanav('Yantramanav'),
+  oxygen('Oxygen'),
+  cantarell('Cantarell'),
+  play('Play'),
+  chakraPetch('Chakra Petch'),
+  gudea('Gudea'),
+  alegreyaSans('Alegreya Sans'),
+  martelSans('Martel Sans'),
+  ptSans('PT Sans'),
+  ibmPlexSansCondensed('IBM Plex Sans Condensed'),
+  overlock('Overlock'),
+  nobile('Nobile'),
+  sintony('Sintony'),
+  ptSerif('PT Serif'),
+  ibmPlexSerif('IBM Plex Serif'),
+  spectral('Spectral'),
+  martel('Martel'),
+  neuton('Neuton'),
+  caladea('Caladea'),
+  arvo('Arvo'),
+  zillaSlab('Zilla Slab'),
+  ibmPlexMono('IBM Plex Mono'),
+  courierPrime('Courier Prime'),
+  cousine('Cousine'),
+  firaMono('Fira Mono'),
+  lekton('Lekton'),
+  kalam('Kalam'),
+  mali('Mali'),
+  amaticSc('Amatic SC'),
+  oleoScript('Oleo Script'),
+  sansita('Sansita');
 
   const AppFont(this.family);
 
@@ -29,6 +70,42 @@ enum AppFont {
     AppFont.oswald => l10n.fontDescCondensed,
     AppFont.nunito => l10n.fontDescRounded,
     AppFont.comfortaa => l10n.fontDescRoundedDisplay,
+    AppFont.lato ||
+    AppFont.firaSans ||
+    AppFont.mukta ||
+    AppFont.hind ||
+    AppFont.sarabun ||
+    AppFont.yantramanav ||
+    AppFont.oxygen ||
+    AppFont.cantarell ||
+    AppFont.gudea ||
+    AppFont.alegreyaSans ||
+    AppFont.martelSans ||
+    AppFont.ptSans ||
+    AppFont.sintony => l10n.fontDescHumanist,
+    AppFont.barlow || AppFont.kanit || AppFont.prompt => l10n.fontDescGeometric,
+    AppFont.titilliumWeb ||
+    AppFont.rajdhani ||
+    AppFont.play ||
+    AppFont.chakraPetch => l10n.fontDescTechnical,
+    AppFont.ibmPlexSansCondensed => l10n.fontDescCondensed,
+    AppFont.overlock || AppFont.nobile => l10n.fontDescFriendly,
+    AppFont.ptSerif ||
+    AppFont.ibmPlexSerif ||
+    AppFont.spectral ||
+    AppFont.martel ||
+    AppFont.neuton ||
+    AppFont.caladea => l10n.fontDescSerif,
+    AppFont.arvo || AppFont.zillaSlab => l10n.fontDescSlabSerif,
+    AppFont.ibmPlexMono ||
+    AppFont.courierPrime ||
+    AppFont.cousine ||
+    AppFont.firaMono ||
+    AppFont.lekton => l10n.fontDescMonospace,
+    AppFont.kalam ||
+    AppFont.mali ||
+    AppFont.amaticSc => l10n.fontDescHandwriting,
+    AppFont.oleoScript || AppFont.sansita => l10n.fontDescDisplay,
   };
 }
 

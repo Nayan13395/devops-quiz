@@ -24,6 +24,60 @@ class NumericTranslationChecks(unittest.TestCase):
         self.assertFalse(numeric_tokens_preserved("S3 policy for an S3 origin", "S3 origin"))
 
 
+class FontAuditChecks(unittest.TestCase):
+    def audit(self, files, pubspec):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "pubspec.yaml").write_text(pubspec, encoding="utf-8")
+            for name, content in files.items():
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            with patch.object(atf, "ROOT", root):
+                return {item["id"]: item for item in atf.audit_fonts()}
+
+    PUBSPEC = (
+        "  fonts:\n    - family: Demo Sans\n      fonts:\n"
+        "        - asset: assets/fonts/demo/Demo-Regular.ttf\n"
+        "        - asset: assets/fonts/demo/Demo-Bold.ttf\n          weight: 700\n"
+    )
+    TTF = b"\x00\x01\x00\x00" + b"\x00" * 16
+
+    def test_complete_family_passes(self):
+        cases = self.audit({
+            "assets/fonts/demo/Demo-Regular.ttf": self.TTF,
+            "assets/fonts/demo/Demo-Bold.ttf": self.TTF,
+            "assets/fonts/demo/OFL.txt": b"licence",
+        }, self.PUBSPEC)
+        self.assertEqual(cases["FONTS/Demo Sans"]["status"], "passed")
+
+    def test_missing_files_licence_and_bad_data_fail(self):
+        cases = self.audit({
+            "assets/fonts/demo/Demo-Regular.ttf": b"<html>not a font</html>",
+        }, self.PUBSPEC)
+        item = cases["FONTS/Demo Sans"]
+        self.assertEqual(item["status"], "failed")
+        text = "\n".join(item["errors"])
+        self.assertIn("not a TrueType/OpenType font file", text)
+        self.assertIn("Demo-Bold.ttf", text)
+        self.assertIn("OFL.txt", text)
+
+    def test_missing_bold_declaration_fails(self):
+        cases = self.audit({
+            "assets/fonts/demo/Demo-Regular.ttf": self.TTF,
+            "assets/fonts/demo/OFL.txt": b"licence",
+        }, "  fonts:\n    - family: Demo Sans\n      fonts:\n"
+           "        - asset: assets/fonts/demo/Demo-Regular.ttf\n")
+        self.assertEqual(cases["FONTS/Demo Sans"]["status"], "failed")
+
+    def test_manual_checklist_covers_current_games_and_fonts(self):
+        manual = dict(atf.MANUAL_CHECKS)
+        for phrase in ("Jigsaw", "Arrow Puzzle", "Ludo", "47"):
+            self.assertTrue(
+                any(phrase in text for text in manual.values()), phrase,
+            )
+
+
 class OfflineReportChecks(unittest.TestCase):
     def run_report(self, *, data_only=False, flutter_cases=None):
         with tempfile.TemporaryDirectory() as directory:
@@ -37,6 +91,7 @@ class OfflineReportChecks(unittest.TestCase):
                 patch.object(atf, "audit_data", return_value=(
                     [atf.case("DATA/fixture", "data")], {},
                 )),
+                patch.object(atf, "audit_fonts", return_value=[]),
                 patch.object(atf, "flutter_tests", return_value=flutter_cases or [
                     atf.case("ATF/font fixture", "flutter"),
                 ]) as flutter,

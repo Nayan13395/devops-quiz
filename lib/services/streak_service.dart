@@ -5,6 +5,21 @@ import 'point_service.dart';
 class StreakService {
   static const String _lastOpenKey = "last_open_date";
   static const String _streakKey = "current_streak";
+  static const String _longestKey = 'longest_streak';
+
+  static Future<({int current, int longest})> getStats() async {
+    final prefs = await SharedPreferences.getInstance();
+    final current = prefs.getInt(_streakKey) ?? 0;
+    final longest = await _recordBest(prefs, current);
+    return (current: current, longest: longest);
+  }
+
+  static Future<int> _recordBest(SharedPreferences prefs, int days) async {
+    final saved = prefs.getInt(_longestKey) ?? 0;
+    if (days <= saved) return saved;
+    await prefs.setInt(_longestKey, days);
+    return days;
+  }
 
   static Future<StreakResult> checkDailyReward() async {
     final prefs = await SharedPreferences.getInstance();
@@ -15,6 +30,7 @@ class StreakService {
     final lastOpenString = prefs.getString(_lastOpenKey);
 
     int streak = prefs.getInt(_streakKey) ?? 0;
+    await _recordBest(prefs, streak);
 
     bool showReward = false;
     bool streakBroken = false;
@@ -54,6 +70,7 @@ class StreakService {
       await prefs.setString(_lastOpenKey, todayDate.toIso8601String());
 
       await prefs.setInt(_streakKey, streak);
+      await _recordBest(prefs, streak);
     }
 
     final totalPoints = await PointService.getTotalPoints();

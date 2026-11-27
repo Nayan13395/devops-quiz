@@ -7,9 +7,10 @@ import 'package:flutter/material.dart';
 import '../l10n/app_localizations.dart';
 
 class AnimatedDevOpsLogo extends StatefulWidget {
-  const AnimatedDevOpsLogo({super.key, required this.width});
+  const AnimatedDevOpsLogo({super.key, required this.width, this.showSpectacleArms = false});
 
   final double width;
+  final bool showSpectacleArms;
 
   static const cycleDuration = Duration(seconds: 24);
   static const originalAsset = 'assets/images/devops_logo.png';
@@ -157,7 +158,9 @@ class _AnimatedDevOpsLogoState extends State<AnimatedDevOpsLogo>
     width: widget.width,
     child: AspectRatio(
       aspectRatio: DevOpsLogoPainter.sourceSize.aspectRatio,
-      child: _failed
+      child: CustomPaint(
+        foregroundPainter: widget.showSpectacleArms && !_failed ? const _SpectacleArms() : null,
+        child: _failed
           ? _error()
           : _loading || _reduceMotion
           ? Image.asset(
@@ -190,8 +193,29 @@ class _AnimatedDevOpsLogoState extends State<AnimatedDevOpsLogo>
                 ),
               ),
             ),
+      ),
     ),
   );
+}
+
+class _SpectacleArms extends CustomPainter {
+  const _SpectacleArms();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final source = DevOpsLogoPainter.sourceSize;
+    canvas.save();
+    canvas.scale(size.width / source.width, size.height / source.height);
+    final arms = Path()
+      ..moveTo(289, 389)..lineTo(171, 307)..quadraticBezierTo(144, 289, 125, 315)
+      ..moveTo(1500, 389)..lineTo(1618, 307)..quadraticBezierTo(1645, 289, 1664, 315);
+    canvas.drawPath(arms, Paint()..color = const Color(0xff58452c)..style = PaintingStyle.stroke
+      ..strokeWidth = 16..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SpectacleArms oldDelegate) => false;
 }
 
 typedef _LogoGlyph = ({TextPainter text, double offset});

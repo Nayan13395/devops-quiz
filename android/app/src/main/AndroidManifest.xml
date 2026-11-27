@@ -29,12 +29,35 @@
                 android:name="io.flutter.embedding.android.NormalTheme"
                 android:resource="@style/NormalTheme"/>
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-
         </activity>
+
+        <activity-alias android:name=".Icon_default" android:targetActivity=".MainActivity" android:exported="true" android:icon="@mipmap/ic_launcher">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_christmas" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_christmas"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_sankranti" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_sankranti"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_diwali_lamps" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_diwali_lamps"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_countdown" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_countdown"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_holi" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_holi"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_ganapati" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_ganapati"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_navratri" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_navratri"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_pumpkins" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_pumpkins"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_gandhi" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_gandhi"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_sport" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_sport"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_football" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_football"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_basketball" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_basketball"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_animals" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_animals"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_wildlife" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_wildlife"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_national" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_national"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <activity-alias android:name=".Icon_gudi_padwa" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/festival_gudi_padwa"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity-alias>
+        <receiver android:name=".FestivalIconReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+            </intent-filter>
+        </receiver>
 
         <!-- Flutter embedding -->
         <meta-data

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/in_app_notification_service.dart';
+import '../services/notification_service.dart';
 import '../screens/notification_screen.dart';
 
 class NotificationButton extends StatefulWidget {
@@ -16,7 +17,7 @@ class _NotificationButtonState extends State<NotificationButton> {
   @override
   void initState() {
     super.initState();
-    _loadUnreadCount();
+    if (NotificationService.isSupported) _loadUnreadCount();
   }
 
   Future<void> _loadUnreadCount() async {
@@ -30,6 +31,7 @@ class _NotificationButtonState extends State<NotificationButton> {
 
   @override
   Widget build(BuildContext context) {
+    if (!NotificationService.isSupported) return const SizedBox.shrink();
     final colors = Theme.of(context).colorScheme;
     return Stack(
       clipBehavior: Clip.none,

@@ -9,6 +9,39 @@ class AppLocalizationsTe extends AppLocalizations {
   AppLocalizationsTe([String locale = 'te']) : super(locale);
 
   @override
+  String get streakCurrent => 'ప్రస్తుత వరుస';
+
+  @override
+  String get streakLongest => 'అత్యంత సుదీర్ఘ వరుస';
+
+  @override
+  String get gameUiMaze => 'చిక్కుదారి';
+
+  @override
+  String get gameUiMazeGoal => 'యాప్ చిహ్నానికి చేరే దారిని కనుగొనండి.';
+
+  @override
+  String get notificationSettingTitle => 'నోటిఫికేషన్లు';
+
+  @override
+  String get notificationSettingDescription => 'రోజువారీ క్విజ్, వరుసగా ఆడే రోజులు మరియు అప్‌డేట్‌ల నోటిఫికేషన్లు.';
+
+  @override
+  String get notificationSettingError => 'నోటిఫికేషన్ సెట్టింగ్ మార్చలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి.';
+
+  @override
+  String get gameUiAutoPlay => 'స్వయంచాలక ఆట';
+
+  @override
+  String get gameUiPause => 'పాజ్ చేయండి';
+
+  @override
+  String get gameUiResume => 'కొనసాగించండి';
+
+  @override
+  String get gameUiPaused => 'పాజ్ చేయబడింది';
+
+  @override
   String get appTour => 'యాప్ పరిచయం';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsTe extends AppLocalizations {
   String get fontDescRoundedDisplay => 'గుండ్రని డిస్‌ప్లే';
 
   @override
+  String get fontDescHumanist => 'మానవతావాద సాన్స్-సెరిఫ్';
+
+  @override
+  String get fontDescTechnical => 'సాంకేతిక సాన్స్-సెరిఫ్';
+
+  @override
+  String get fontDescSerif => 'క్లాసిక్ సెరిఫ్';
+
+  @override
+  String get fontDescSlabSerif => 'స్లాబ్ సెరిఫ్';
+
+  @override
+  String get fontDescMonospace => 'మోనోస్పేస్';
+
+  @override
+  String get fontDescHandwriting => 'చేతిరాత';
+
+  @override
+  String get fontDescDisplay => 'అలంకార డిస్‌ప్లే';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D సన్నివేశం $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'పైప్‌లైన్ కనెక్ట్';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push ను Deploy తో కలపడానికి పైపులను తిప్పండి.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'ఏదైనా పైపును తిప్పడానికి ట్యాప్ చేసి Source ను Deploy తో కలపండి.';
+
+  @override
+  String get gameUiPipelineConnected => 'పైప్‌లైన్ కనెక్ట్ అయింది!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'తదుపరి పైప్‌లైన్';
+
+  @override
+  String get gameUiPipelineAllComplete => 'అన్ని పైప్‌లైన్లు పూర్తయ్యాయి!';
+
+  @override
+  String get gameUiCloud2048 => 'క్లౌడ్ 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'మల్టీ-క్లౌడ్ వరకు కంటైనర్లను విలీనం చేయండి.';
+
+  @override
+  String get gameUiCloud2048Score => 'స్కోర్';
+
+  @override
+  String get gameUiCloud2048Best => 'ఉత్తమం';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'సమాన స్థాయిలను విలీనం చేయడానికి స్వైప్ లేదా బాణం బటన్లు వాడండి.';
+
+  @override
+  String get gameUiCloud2048Undo => 'రద్దు చేయి';
+
+  @override
+  String get gameUiCloud2048GameOver => 'క్లస్టర్ నిండిపోయింది!';
+
+  @override
+  String get gameUiCloud2048Victory => 'మల్టీ-క్లౌడ్ సాధించారు!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'ఆడటం కొనసాగించండి';
+
+  @override
+  String get gameUiArrowPuzzle => 'బాణం పజిల్';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'ప్రతి బాణాన్ని మరొకదానికి తగలకుండా బోర్డు బయటకు జరపండి.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'బాణం చూపే దిశలో బయటకు జరపడానికి దానిపై ట్యాప్ చేయండి. అడ్డుపడిన బాణానికి ఒక ప్రాణం పోతుంది.';
+
+  @override
+  String get gameUiJigsawHelp => 'ముక్కను దానికి సరిపోయే ముక్క పక్కకు లాగండి, అది తన స్థానంలో కూర్చుంటుంది. సరిపోయే ముక్కలు ఒక సమూహంగా కలుస్తాయి, వాటిని కలిపి కదపవచ్చు. పూర్తి చిత్రం చూడటానికి చిత్రం బటన్‌ను ట్యాప్ చేయండి.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'చిత్రాన్ని చూపండి లేదా దాచండి';
+
+  @override
+  String get gameUiJigsawArrange => 'చెల్లాచెదురైన ముక్కలను అమర్చండి';
 }

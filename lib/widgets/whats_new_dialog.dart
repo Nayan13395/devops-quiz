@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../screens/games_screen.dart';
-import '../screens/settings_screen.dart';
-import '../screens/theme_screen.dart';
 import '../services/whats_new_service.dart';
 
 class _Highlight {
@@ -25,53 +23,30 @@ class _Highlight {
 
 final List<_Highlight> _highlights = [
   _Highlight(
-    '🔎',
-    'Spot the Difference',
-    'Find five changes in original illustrated scenes across 10 levels.',
-    actionLabel: 'Play games',
-    featureId: WhatsNewService.games,
-    destination: (_) => const GamesScreen(),
+    '🎨',
+    'Festival welcome screens',
+    'See seasonal artwork on festival days, from the raised Gudi on Gudi Padwa to the Ganapati sketch.',
+  ),
+  _Highlight(
+    '📱',
+    'Seasonal Android icons',
+    'Your Android launcher icon changes on eligible celebration dates and returns to the regular icon afterward.',
+  ),
+  _Highlight(
+    '🌍',
+    'National-day flags',
+    'Choose your country or region on the welcome screen to see its flag on national days. All 249 flags work offline.',
   ),
   _Highlight(
     '🎮',
-    'More ways to play',
-    'Connect Four now has bot and local modes, Snake and Ladders has 20 '
-        'selectable levels, and Ludo has clearer, faster moves.',
+    'More puzzle levels',
+    'Explore 100 Maze levels and 200 Arrow Puzzle levels. Maze levels now progress from shorter routes to longer ones.',
     actionLabel: 'Play games',
     featureId: WhatsNewService.games,
     destination: (_) => const GamesScreen(),
   ),
-  _Highlight(
-    '🌞',
-    'Daily Auto Themes',
-    'Unlock Solar Flare at 75,000 points or enable Auto to rotate through '
-        'your unlocked themes each day.',
-    actionLabel: 'Browse themes',
-    featureId: WhatsNewService.themes,
-    destination: (_) => const ThemeScreen(),
-  ),
-  _Highlight(
-    '🔊',
-    'Game sound effects',
-    'Hear feedback for game actions and answers, or turn sounds off in Settings.',
-    actionLabel: 'Open settings',
-    featureId: WhatsNewService.settings,
-    destination: (_) => const SettingsScreen(),
-  ),
-  _Highlight(
-    '🪔',
-    'Celebrations by country',
-    'Choose a country on Welcome to see its seasonal festivals. Diwali now '
-        'features a detailed akash kandil and diyas.',
-  ),
-  _Highlight(
-    '🎟️',
-    'Scratch Card refresh',
-    'The scratch surface now features the DevOps Quiz app icon.',
-    actionLabel: 'Play games',
-    featureId: WhatsNewService.games,
-    destination: (_) => const GamesScreen(),
-  ),
+  _Highlight('🏆', 'Achievement milestones',
+    'Browse achievements by category and scroll through the flags to see each milestone.'),
 ];
 
 /// Shows the release highlights once per release.

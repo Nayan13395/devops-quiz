@@ -32,16 +32,57 @@ SCRIPTS = {
 }
 MANUAL_CHECKS = [
     ("DEVICE-01", "Install and cold-start release builds on each supported real platform."),
-    ("DEVICE-02", "Check every bundled font and System Default across app languages, script fallbacks, RTL, enlarged text and compact game cards on a phone and tablet; verify screen-reader focus."),
+    ("DEVICE-02", "Open Settings > Font and check System Default plus every bundled font family (all 47, including serif, mono, handwriting and display styles) across app languages, script fallbacks, RTL, enlarged text and compact game cards on a phone and tablet; verify screen-reader focus."),
     ("DEVICE-03", "Hear every audio effect, mute during playback, and check device volume/silent mode."),
     ("DEVICE-04", "Grant/deny OS notification permissions and verify delivery at real scheduled times."),
-    ("DEVICE-05", "Play each game on touch hardware, including the 300-image Jigsaw and 100-scene Spot the Difference catalogs; verify piece alignment, target taps, drag, swipe, save/resume and lifecycle behavior."),
+    ("DEVICE-05", "Play each game on touch hardware, including the free-form Jigsaw (drag, snap, group move, picture toggle, arrange, timer) across the 300-image catalog and all four piece counts, Arrow Puzzle (tap-to-slide, blocked-arrow shake, hearts, hints, shaped levels), the portrait Ludo board (tap-to-roll dice, auto-move on a single legal move, editable player names, centre logo, numbered pins) and the 100-scene Spot the Difference catalog; verify target taps, swipe, save/resume and lifecycle behavior."),
     ("DEVICE-06", "Verify PDF viewing, printing, sharing and file-save permission flows on supported devices."),
     ("ONLINE-01", "Verify real Google sign-in, Firebase rules, referral claims and leaderboard synchronization."),
     ("ONLINE-02", "Verify store rating/update links and external browser destinations."),
     ("CONTENT-01", "Expert review of question facts and native-speaker review of translations."),
-    ("CONTENT-02", "Review replacement game artwork for visual quality and uniqueness, and confirm every Spot the Difference target matches a visible difference."),
+    ("CONTENT-02", "Review replacement game artwork for visual quality and uniqueness, confirm every Spot the Difference target matches a visible difference, and check that each Arrow Puzzle level is readable in its shape and solvable by hand."),
 ]
+
+
+def audit_fonts():
+    """Every font declared in pubspec.yaml must ship real TTFs and its OFL licence."""
+    pubspec = ROOT / "pubspec.yaml"
+    if not pubspec.exists():
+        return [case("FONTS/pubspec", "fonts", ["pubspec.yaml is missing."])]
+    families = {}
+    family = None
+    for line in pubspec.read_text(encoding="utf-8").splitlines():
+        match = re.match(r"\s*-\s*family:\s*(.+?)\s*$", line)
+        if match:
+            family = match.group(1)
+            families[family] = []
+            continue
+        match = re.match(r"\s*-\s*asset:\s*(assets/fonts/\S+)", line)
+        if match and family:
+            families[family].append(match.group(1))
+    cases = []
+    for name, assets in families.items():
+        errors = []
+        folders = {Path(asset).parent for asset in assets}
+        suffixes = {Path(asset).stem.rsplit("-", 1)[-1] for asset in assets}
+        if not {"Regular", "Bold"} <= suffixes:
+            errors.append("Regular and Bold faces must both be declared.")
+        for asset in assets:
+            path = ROOT / asset
+            try:
+                magic = path.read_bytes()[:4]
+            except OSError as error:
+                errors.append(f"{asset}: {error}")
+                continue
+            if magic not in (b"\x00\x01\x00\x00", b"OTTO"):
+                errors.append(f"{asset}: not a TrueType/OpenType font file.")
+        for folder in folders:
+            if not (ROOT / folder / "OFL.txt").exists():
+                errors.append(f"{folder}: OFL.txt licence file is missing.")
+        cases.append(case(f"FONTS/{name}", "fonts", errors, faces=len(assets)))
+    if not families:
+        cases.append(case("FONTS/declared", "fonts", ["No bundled font families are declared."]))
+    return cases
 
 
 def case(identifier, area, errors=None, status=None, **extra):
@@ -233,6 +274,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     start = time.monotonic()
     cases, fingerprints = audit_data()
+    cases.extend(audit_fonts())
     if not args.data_only:
         cases.extend(flutter_tests(args.output, args.timeout_seconds))
     passed = sum(item["status"] == "passed" for item in cases)

@@ -33,10 +33,12 @@ class TestReferralService extends ReferralService {
   Future<ReferralProfile> redeem(String code) async {
     if (failure != null) throw failure!;
     final normalized = ReferralService.normalizeCode(code);
-    if (normalized == null)
+    if (normalized == null) {
       throw const FormatException('Enter a valid DEV referral code.');
-    if (normalized == profile.code)
+    }
+    if (normalized == profile.code) {
       throw const FormatException('You cannot redeem your own referral code.');
+    }
     redemptions++;
     return profile = ReferralProfile(
       code: profile.code,
@@ -121,8 +123,9 @@ void main() {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
       (call) async {
-        if (call.method == 'Clipboard.setData')
+        if (call.method == 'Clipboard.setData') {
           copied = (call.arguments as Map)['text'] as String;
+        }
         return null;
       },
     );

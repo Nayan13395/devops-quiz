@@ -4,6 +4,8 @@ import 'dart:math';
 
 import 'package:chess/chess.dart' as chess;
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
+import '../widgets/game_board_layout.dart';
 
 import '../services/chess_save_service.dart';
 import '../services/game_sound_service.dart';
@@ -138,8 +140,9 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
     if (_loading ||
         _busy ||
         _game.game_over ||
-        (_againstComputer && _game.turn != _userColor))
+        (_againstComputer && _game.turn != _userColor)) {
       return;
+    }
 
     final target = _coordinate(index);
     final selected = _selectedSquare;
@@ -178,8 +181,9 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
         !_againstComputer ||
         _loading ||
         _game.game_over ||
-        _game.turn == _userColor)
+        _game.turn == _userColor) {
       return;
+    }
 
     final generation = _gameGeneration;
     _botMoveTimer?.cancel();
@@ -310,7 +314,9 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final destinations = _legalDestinations;
     final playerOneName = GamePlayerNames.signedInFirstName;
@@ -329,13 +335,10 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
+              child: GameBoardLayout(
+                  maxBoardWidth: 560,
                   padding: const EdgeInsets.all(16),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: Column(
-                      children: [
+                  header: [
                         SegmentedButton<bool>(
                           segments: [
                             ButtonSegment(
@@ -390,7 +393,8 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
                               ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                         const SizedBox(height: 16),
-                        AspectRatio(
+                      ],
+                      boardBuilder: (width) => AspectRatio(
                           aspectRatio: 1,
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(10),
@@ -474,10 +478,7 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                  controls: const [],
               ),
             ),
     );

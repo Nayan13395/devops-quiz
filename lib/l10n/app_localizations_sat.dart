@@ -9,6 +9,39 @@ class AppLocalizationsSat extends AppLocalizations {
   AppLocalizationsSat([String locale = 'sat']) : super(locale);
 
   @override
+  String get streakCurrent => 'ᱱᱤᱛᱚᱜ ᱨᱮᱭᱟᱜ ᱞᱮᱛᱟᱲ ᱢᱟᱦᱟ';
+
+  @override
+  String get streakLongest => 'ᱡᱷᱚᱛᱚ ᱠᱷᱚᱱ ᱡᱮᱞᱮᱧ ᱞᱮᱛᱟᱲ ᱢᱟᱦᱟ';
+
+  @override
+  String get gameUiMaze => 'ᱵᱷᱩᱞᱵᱷᱩᱞᱟᱭᱟ';
+
+  @override
+  String get gameUiMazeGoal => 'ᱮᱯ ᱨᱮᱭᱟᱜ ᱟᱭᱠᱚᱱ ᱦᱟᱹᱵᱤᱡ ᱰᱟᱦᱟᱨ ᱧᱟᱢ ᱢᱮ᱾';
+
+  @override
+  String get notificationSettingTitle => 'ᱱᱚᱴᱤᱯᱷᱤᱠᱮᱥᱚᱱ';
+
+  @override
+  String get notificationSettingDescription => 'ᱫᱤᱱᱟᱹᱢ ᱠᱩᱭᱤᱡᱽ, ᱥᱴᱨᱤᱠ ᱟᱨ ᱟᱯᱰᱮᱴ ᱨᱮᱭᱟᱜ ᱱᱚᱴᱤᱯᱷᱤᱠᱮᱥᱚᱱ᱾';
+
+  @override
+  String get notificationSettingError => 'ᱱᱚᱴᱤᱯᱷᱤᱠᱮᱥᱚᱱ ᱥᱮᱴᱤᱝ ᱵᱟᱭ ᱵᱚᱫᱚᱞᱚᱜ ᱞᱮᱱᱟ᱾ ᱫᱚᱦᱲᱟ ᱪᱮᱥᱴᱟ ᱢᱮ᱾';
+
+  @override
+  String get gameUiAutoPlay => 'ᱟᱡ ᱛᱮ ᱮᱱᱮᱡᱽ';
+
+  @override
+  String get gameUiPause => 'ᱛᱤᱝᱜᱩ ᱢᱮ';
+
+  @override
+  String get gameUiResume => 'ᱫᱚᱦᱲᱟ ᱮᱦᱚᱵ ᱢᱮ';
+
+  @override
+  String get gameUiPaused => 'ᱛᱤᱝᱜᱩ ᱟᱠᱟᱱᱟ';
+
+  @override
   String get appTour => 'ᱮᱯ ᱜᱟᱭᱤᱰ';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsSat extends AppLocalizations {
   String get fontDescRoundedDisplay => 'ᱜᱚᱞ ᱰᱤᱥᱯᱞᱮ';
 
   @override
+  String get fontDescHumanist => 'Humanist sans-serif';
+
+  @override
+  String get fontDescTechnical => 'Technical sans-serif';
+
+  @override
+  String get fontDescSerif => 'Classic serif';
+
+  @override
+  String get fontDescSlabSerif => 'Slab serif';
+
+  @override
+  String get fontDescMonospace => 'Monospace';
+
+  @override
+  String get fontDescHandwriting => 'Handwriting';
+
+  @override
+  String get fontDescDisplay => 'Decorative display';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D ᱫᱮᱠᱷᱟᱣ $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'ᱯᱟᱭᱤᱯᱞᱟᱭᱤᱱ ᱡᱚᱲᱟᱣ';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push ᱠᱷᱚᱱ Deploy ᱡᱚᱲᱟᱣ ᱞᱟᱹᱜᱤᱫ ᱯᱟᱭᱤᱯ ᱟᱹᱪᱩᱨ ᱢᱮ᱾';
+
+  @override
+  String get gameUiPipelineConnectHint => 'ᱡᱟᱦᱟᱸ ᱯᱟᱭᱤᱯ ᱟᱹᱪᱩᱨ ᱞᱟᱹᱜᱤᱫ ᱴᱮᱯ ᱢᱮ ᱟᱨ Source ᱠᱷᱚᱱ Deploy ᱡᱚᱲᱟᱣ ᱢᱮ᱾';
+
+  @override
+  String get gameUiPipelineConnected => 'ᱯᱟᱭᱤᱯᱞᱟᱭᱤᱱ ᱡᱚᱲᱟᱣ ᱮᱱᱟ!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'ᱛᱟᱭᱚᱢ ᱯᱟᱭᱤᱯᱞᱟᱭᱤᱱ';
+
+  @override
+  String get gameUiPipelineAllComplete => 'ᱡᱚᱛᱚ ᱯᱟᱭᱤᱯᱞᱟᱭᱤᱱ ᱯᱩᱨᱟᱹᱣ ᱮᱱᱟ!';
+
+  @override
+  String get gameUiCloud2048 => 'ᱠᱞᱟᱣᱰ 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'ᱢᱟᱞᱴᱤ-ᱠᱞᱟᱣᱰ ᱫᱷᱟᱹᱵᱤᱡ ᱠᱚᱱᱴᱮᱱᱟᱨ ᱢᱤᱞᱟᱹᱣ ᱢᱮ᱾';
+
+  @override
+  String get gameUiCloud2048Score => 'ᱥᱠᱳᱨ';
+
+  @override
+  String get gameUiCloud2048Best => 'ᱡᱚᱛᱚ ᱠᱷᱚᱱ ᱱᱟᱯᱟᱭ';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'ᱥᱚᱢᱟᱱ ᱛᱷᱚᱠ ᱢᱤᱞᱟᱹᱣ ᱞᱟᱹᱜᱤᱫ ᱥᱣᱟᱭᱤᱯ ᱟᱨᱵᱟᱝ ᱛᱤᱨ ᱵᱚᱛᱟᱢ ᱵᱮᱵᱷᱟᱨ ᱢᱮ᱾';
+
+  @override
+  String get gameUiCloud2048Undo => 'ᱨᱩᱣᱟᱹᱲ';
+
+  @override
+  String get gameUiCloud2048GameOver => 'ᱠᱞᱚᱥᱴᱚᱨ ᱯᱮᱨᱮᱡ ᱮᱱᱟ!';
+
+  @override
+  String get gameUiCloud2048Victory => 'ᱢᱟᱞᱴᱤ-ᱠᱞᱟᱣᱰ ᱧᱟᱢ ᱮᱱᱟ!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'ᱠᱷᱮᱞ ᱪᱟᱞᱟᱣ ᱫᱚᱦᱚᱭ ᱢᱮ';
+
+  @override
+  String get gameUiArrowPuzzle => 'Arrow Puzzle';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'Slide every arrow out of the board without hitting another.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'Tap an arrow to slide it out the way it points. A blocked arrow costs a life.';
+
+  @override
+  String get gameUiJigsawHelp => 'Drag a piece next to the piece it belongs with and it snaps into place. Pieces that fit join into a group you can move together. Tap the picture button to peek at the finished image.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'Show or hide the picture';
+
+  @override
+  String get gameUiJigsawArrange => 'Arrange loose pieces';
 }

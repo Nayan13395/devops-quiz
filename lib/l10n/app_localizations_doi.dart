@@ -9,6 +9,39 @@ class AppLocalizationsDoi extends AppLocalizations {
   AppLocalizationsDoi([String locale = 'doi']) : super(locale);
 
   @override
+  String get streakCurrent => 'मजूदा सिलसिला';
+
+  @override
+  String get streakLongest => 'सभनें शा लम्मा सिलसिला';
+
+  @override
+  String get gameUiMaze => 'भुलभुलैया';
+
+  @override
+  String get gameUiMazeGoal => 'ऐप दे निशान तगर पुज्जने दा रस्ता तुप्पो।';
+
+  @override
+  String get notificationSettingTitle => 'सूचनां';
+
+  @override
+  String get notificationSettingDescription => 'रोजाना क्विज, लगातार खेढने ते नमें अपडेट दी याद दुआने आह्लियां सूचनां।';
+
+  @override
+  String get notificationSettingError => 'सूचनाएं दी सेटिंग बदली नेईं सकी। कृपा करियै परतियै कोशिश करो।';
+
+  @override
+  String get gameUiAutoPlay => 'अपने आप खेढो';
+
+  @override
+  String get gameUiPause => 'रोको';
+
+  @override
+  String get gameUiResume => 'जारी रक्खो';
+
+  @override
+  String get gameUiPaused => 'रुके दा ऐ';
+
+  @override
   String get appTour => 'ऐप दी सैर';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsDoi extends AppLocalizations {
   String get fontDescRoundedDisplay => 'गोल डिस्प्ले';
 
   @override
+  String get fontDescHumanist => 'मानवतावादी सैन्स-सेरिफ';
+
+  @override
+  String get fontDescTechnical => 'तकनीकी सैन्स-सेरिफ';
+
+  @override
+  String get fontDescSerif => 'क्लासिक सेरिफ';
+
+  @override
+  String get fontDescSlabSerif => 'स्लैब सेरिफ';
+
+  @override
+  String get fontDescMonospace => 'मोनोस्पेस';
+
+  @override
+  String get fontDescHandwriting => 'हत्थ-लिखत';
+
+  @override
+  String get fontDescDisplay => 'सजावटी डिस्प्ले';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D दृश्य $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'पाइपलाइन जोड़';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push गी Deploy कन्नै जोड़ने लेई पाइप घुमाओ।';
+
+  @override
+  String get gameUiPipelineConnectHint => 'किसै बी पाइप गी घुमाने लेई टैप करो ते Source गी Deploy कन्नै जोड़ो।';
+
+  @override
+  String get gameUiPipelineConnected => 'पाइपलाइन जुड़ी गेई!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'अगली पाइपलाइन';
+
+  @override
+  String get gameUiPipelineAllComplete => 'सारियां पाइपलाइनां पूरियां!';
+
+  @override
+  String get gameUiCloud2048 => 'क्लाउड 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'मल्टी-क्लाउड तगर कंटेनर गी मर्ज करो।';
+
+  @override
+  String get gameUiCloud2048Score => 'स्कोर';
+
+  @override
+  String get gameUiCloud2048Best => 'सभनें शा बेहतर';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'बराबर दर्जे जोड़ने लेई स्वाइप जां तीर बटन बरतो।';
+
+  @override
+  String get gameUiCloud2048Undo => 'पिच्छें जाओ';
+
+  @override
+  String get gameUiCloud2048GameOver => 'क्लस्टर भरी गेआ!';
+
+  @override
+  String get gameUiCloud2048Victory => 'मल्टी-क्लाउड हासल होई गेआ!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'खेड़दे रौहो';
+
+  @override
+  String get gameUiArrowPuzzle => 'तीर पहेली';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'हर तीर गी दूए तीर कन्नै टकराए बगैर बोर्ड दे बाह्र कड्ढो।';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'तीर पर टैप करो ते ओह जिस पास्से इशारा करा दा ऐ, उत्थें बाह्र खिसकी जाग। रुकेआ तीर इक जान लैंदा ऐ।';
+
+  @override
+  String get gameUiJigsawHelp => 'टुकड़े गी उस टुकड़े दे कोल खिच्चो जिस कन्नै ओह मेल खांदा ऐ, ओह अपनी थाह्र पर बैठी जाग। मेल खाने आले टुकड़े इक समूह च जुड़ी जंदे न, जिसी तुस इकट्ठा हिलाई सकदे ओ। पूरी फोटो दिखने आस्तै फोटो बटन पर टैप करो।';
+
+  @override
+  String get gameUiJigsawShowPicture => 'फोटो दिखाओ जां छुपाओ';
+
+  @override
+  String get gameUiJigsawArrange => 'बिखरे टुकड़े सजाओ';
 }

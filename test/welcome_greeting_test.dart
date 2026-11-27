@@ -30,12 +30,14 @@ Widget _app({
   bool tickersEnabled = true,
   double textScale = 1,
   Brightness brightness = Brightness.light,
+  TargetPlatform? platform,
   Widget? home,
 }) => MaterialApp(
   locale: locale,
   localizationsDelegates: appLocalizationDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   theme: ThemeData(
+    platform: platform,
     colorScheme: ColorScheme.fromSeed(
       seedColor: Colors.indigo,
       brightness: brightness,
@@ -115,7 +117,7 @@ void main() {
   });
 
   testWidgets(
-    'larger welcome logo fits phones and tablets without widening controls',
+    'welcome logo is smaller on desktop and unchanged on phones and tablets',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetDevicePixelRatio);
@@ -124,7 +126,16 @@ void main() {
       final today =
           '${now.year}-${now.month.toString().padLeft(2, '0')}-'
           '${now.day.toString().padLeft(2, '0')}';
-      for (final width in [320.0, 800.0, 1440.0]) {
+      for (final (platform, width, nativeLogoLimit) in [
+        (TargetPlatform.android, 320.0, 720.0),
+        (TargetPlatform.android, 800.0, 720.0),
+        (TargetPlatform.android, 1440.0, 720.0),
+        (TargetPlatform.iOS, 800.0, 720.0),
+        (TargetPlatform.windows, 800.0, 420.0),
+        (TargetPlatform.windows, 1440.0, 420.0),
+        (TargetPlatform.macOS, 1440.0, 420.0),
+        (TargetPlatform.linux, 1440.0, 420.0),
+      ]) {
         tester.view.physicalSize = Size(width, 900);
         SharedPreferences.setMockInitialValues({
           'user_login_type': 'guest',
@@ -135,6 +146,7 @@ void main() {
           _app(
             home: const WelcomeScreen(),
             disableAnimations: true,
+            platform: platform,
             textScale: width == 320 ? 2 : 1,
           ),
         );
@@ -146,10 +158,13 @@ void main() {
           await tester.pump(const Duration(milliseconds: 100));
         }
         final logo = tester.getRect(find.byType(AnimatedDevOpsLogo));
+        final logoLimit = kIsWeb
+            ? (width >= 1100 ? 420.0 : 720.0)
+            : nativeLogoLimit;
         final expectedWidth =
             (kIsWeb && width >= 1100 ? width / 2 - 24 : width - 24).clamp(
               0.0,
-              720.0,
+              logoLimit,
             );
         expect(logo.width, closeTo(expectedWidth, .01));
         expect(

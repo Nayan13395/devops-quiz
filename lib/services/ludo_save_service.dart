@@ -11,12 +11,16 @@ class LudoSavedGame {
     required this.botPlayers,
     required this.rewarded,
     required this.matchId,
+    this.autoPlay = false,
+    this.paused = false,
   });
 
   final LudoGameState state;
   final Set<int> botPlayers;
   final bool rewarded;
   final String matchId;
+  final bool autoPlay;
+  final bool paused;
 }
 
 class LudoSaveService {
@@ -26,12 +30,17 @@ class LudoSaveService {
     LudoController controller, {
     required bool rewarded,
     String? matchId,
+    Set<int>? botPlayers,
+    bool autoPlay = false,
+    bool paused = false,
   }) async {
     final snapshot = jsonEncode({
       'state': controller.state.toJson(),
-      'bots': controller.botPlayers.toList()..sort(),
+      'bots': (botPlayers ?? controller.botPlayers).toList()..sort(),
       'rewarded': rewarded,
       'matchId': matchId ?? LudoMatchHistoryService.createMatchId(),
+      'autoPlay': autoPlay,
+      'paused': paused,
     });
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(saveKey, snapshot);
@@ -59,6 +68,8 @@ class LudoSaveService {
         matchId:
             data['matchId'] as String? ??
             LudoMatchHistoryService.createMatchId(),
+        autoPlay: data['autoPlay'] as bool? ?? false,
+        paused: data['paused'] as bool? ?? false,
       );
     } catch (_) {
       return null;

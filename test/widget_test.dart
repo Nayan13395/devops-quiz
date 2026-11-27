@@ -469,6 +469,25 @@ void main() {
     });
   }
 
+  testWidgets('scratch card keeps any reward on one line on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    // The reward is random (10-1000) and 1000 is the widest, so build the card
+    // enough times that every reward is effectively exercised.
+    for (var attempt = 0; attempt < 80; attempt++) {
+      SharedPreferences.setMockInitialValues({});
+      await tester.pumpWidget(responsiveGameApp(const ScratchCardScreen()));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull, reason: 'attempt $attempt');
+    }
+  });
+
   testWidgets('mystery deal reward dialog fits a short phone viewport', (
     tester,
   ) async {

@@ -2,6 +2,7 @@ import '../l10n/game_localizations.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/point_service.dart';
@@ -15,7 +16,9 @@ class TrueFalseBlitzScreen extends StatelessWidget {
   static const String gameKey = 'true_false_blitz';
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final locale = Localizations.localeOf(context);
     return Scaffold(
       appBar: AppBar(
@@ -158,8 +161,9 @@ class _BlitzGameState extends State<_BlitzGame> {
 
     await DailyGameGate.markPlayed(TrueFalseBlitzScreen.gameKey);
 
-    if (points > 0)
+    if (points > 0) {
       await PointService.addPoints(points, source: PointSource.game);
+    }
 
     if (!mounted) return;
 
@@ -189,7 +193,9 @@ class _BlitzGameState extends State<_BlitzGame> {
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 520),
+                constraints: BoxConstraints(
+                  maxWidth: constraints.maxWidth >= 900 ? 720 : 520,
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: !_started ? _intro(colors) : _play(colors),

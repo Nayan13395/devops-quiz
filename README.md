@@ -143,27 +143,50 @@ fantasy and DevOps-cycle pictures were AI-restored to complete missing regions
 and remove puzzle seams/UI; house crops retain baked-in seams and limited
 screenshot detail.
 
-## Jigsaw pictures
+## Jigsaw puzzle
 
-Jigsaw now has **186** pictures. It keeps all **170** base pictures in their existing order, including the
-procedural and jigsaw-seamed scenes retired from Spot the Difference. The 57
-retained original Spot pictures
-reuse these assets rather than duplicating files. Jigsaw's original first five
-pictures, remaining level order, saved completion and rewards are unchanged.
-Levels **171–186** append the same 16 nature Picture A assets as Spot levels
-81–96, without duplicating them or adding the earlier 23 Spot-only expansion scenes.
+Jigsaw has **300** levels, one 1536 x 1024 picture each (`assets/Jigsaw/<level>.webp`).
+It is a free-form puzzle on a felt table: the finished picture is shown in the middle
+and the bevelled, interlocking pieces start scattered around the edges. Drag a piece
+next to the piece it belongs with and it snaps on. Joined pieces form a group that moves
+together, and snapping chains. The reference picture dims after the first move and can be
+hidden, **Arrange loose pieces** tidies the unjoined pieces, and a timer runs in the corner.
+Solving the picture awards 100 points once per level and unlocks the next level.
 
-Artwork lives in `assets/jigsaw/` and `assets/spot_difference/` and needs no
-network access. Each level decodes one image shared by the preview and every piece,
-preserving portrait and landscape aspect ratios, so the preview
-matches the assembled board without stretching or losing the picture edges.
-Loading failures show an explicit error and Retry instead of a substitute
-picture. **Every level now uses standard rectangular grid cuts**, including the
-levels that formerly used interlocking tabs. Levels 1–20 remain 3×3, 21–75 remain
-4×4, and 76–186 use 5×5 grids. Preview and tile scaling preserve the source ratio
-after accounting for cell spacing. Deterministic shuffles, fixed-piece highlighting,
-saved completion/selection and first-clear rewards are unchanged.
+Piece counts: levels 1-30 use 3x2 (6 pieces), 31-100 use 4x3 (12), 101-200 use 5x4 (20)
+and 201-300 use 6x4 (24). Neighbouring edges always interlock (one knob, one socket).
+Pictures need no network access; a loading failure shows an error with Retry.
+The snapping rules are in `lib/services/jigsaw_board.dart` and the piece shape and
+painting in `lib/widgets/jigsaw_piece_painter.dart`.
 Run `flutter test test/jigsaw_puzzle_test.dart` to verify assets and gameplay.
+
+## Arrow Puzzle
+
+Arrow Puzzle has **100** levels. Every level is a set of bent black arrows packed into an
+outline (plain squares for levels 1-4, then heart, circle, diamond, triangle, plus, octagon,
+hourglass and ring). Tap an arrow to slide it out the way its head points; if another arrow
+is in its path it shakes and costs a heart (3 hearts, 4 from level 40, 5 from level 80).
+Clearing a board awards 100 points once and unlocks the next level; a hint (20 points)
+highlights an arrow that can leave now. Levels are generated deterministically per level
+number in `lib/services/arrow_puzzle_service.dart`, and the tests check that every level is
+unique and solvable. Run `flutter test test/arrow_puzzle_test.dart`.
+
+## Ludo
+
+Ludo uses a portrait board on a patterned background with a dice panel for each player in
+the corners. Tap your die to roll; an arrow points at the die whose turn it is. When only one
+move is possible it is played automatically. Pieces are numbered pins (1-4), the DevOps Quiz
+logo sits in the centre, and safe squares are hearts in the colour of the nearest home. The
+New Game dialog lets players type their own names (with bots on, only your own name).
+Run `flutter test test/ludo_game_screen_test.dart`.
+
+## Fonts
+
+Settings > Font offers System Default plus **47** bundled font families (sans, serif, slab,
+monospace, handwriting and display styles). All are free under the SIL Open Font License and
+come from Google Fonts; see `assets/fonts/README.md` for the full list. Custom fonts apply to
+Latin letters, and other scripts keep the platform fallback fonts. The offline ATF audits that
+every declared font ships real Regular and Bold files and its licence.
 
 ## Sound and game rewards
 

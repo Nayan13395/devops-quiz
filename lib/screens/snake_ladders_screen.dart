@@ -1,8 +1,10 @@
 import '../l10n/game_localizations.dart';
 import 'dart:async';
 import 'dart:math';
+import '../widgets/game_board_layout.dart';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../services/point_service.dart';
 import '../services/game_player_names.dart';
@@ -224,7 +226,9 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
@@ -240,294 +244,246 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final boardSize = min(constraints.maxWidth - 24, 560.0);
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.all(12),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 560),
-                        child: Column(
-                          children: [
-                            DropdownButtonFormField<SnakeLaddersMode>(
-                              key: ValueKey(
-                                'snake-ladder-mode-${_game.mode.name}',
+              child: GameBoardLayout(
+                maxBoardWidth: 560,
+                padding: const EdgeInsets.all(12),
+                header: [
+                  DropdownButtonFormField<SnakeLaddersMode>(
+                    key: ValueKey('snake-ladder-mode-${_game.mode.name}'),
+                    isExpanded: true,
+                    initialValue: _game.mode,
+                    decoration: InputDecoration(
+                      labelText: gameL10n(context).gameUiPlayers,
+                      prefixIcon: const Icon(Icons.people_alt_outlined),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    onChanged: _busy ? null : _chooseMode,
+                    items: [
+                      DropdownMenuItem(
+                        value: SnakeLaddersMode.twoPlayers,
+                        child: Text(gameL10n(context).gameUi2Players),
+                      ),
+                      DropdownMenuItem(
+                        value: SnakeLaddersMode.bot,
+                        child: Text(gameL10n(context).gameUiPlayAgainstBot),
+                      ),
+                      DropdownMenuItem(
+                        value: SnakeLaddersMode.threePlayers,
+                        child: Text(gameL10n(context).gameUi3Players),
+                      ),
+                      DropdownMenuItem(
+                        value: SnakeLaddersMode.fourPlayers,
+                        child: Text(gameL10n(context).gameUi4Players),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<int>(
+                    key: ValueKey('snake-ladder-level-${_game.level}'),
+                    isExpanded: true,
+                    initialValue: _game.level,
+                    decoration: InputDecoration(
+                      labelText: gameL10n(context).gameUiLevel1709305,
+                      prefixIcon: const Icon(Icons.flag_outlined),
+                      border: const OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    onChanged: _busy ? null : _chooseLevel,
+                    items: [
+                      for (
+                        int level = 1;
+                        level <= snakeLaddersLevelCount;
+                        level++
+                      )
+                        DropdownMenuItem(
+                          value: level,
+                          child: Text(
+                            gameL10n(
+                              context,
+                            ).gameUiLevel39140b8((level).toString()),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _status,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    gameL10n(context).gameUiPlayersLevel(
+                      (_positions.length).toString(),
+                      (_game.level).toString(),
+                      (snakeLaddersLevelCount).toString(),
+                    ),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                boardBuilder: (boardSize) => SizedBox.square(
+                  dimension: boardSize,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.all(color: colors.outline, width: 2),
+                      borderRadius: BorderRadius.circular(8),
+                      boxShadow: [
+                        BoxShadow(
+                          color: colors.shadow.withValues(alpha: 0.22),
+                          blurRadius: 12,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    ),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        GridView.builder(
+                          padding: EdgeInsets.zero,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: 100,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 10,
                               ),
-                              isExpanded: true,
-                              initialValue: _game.mode,
-                              decoration: InputDecoration(
-                                labelText: gameL10n(context).gameUiPlayers,
-                                prefixIcon: const Icon(
-                                  Icons.people_alt_outlined,
-                                ),
-                                border: const OutlineInputBorder(),
-                                isDense: true,
-                              ),
-                              onChanged: _busy ? null : _chooseMode,
-                              items: [
-                                DropdownMenuItem(
-                                  value: SnakeLaddersMode.twoPlayers,
-                                  child: Text(gameL10n(context).gameUi2Players),
-                                ),
-                                DropdownMenuItem(
-                                  value: SnakeLaddersMode.bot,
-                                  child: Text(
-                                    gameL10n(context).gameUiPlayAgainstBot,
-                                  ),
-                                ),
-                                DropdownMenuItem(
-                                  value: SnakeLaddersMode.threePlayers,
-                                  child: Text(gameL10n(context).gameUi3Players),
-                                ),
-                                DropdownMenuItem(
-                                  value: SnakeLaddersMode.fourPlayers,
-                                  child: Text(gameL10n(context).gameUi4Players),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<int>(
-                              key: ValueKey(
-                                'snake-ladder-level-${_game.level}',
-                              ),
-                              isExpanded: true,
-                              initialValue: _game.level,
-                              decoration: InputDecoration(
-                                labelText: gameL10n(context).gameUiLevel1709305,
-                                prefixIcon: const Icon(Icons.flag_outlined),
-                                border: const OutlineInputBorder(),
-                                isDense: true,
-                              ),
-                              onChanged: _busy ? null : _chooseLevel,
-                              items: [
-                                for (
-                                  int level = 1;
-                                  level <= snakeLaddersLevelCount;
-                                  level++
-                                )
-                                  DropdownMenuItem(
-                                    value: level,
-                                    child: Text(
-                                      gameL10n(
-                                        context,
-                                      ).gameUiLevel39140b8((level).toString()),
-                                    ),
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              _status,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              gameL10n(context).gameUiPlayersLevel(
-                                (_positions.length).toString(),
-                                (_game.level).toString(),
-                                (snakeLaddersLevelCount).toString(),
-                              ),
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: colors.onSurfaceVariant),
-                            ),
-                            const SizedBox(height: 12),
-                            SizedBox.square(
-                              dimension: boardSize,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: colors.outline,
-                                    width: 2,
-                                  ),
-                                  borderRadius: BorderRadius.circular(8),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: colors.shadow.withValues(
-                                        alpha: 0.22,
-                                      ),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 5),
-                                    ),
-                                  ],
-                                ),
-                                child: Stack(
-                                  fit: StackFit.expand,
-                                  children: [
-                                    GridView.builder(
-                                      padding: EdgeInsets.zero,
-                                      physics:
-                                          const NeverScrollableScrollPhysics(),
-                                      itemCount: 100,
-                                      gridDelegate:
-                                          const SliverGridDelegateWithFixedCrossAxisCount(
-                                            crossAxisCount: 10,
-                                          ),
-                                      itemBuilder: (context, index) {
-                                        final number = _squareAt(
-                                          index ~/ 10,
-                                          index % 10,
-                                        );
-                                        final isEndpoint =
-                                            number == 1 || number == 100;
-                                        final color =
-                                            (index ~/ 10 + index % 10).isEven
-                                            ? colors.surfaceContainerHighest
-                                            : colors.surface;
+                          itemBuilder: (context, index) {
+                            final number = _squareAt(index ~/ 10, index % 10);
+                            final isEndpoint = number == 1 || number == 100;
+                            final color = (index ~/ 10 + index % 10).isEven
+                                ? colors.surfaceContainerHighest
+                                : colors.surface;
 
-                                        return Container(
-                                          key: ValueKey(
-                                            'snake-ladder-square-$number',
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: isEndpoint
-                                                ? colors.primaryContainer
-                                                : color,
-                                            border: Border.all(
-                                              color: isEndpoint
-                                                  ? colors.primary
-                                                  : colors.outlineVariant
-                                                        .withValues(
-                                                          alpha: 0.35,
-                                                        ),
-                                              width: isEndpoint ? 2 : 0.5,
-                                            ),
-                                          ),
-                                          child: Stack(
-                                            fit: StackFit.expand,
-                                            children: [
-                                              Align(
-                                                alignment: Alignment.topLeft,
-                                                child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                        left: 2,
-                                                        top: 1,
-                                                      ),
-                                                  child: Text(
-                                                    '$number',
-                                                    style: TextStyle(
-                                                      fontSize: boardSize < 360
-                                                          ? 7
-                                                          : 9,
-                                                      fontWeight: !isEndpoint
-                                                          ? FontWeight.normal
-                                                          : FontWeight.w800,
-                                                      color: colors.onSurface,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              if (isEndpoint)
-                                                Icon(
-                                                  number == 1
-                                                      ? Icons.flag_outlined
-                                                      : Icons
-                                                            .emoji_events_rounded,
-                                                  size: boardSize < 360
-                                                      ? 11
-                                                      : 16,
-                                                  color: colors.primary,
-                                                ),
-                                            ],
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    IgnorePointer(
-                                      child: CustomPaint(
-                                        key: const ValueKey(
-                                          'snake-ladder-artwork',
+                            return Container(
+                              key: ValueKey('snake-ladder-square-$number'),
+                              decoration: BoxDecoration(
+                                color: isEndpoint
+                                    ? colors.primaryContainer
+                                    : color,
+                                border: Border.all(
+                                  color: isEndpoint
+                                      ? colors.primary
+                                      : colors.outlineVariant.withValues(
+                                          alpha: 0.35,
                                         ),
-                                        painter: _SnakePathPainter(
-                                          snakes: _snakes,
-                                          ladders: _ladders,
-                                        ),
-                                      ),
-                                    ),
-                                    for (
-                                      int player = 0;
-                                      player < _positions.length;
-                                      player++
-                                    )
-                                      if (_positions[player] > 0)
-                                        _token(player, boardSize),
-                                  ],
+                                  width: isEndpoint ? 2 : 0.5,
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 12),
-                            Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: 16,
-                              runSpacing: 8,
-                              children: [
-                                for (
-                                  int player = 0;
-                                  player < _positions.length;
-                                  player++
-                                )
-                                  _PlayerPosition(
-                                    player: player + 1,
-                                    position: _positions[player],
-                                    name: player == 0
-                                        ? GamePlayerNames.signedInFirstName
-                                        : null,
-                                    bot:
-                                        _game.mode == SnakeLaddersMode.bot &&
-                                        player == 1,
-                                  ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 52,
-                                  height: 52,
-                                  alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: colors.secondaryContainer,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Text(
-                                    _lastRoll?.toString() ?? '—',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .headlineSmall
-                                        ?.copyWith(fontWeight: FontWeight.w800),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: FilledButton.icon(
-                                    key: const ValueKey('snake-ladder-roll'),
-                                    onPressed:
-                                        _finished || _busy || _game.botTurn
-                                        ? null
-                                        : _rollDice,
-                                    icon: const Icon(Icons.casino_rounded),
-                                    label: Text(
-                                      gameL10n(context).gameUiRoll(
-                                        (_playerName(
-                                          _currentPlayer,
-                                        )).toString(),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Align(
+                                    alignment: Alignment.topLeft,
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(
+                                        left: 2,
+                                        top: 1,
+                                      ),
+                                      child: Text(
+                                        '$number',
+                                        style: TextStyle(
+                                          fontSize: boardSize < 360 ? 7 : 9,
+                                          fontWeight: !isEndpoint
+                                              ? FontWeight.normal
+                                              : FontWeight.w800,
+                                          color: colors.onSurface,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                  if (isEndpoint)
+                                    Icon(
+                                      number == 1
+                                          ? Icons.flag_outlined
+                                          : Icons.emoji_events_rounded,
+                                      size: boardSize < 360 ? 11 : 16,
+                                      color: colors.primary,
+                                    ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        IgnorePointer(
+                          child: CustomPaint(
+                            key: const ValueKey('snake-ladder-artwork'),
+                            painter: _SnakePathPainter(
+                              snakes: _snakes,
+                              ladders: _ladders,
                             ),
-                          ],
+                          ),
+                        ),
+                        for (
+                          int player = 0;
+                          player < _positions.length;
+                          player++
+                        )
+                          if (_positions[player] > 0) _token(player, boardSize),
+                      ],
+                    ),
+                  ),
+                ),
+                controls: [
+                  const SizedBox(height: 12),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 16,
+                    runSpacing: 8,
+                    children: [
+                      for (int player = 0; player < _positions.length; player++)
+                        _PlayerPosition(
+                          player: player + 1,
+                          position: _positions[player],
+                          name: player == 0
+                              ? GamePlayerNames.signedInFirstName
+                              : null,
+                          bot:
+                              _game.mode == SnakeLaddersMode.bot && player == 1,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 52,
+                        height: 52,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: colors.secondaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          _lastRoll?.toString() ?? '—',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
                         ),
                       ),
-                    ),
-                  );
-                },
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton.icon(
+                          key: const ValueKey('snake-ladder-roll'),
+                          onPressed: _finished || _busy || _game.botTurn
+                              ? null
+                              : _rollDice,
+                          icon: const Icon(Icons.casino_rounded),
+                          label: Text(
+                            gameL10n(context).gameUiRoll(
+                              (_playerName(_currentPlayer)).toString(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
     );

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../widgets/ganapati_badge.dart';
+import '../services/user_profile_service.dart';
 import '../services/point_service.dart';
 import '../services/leaderboard_service.dart';
 import '../services/referral_service.dart';
@@ -206,14 +208,16 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
             return ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: CircleAvatar(
+              leading: FestivalProfilePhoto(diameter: 40,
+                enabled: UserProfileService.isGoogleUser && score['uid'] == UserProfileService.currentUser?.uid,
+                child: CircleAvatar(
                 backgroundImage: photoUrl == null || photoUrl.isEmpty
                     ? null
                     : NetworkImage(photoUrl),
                 child: photoUrl == null || photoUrl.isEmpty
                     ? Text('$rank')
                     : null,
-              ),
+              )),
               title: Text(name == null || name.isEmpty ? 'Player' : name),
               trailing: Text(
                 '$points ${l10n.pointsShort}',

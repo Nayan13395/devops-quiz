@@ -9,6 +9,39 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get streakCurrent => 'Racha actual';
+
+  @override
+  String get streakLongest => 'Racha más larga';
+
+  @override
+  String get gameUiMaze => 'Laberinto';
+
+  @override
+  String get gameUiMazeGoal => 'Encuentra el camino hasta el icono de la aplicación.';
+
+  @override
+  String get notificationSettingTitle => 'Notificaciones';
+
+  @override
+  String get notificationSettingDescription => 'Recordatorios del cuestionario diario, de tu racha y avisos de actualizaciones.';
+
+  @override
+  String get notificationSettingError => 'No se pudo cambiar la configuración de notificaciones. Inténtalo de nuevo.';
+
+  @override
+  String get gameUiAutoPlay => 'Juego automático';
+
+  @override
+  String get gameUiPause => 'Pausar';
+
+  @override
+  String get gameUiResume => 'Reanudar';
+
+  @override
+  String get gameUiPaused => 'En pausa';
+
+  @override
   String get appTour => 'Guía de la app';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fontDescRoundedDisplay => 'Display redondeada';
 
   @override
+  String get fontDescHumanist => 'Sans serif humanista';
+
+  @override
+  String get fontDescTechnical => 'Sans serif técnica';
+
+  @override
+  String get fontDescSerif => 'Serif clásica';
+
+  @override
+  String get fontDescSlabSerif => 'Slab serif (egipcia)';
+
+  @override
+  String get fontDescMonospace => 'Monoespaciada';
+
+  @override
+  String get fontDescHandwriting => 'Escritura a mano';
+
+  @override
+  String get fontDescDisplay => 'Display decorativa';
+
+  @override
   String gameScene3dScene(String value1) {
     return 'Escena 3D $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'Conectar Pipeline';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Gira los tubos para unir Git Push con Deploy.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'Toca cualquier tubo para girarlo y conectar Origen con Deploy.';
+
+  @override
+  String get gameUiPipelineConnected => '¡Pipeline conectado!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'Siguiente Pipeline';
+
+  @override
+  String get gameUiPipelineAllComplete => '¡Todos los pipelines completos!';
+
+  @override
+  String get gameUiCloud2048 => 'Cloud 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'Combina contenedores hasta llegar a Multi-Cloud.';
+
+  @override
+  String get gameUiCloud2048Score => 'Puntuación';
+
+  @override
+  String get gameUiCloud2048Best => 'Mejor';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'Desliza o usa las flechas para combinar niveles iguales.';
+
+  @override
+  String get gameUiCloud2048Undo => 'Deshacer';
+
+  @override
+  String get gameUiCloud2048GameOver => '¡Clúster lleno!';
+
+  @override
+  String get gameUiCloud2048Victory => '¡Multi-Cloud alcanzado!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'Seguir jugando';
+
+  @override
+  String get gameUiArrowPuzzle => 'Rompecabezas de flechas';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'Saca cada flecha del tablero sin chocar con otra.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'Toca una flecha para deslizarla hacia donde apunta. Una flecha bloqueada te cuesta una vida.';
+
+  @override
+  String get gameUiJigsawHelp => 'Arrastra una pieza junto a la pieza con la que encaja y se ajustará en su lugar. Las piezas que encajan se unen en un grupo que puedes mover juntas. Toca el botón de imagen para ver cómo queda terminada.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'Mostrar u ocultar la imagen';
+
+  @override
+  String get gameUiJigsawArrange => 'Ordenar las piezas sueltas';
 }

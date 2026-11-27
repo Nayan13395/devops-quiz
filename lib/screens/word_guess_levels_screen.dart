@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/game_sound_service.dart';
@@ -515,7 +516,9 @@ class _WordGuessLevelsScreenState extends State<WordGuessLevelsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isCompact = MediaQuery.sizeOf(context).height < 600;
     if (_isLoading) {

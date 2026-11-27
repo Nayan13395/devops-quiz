@@ -10,7 +10,13 @@ void main() {
 
       expect(puzzle.level, level);
       expect(puzzle.gridSize, inInclusiveRange(8, 12));
-      expect(puzzle.words.length, inInclusiveRange(4, 8));
+      expect(puzzle.isPantryRound, level % 10 == 0);
+      if (level % 10 == 0) {
+        expect(puzzle.words.length, 11);
+        expect(puzzle.gridSize, greaterThanOrEqualTo(11));
+      } else {
+        expect(puzzle.words.length, inInclusiveRange(4, 8));
+      }
       final sortedWords = List<String>.from(puzzle.words)..sort();
       expect(
         wordSets.add(sortedWords.join(',')),
@@ -28,7 +34,9 @@ void main() {
       for (final word in puzzle.words) {
         expect(
           word.length,
-          level <= FindWordsLevelService.easyLastLevel
+          puzzle.isPantryRound
+              ? inInclusiveRange(3, 12)
+              : level <= FindWordsLevelService.easyLastLevel
               ? inInclusiveRange(3, 6)
               : level <= FindWordsLevelService.mediumLastLevel
               ? inInclusiveRange(6, 10)

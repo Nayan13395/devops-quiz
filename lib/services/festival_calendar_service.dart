@@ -1,4 +1,4 @@
-﻿import 'package:tithi_engine/data/india.dart';
+import 'package:tithi_engine/data/india.dart';
 import 'package:tithi_engine/tithi_engine.dart';
 
 import 'national_day_service.dart';
@@ -8,6 +8,7 @@ enum FestivalKind {
   makarSankranti,
   holi,
   ganapati,
+  gudiPadwa,
   navratri,
   christmas,
   halloween,
@@ -132,8 +133,9 @@ class FestivalCalendarService {
         for (final day in country.days) {
           if (day.month != date.month ||
               day.day != date.day ||
-              (day.year != null && day.year != date.year))
+              (day.year != null && day.year != date.year)) {
             continue;
+          }
           windows.add(
             FestivalWindow(
               kind: FestivalKind.nationalDay,
@@ -149,6 +151,43 @@ class FestivalCalendarService {
     return List.unmodifiable(windows);
   }
 
+  static String? launcherIconOn(DateTime date, {String? countryCode}) {
+    if (DateTime.utc(date.year, date.month, date.day)
+        .isBefore(DateTime.utc(2026, 11, 27))) return null;
+    if ((date.month == 12 && date.day == 31) ||
+        (date.month == 1 && date.day == 1)) return 'countdown';
+    for (final window in windowsForYear(date.year)) {
+      if (!window.contains(date)) continue;
+      if (window.kind == FestivalKind.diwali) return 'diwali_lamps';
+      if (window.kind == FestivalKind.makarSankranti) return 'sankranti';
+      if (window.kind == FestivalKind.christmas) return 'christmas';
+    }
+    final active = activeWindowsOn(date, countryCode: countryCode).toList()
+      ..sort((first, second) => first.endsOn.difference(first.startsOn)
+          .compareTo(second.endsOn.difference(second.startsOn)));
+    for (final window in active) {
+      final icon = switch (window.kind) {
+        FestivalKind.holi => 'holi',
+        FestivalKind.ganapati => 'ganapati',
+        FestivalKind.gudiPadwa => 'gudi_padwa',
+        FestivalKind.navratri => 'navratri',
+        FestivalKind.halloween => 'pumpkins',
+        FestivalKind.nationalDay => 'national',
+        _ => switch (window.label) {
+          'Gandhi Jayanti' => 'gandhi',
+          'International Day of Sport' => 'sport',
+          'World Football Day' => 'football',
+          'World Basketball Day' => 'basketball',
+          'World Animal Day' => 'animals',
+          'World Wildlife Day' => 'wildlife',
+          _ => null,
+        },
+      };
+      if (icon != null) return icon;
+    }
+    return null;
+  }
+
   static bool _isAvailableInCountry(
     FestivalWindow window,
     String? countryCode,
@@ -158,6 +197,7 @@ class FestivalCalendarService {
       FestivalKind.diwali => _diwaliCountries.contains(countryCode),
       FestivalKind.holi => _holiCountries.contains(countryCode),
       FestivalKind.ganapati => _ganapatiCountries.contains(countryCode),
+      FestivalKind.gudiPadwa => countryCode == 'IN',
       FestivalKind.navratri => _navratriCountries.contains(countryCode),
       FestivalKind.makarSankranti => countryCode == 'IN' || countryCode == 'NP',
       FestivalKind.halloween => _halloweenCountries.contains(countryCode),
@@ -193,6 +233,12 @@ class FestivalCalendarService {
         );
       }
 
+      addTithiFestival(
+        LunarMonth.chaitra,
+        Tithi.shukla(1),
+        FestivalKind.gudiPadwa,
+        label: 'Gudi Padwa',
+      );
       addTithiFestival(
         LunarMonth.kartika,
         Tithi.krishna(15),

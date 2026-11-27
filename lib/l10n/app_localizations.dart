@@ -155,6 +155,72 @@ abstract class AppLocalizations {
     Locale('zh')
   ];
 
+  /// No description provided for @streakCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current streak'**
+  String get streakCurrent;
+
+  /// No description provided for @streakLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest streak'**
+  String get streakLongest;
+
+  /// No description provided for @gameUiMaze.
+  ///
+  /// In en, this message translates to:
+  /// **'Maze'**
+  String get gameUiMaze;
+
+  /// No description provided for @gameUiMazeGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a path to the app icon.'**
+  String get gameUiMazeGoal;
+
+  /// No description provided for @notificationSettingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationSettingTitle;
+
+  /// No description provided for @notificationSettingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily quiz reminders, streak reminders and update alerts.'**
+  String get notificationSettingDescription;
+
+  /// No description provided for @notificationSettingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update notification settings. Please try again.'**
+  String get notificationSettingError;
+
+  /// No description provided for @gameUiAutoPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto play'**
+  String get gameUiAutoPlay;
+
+  /// No description provided for @gameUiPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get gameUiPause;
+
+  /// No description provided for @gameUiResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get gameUiResume;
+
+  /// No description provided for @gameUiPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get gameUiPaused;
+
   /// No description provided for @appTour.
   ///
   /// In en, this message translates to:
@@ -7973,11 +8039,179 @@ abstract class AppLocalizations {
   /// **'Rounded display'**
   String get fontDescRoundedDisplay;
 
+  /// Style description for humanist sans-serif fonts such as Lato
+  ///
+  /// In en, this message translates to:
+  /// **'Humanist sans-serif'**
+  String get fontDescHumanist;
+
+  /// Style description for techy sans-serif fonts such as Rajdhani
+  ///
+  /// In en, this message translates to:
+  /// **'Technical sans-serif'**
+  String get fontDescTechnical;
+
+  /// Style description for serif fonts such as PT Serif
+  ///
+  /// In en, this message translates to:
+  /// **'Classic serif'**
+  String get fontDescSerif;
+
+  /// Style description for slab serif fonts such as Arvo
+  ///
+  /// In en, this message translates to:
+  /// **'Slab serif'**
+  String get fontDescSlabSerif;
+
+  /// Style description for fixed-width fonts such as IBM Plex Mono
+  ///
+  /// In en, this message translates to:
+  /// **'Monospace'**
+  String get fontDescMonospace;
+
+  /// Style description for handwriting fonts such as Kalam
+  ///
+  /// In en, this message translates to:
+  /// **'Handwriting'**
+  String get fontDescHandwriting;
+
+  /// Style description for decorative display fonts such as Oleo Script
+  ///
+  /// In en, this message translates to:
+  /// **'Decorative display'**
+  String get fontDescDisplay;
+
   /// No description provided for @gameScene3dScene.
   ///
   /// In en, this message translates to:
   /// **'3D Scene {value1}'**
   String gameScene3dScene(String value1);
+
+  /// No description provided for @gameUiPipelineConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipeline Connect'**
+  String get gameUiPipelineConnect;
+
+  /// No description provided for @gameUiPipelineConnectDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate pipes to link Git Push to Deploy.'**
+  String get gameUiPipelineConnectDesc;
+
+  /// No description provided for @gameUiPipelineConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any pipe to rotate it and connect Source to Deploy.'**
+  String get gameUiPipelineConnectHint;
+
+  /// No description provided for @gameUiPipelineConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pipeline Connected!'**
+  String get gameUiPipelineConnected;
+
+  /// No description provided for @gameUiPipelineNextLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next Pipeline'**
+  String get gameUiPipelineNextLevel;
+
+  /// No description provided for @gameUiPipelineAllComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'All Pipelines Complete!'**
+  String get gameUiPipelineAllComplete;
+
+  /// No description provided for @gameUiCloud2048.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud 2048'**
+  String get gameUiCloud2048;
+
+  /// No description provided for @gameUiCloud2048Desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge containers up to Multi-Cloud.'**
+  String get gameUiCloud2048Desc;
+
+  /// No description provided for @gameUiCloud2048Score.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get gameUiCloud2048Score;
+
+  /// No description provided for @gameUiCloud2048Best.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get gameUiCloud2048Best;
+
+  /// No description provided for @gameUiCloud2048SwipeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe or use arrow buttons to merge matching tiers.'**
+  String get gameUiCloud2048SwipeHint;
+
+  /// No description provided for @gameUiCloud2048Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get gameUiCloud2048Undo;
+
+  /// No description provided for @gameUiCloud2048GameOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Cluster Full!'**
+  String get gameUiCloud2048GameOver;
+
+  /// No description provided for @gameUiCloud2048Victory.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-Cloud Reached!'**
+  String get gameUiCloud2048Victory;
+
+  /// No description provided for @gameUiCloud2048KeepPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Playing'**
+  String get gameUiCloud2048KeepPlaying;
+
+  /// No description provided for @gameUiArrowPuzzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrow Puzzle'**
+  String get gameUiArrowPuzzle;
+
+  /// No description provided for @gameUiArrowPuzzleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide every arrow out of the board without hitting another.'**
+  String get gameUiArrowPuzzleDesc;
+
+  /// No description provided for @gameUiArrowPuzzleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an arrow to slide it out the way it points. A blocked arrow costs a life.'**
+  String get gameUiArrowPuzzleHint;
+
+  /// No description provided for @gameUiJigsawHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a piece next to the piece it belongs with and it snaps into place. Pieces that fit join into a group you can move together. Tap the picture button to peek at the finished image.'**
+  String get gameUiJigsawHelp;
+
+  /// No description provided for @gameUiJigsawShowPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Show or hide the picture'**
+  String get gameUiJigsawShowPicture;
+
+  /// No description provided for @gameUiJigsawArrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange loose pieces'**
+  String get gameUiJigsawArrange;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

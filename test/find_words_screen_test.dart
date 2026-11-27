@@ -109,4 +109,73 @@ void main() {
     await tester.pumpAndSettle();
     expect(await PointService.getTotalPoints(), reward);
   });
+
+  testWidgets(
+    'pantry checkpoint highlights found words and advances to a normal level',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'find_words_completed_levels_v1': 9,
+        'game_sound_enabled': false,
+      });
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      await tester.pumpWidget(const MaterialApp(home: FindWordsScreen()));
+      await tester.pumpAndSettle();
+      final checklist = find.byKey(
+        const ValueKey('find-words-pantry-checklist'),
+      );
+      for (final size in [const Size(844, 390), const Size(320, 568)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(checklist, findsOneWidget);
+        expect(find.text('Level 10/500'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+      final puzzle = FindWordsLevelService.create(10);
+      for (final word in puzzle.words) {
+        final path = puzzle.wordPaths[word]!;
+        final firstCell = find.byKey(ValueKey('find-words-cell-${path.first}'));
+        final swipe = await tester.startGesture(tester.getCenter(firstCell));
+        await swipe.moveTo(
+          tester.getCenter(
+            find.byKey(ValueKey('find-words-cell-${path.last}')),
+          ),
+        );
+        await swipe.up();
+        await tester.pumpAndSettle();
+        if (word == puzzle.words.first) {
+          final style =
+              tester.widget<DecoratedBox>(firstCell).decoration
+                  as ShapeDecoration;
+          expect(style.shape, isA<StarBorder>());
+          expect(style.color, const Color(0xFF286B36));
+          expect(
+            find.descendant(
+              of: checklist,
+              matching: find.byIcon(Icons.pentagon),
+            ),
+            findsOneWidget,
+          );
+        }
+      }
+      expect(find.text('Level 10 complete!'), findsOneWidget);
+      expect(await PointService.getTotalPoints(), 100);
+      expect(
+        (await SharedPreferences.getInstance()).getInt(
+          'find_words_completed_levels_v1',
+        ),
+        10,
+      );
+      await tester.tap(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(FilledButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Level 11/500'), findsOneWidget);
+      expect(checklist, findsNothing);
+    },
+  );
 }

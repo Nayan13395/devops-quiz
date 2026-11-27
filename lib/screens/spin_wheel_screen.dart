@@ -3,6 +3,8 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
+import '../widgets/game_board_layout.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/game_sound_service.dart';
@@ -304,186 +306,157 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
   // =========================================================
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(gameL10n(context).gameUiSpinWheele449982)),
 
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
-              child: SingleChildScrollView(
+              child: GameBoardLayout(
+                maxBoardWidth: 500,
+                boardAspectRatio: 1 / 1.18,
                 padding: const EdgeInsets.all(20),
+                header: [
+                  const SizedBox(height: 10),
 
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 500),
+                  Text(
+                    canSpin
+                        ? gameL10n(
+                            context,
+                          ).gameUiSpinTheWheelThenAnswerAQuestionToClaim
+                        : gameL10n(context).gameUiYouHaveAlreadyUsedTodaySSpin,
 
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 10),
+                    textAlign: TextAlign.center,
 
-                        // =====================================
-                        // TITLE
-                        // =====================================
-                        Text(
-                          gameL10n(context).gameUiDailySpin,
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-
-                        const SizedBox(height: 8),
-
-                        Text(
-                          canSpin
-                              ? gameL10n(
-                                  context,
-                                ).gameUiSpinTheWheelThenAnswerAQuestionToClaim
-                              : gameL10n(
-                                  context,
-                                ).gameUiYouHaveAlreadyUsedTodaySSpin,
-
-                          textAlign: TextAlign.center,
-
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-
-                        const SizedBox(height: 30),
-
-                        // =====================================
-                        // POINTER
-                        // =====================================
-                        LayoutBuilder(
-                          builder: (context, constraints) {
-                            final wheelSize = min(300.0, constraints.maxWidth);
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.arrow_drop_down,
-                                  size: min(55.0, wheelSize * 0.18),
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                Transform.translate(
-                                  offset: Offset(0, -wheelSize * 0.05),
-                                  child: AnimatedBuilder(
-                                    animation: _animationController,
-                                    builder: (context, child) =>
-                                        Transform.rotate(
-                                          angle: _rotationAnimation.value,
-                                          child: child,
-                                        ),
-                                    child: _Wheel(
-                                      rewards: rewards,
-                                      size: wheelSize,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        // =====================================
-                        // SPIN BUTTON
-                        // =====================================
-                        SizedBox(
-                          width: double.infinity,
-                          height: 55,
-
-                          child: ElevatedButton.icon(
-                            onPressed: canSpin && !spinning ? _spin : null,
-
-                            icon: spinning
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  )
-                                : const Icon(Icons.casino_outlined),
-
-                            label: Text(
-                              spinning
-                                  ? gameL10n(context).gameUiSpinning
-                                  : canSpin
-                                  ? gameL10n(context).gameUiSPINNOW
-                                  : gameL10n(context).gameUiCOMEBACKTOMORROW,
-
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        // =====================================
-                        // TODAY'S REWARD
-                        // =====================================
-                        if (lastReward != null) ...[
-                          const SizedBox(height: 20),
-
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.primaryContainer,
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Text(
-                              gameL10n(context).gameUiTodaySRewardPoints(
-                                (lastReward).toString(),
-                              ),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ],
-
-                        const SizedBox(height: 20),
-
-                        // =====================================
-                        // BACK TO GAMES BUTTON (FIXED)
-                        // =====================================
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: ElevatedButton.icon(
-                            // ✅ Simply pop the current screen to return to GamesScreen
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                            icon: const Icon(Icons.arrow_back_rounded),
-                            label: Text(
-                              gameL10n(context).gameUiBackToGames,
-                              style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-                      ],
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
+
+                  const SizedBox(height: 30),
+
+                  // =====================================
+                  // POINTER
+                  // =====================================
+                ],
+                boardBuilder: (width) => LayoutBuilder(
+                  builder: (context, constraints) {
+                    final wheelSize = min(300.0, constraints.maxWidth);
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.arrow_drop_down,
+                          size: min(55.0, wheelSize * 0.18),
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        Transform.translate(
+                          offset: Offset(0, -wheelSize * 0.05),
+                          child: AnimatedBuilder(
+                            animation: _animationController,
+                            builder: (context, child) => Transform.rotate(
+                              angle: _rotationAnimation.value,
+                              child: child,
+                            ),
+                            child: _Wheel(rewards: rewards, size: wheelSize),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
+                controls: [
+                  const SizedBox(height: 20),
+
+                  // =====================================
+                  // SPIN BUTTON
+                  // =====================================
+                  SizedBox(
+                    width: double.infinity,
+                    height: 55,
+
+                    child: ElevatedButton.icon(
+                      onPressed: canSpin && !spinning ? _spin : null,
+
+                      icon: spinning
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.casino_outlined),
+
+                      label: Text(
+                        spinning
+                            ? gameL10n(context).gameUiSpinning
+                            : canSpin
+                            ? gameL10n(context).gameUiSPINNOW
+                            : gameL10n(context).gameUiCOMEBACKTOMORROW,
+
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // =====================================
+                  // TODAY'S REWARD
+                  // =====================================
+                  if (lastReward != null) ...[
+                    const SizedBox(height: 20),
+
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Text(
+                        gameL10n(
+                          context,
+                        ).gameUiTodaySRewardPoints((lastReward).toString()),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 20),
+
+                  // =====================================
+                  // BACK TO GAMES BUTTON (FIXED)
+                  // =====================================
+                  SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton.icon(
+                      // ✅ Simply pop the current screen to return to GamesScreen
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      label: Text(
+                        gameL10n(context).gameUiBackToGames,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
     );

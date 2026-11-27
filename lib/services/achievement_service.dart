@@ -408,7 +408,7 @@ class AchievementService {
   }
 
   /// Which progress counter an achievement id is measured against.
-  static String? _metricFor(String id) {
+  static String? metricFor(String id) {
     if (id == 'first_quiz' || id.startsWith('quiz_')) return 'quiz';
     if (id.startsWith('streak_')) return 'streak';
     if (id.startsWith('points_')) return 'points';
@@ -517,7 +517,7 @@ class AchievementService {
             totalQuestions > 0 &&
             score == totalQuestions;
       } else {
-        final metric = _metricFor(achievement.id);
+        final metric = metricFor(achievement.id);
 
         if (metric != null) {
           shouldUnlock = metrics[metric]! >= achievement.target;
@@ -554,7 +554,7 @@ class AchievementService {
       if (achievement.id == "perfect_score") {
         current = unlocked.contains("perfect_score") ? 1 : 0;
       } else {
-        final metric = _metricFor(achievement.id);
+        final metric = metricFor(achievement.id);
 
         if (metric != null) {
           current = metrics[metric]!.clamp(0, achievement.target);

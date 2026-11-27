@@ -9,6 +9,39 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get streakCurrent => 'Текущая серия';
+
+  @override
+  String get streakLongest => 'Самая длинная серия';
+
+  @override
+  String get gameUiMaze => 'Лабиринт';
+
+  @override
+  String get gameUiMazeGoal => 'Найдите путь к значку приложения.';
+
+  @override
+  String get notificationSettingTitle => 'Уведомления';
+
+  @override
+  String get notificationSettingDescription => 'Напоминания о ежедневной викторине, серии дней и обновлениях.';
+
+  @override
+  String get notificationSettingError => 'Не удалось изменить настройки уведомлений. Попробуйте ещё раз.';
+
+  @override
+  String get gameUiAutoPlay => 'Автоматическая игра';
+
+  @override
+  String get gameUiPause => 'Приостановить';
+
+  @override
+  String get gameUiResume => 'Продолжить';
+
+  @override
+  String get gameUiPaused => 'Приостановлено';
+
+  @override
   String get appTour => 'Обзор приложения';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fontDescRoundedDisplay => 'Скруглённый акцидентный';
 
   @override
+  String get fontDescHumanist => 'Гуманистический гротеск';
+
+  @override
+  String get fontDescTechnical => 'Технический гротеск';
+
+  @override
+  String get fontDescSerif => 'Классическая антиква';
+
+  @override
+  String get fontDescSlabSerif => 'Брусковая антиква';
+
+  @override
+  String get fontDescMonospace => 'Моноширинный';
+
+  @override
+  String get fontDescHandwriting => 'Рукописный';
+
+  @override
+  String get fontDescDisplay => 'Декоративный акцидентный';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D-сцена $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'Соедини конвейер';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Поворачивайте трубы, чтобы соединить Git Push и Deploy.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'Нажмите на трубу, чтобы повернуть её и соединить Источник с Deploy.';
+
+  @override
+  String get gameUiPipelineConnected => 'Конвейер соединён!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'Следующий конвейер';
+
+  @override
+  String get gameUiPipelineAllComplete => 'Все конвейеры пройдены!';
+
+  @override
+  String get gameUiCloud2048 => 'Облако 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'Объединяйте контейнеры до уровня Мультиоблака.';
+
+  @override
+  String get gameUiCloud2048Score => 'Счёт';
+
+  @override
+  String get gameUiCloud2048Best => 'Рекорд';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'Свайпайте или нажимайте стрелки, чтобы объединять одинаковые уровни.';
+
+  @override
+  String get gameUiCloud2048Undo => 'Отменить';
+
+  @override
+  String get gameUiCloud2048GameOver => 'Кластер заполнен!';
+
+  @override
+  String get gameUiCloud2048Victory => 'Мультиоблако достигнуто!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'Продолжить';
+
+  @override
+  String get gameUiArrowPuzzle => 'Головоломка со стрелками';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'Выведите каждую стрелку за пределы поля, не задев другие.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'Нажмите на стрелку, чтобы она выехала в ту сторону, куда указывает. Заблокированная стрелка стоит одной жизни.';
+
+  @override
+  String get gameUiJigsawHelp => 'Перетащите деталь к той, с которой она совпадает, и она встанет на место. Подходящие детали объединяются в группу, которую можно двигать вместе. Нажмите кнопку с картинкой, чтобы подсмотреть готовое изображение.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'Показать или скрыть картинку';
+
+  @override
+  String get gameUiJigsawArrange => 'Расставить разрозненные детали';
 }

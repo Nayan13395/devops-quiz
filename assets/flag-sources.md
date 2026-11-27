@@ -1,0 +1,1 @@
+National-day flag PNGs in `flags/` are from the FlagCDN 320-pixel collection (https://flagcdn.com/w320.zip), selected by the ISO country codes in `national_days.json`. India's welcome-screen flag remains hand-painted.

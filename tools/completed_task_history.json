@@ -1010,6 +1010,178 @@
         "Release APK generation has priority. Blocker sessions and ATF are stopped until the APK is generated and verified.",
         "APK percentage measures verified build milestones, not elapsed time or Gradle's internal progress. Chat-managed entries are excluded from this live view."
       ]
+    },
+    {
+      "archive_id": "live-tracker-reset-2026-11-16T11:44:38+05:30",
+      "archived_at": "2026-11-16T11:44:38+05:30",
+      "reason": "User requested removal of old entries from the live tracker after a whole-app check",
+      "tasks": [
+        {
+          "id": "notification-technical-terms",
+          "name": "Keep technical terms unchanged in notifications (all languages)",
+          "status": "done",
+          "keep_visible": true,
+          "detail": "done: Added Cloud, cloud, Infrastructure as Code, Container and Bash to the protected terms, translated whole sentences around the terms, restored spacing, and re-translated 24 short strings that had stayed in English. All 31 catalogs pass validation with zero lost terms; 5 notification tests pass.",
+          "checks": [
+            {
+              "name": "Protect technical terms in the generator and fix spacing around them",
+              "done": true
+            },
+            {
+              "name": "Translate whole sentences around protected terms so word order stays natural",
+              "done": true
+            },
+            {
+              "name": "Regenerate all 31 notification catalogs",
+              "done": true
+            },
+            {
+              "name": "Verify every catalog keeps the technical terms and placeholders",
+              "done": true
+            },
+            {
+              "name": "Run the notification localization tests",
+              "done": true
+            }
+          ]
+        }
+      ],
+      "sessions": {},
+      "previous_notes": [
+        "Cause: the generator had no protected entry for Cloud, Infrastructure as Code, Container or Bash, and removed the spaces around protected terms, which produced results such as Marathi \"ढग\" for cloud.",
+        "Percentages measure completed checks, not translation accuracy. Older entries were removed from this live view."
+      ],
+      "previous_delivery_state": {
+        "task": "Eight question banks and offline app regression suite",
+        "phase": "Blocked on qualified review for four languages; offline regression report available",
+        "status": "blocked",
+        "tasks": [
+          {
+            "name": "Complete and audit eight English banks: five sets of 25",
+            "status": "done"
+          },
+          {
+            "name": "Migrate all categories to category/language/setN/questions.json",
+            "status": "done"
+          },
+          {
+            "name": "Align all translated banks to the final English questions",
+            "status": "blocked: 32 banks across Dogri, Maithili, Manipuri and Santali require qualified review"
+          },
+          {
+            "name": "Build and run offline app regression cases",
+            "status": "done: 248 Flutter tests pass; 52 data checks fail in the four blocked languages"
+          },
+          {
+            "name": "Produce results report and user run guide",
+            "status": "done: report and guide available; overall delivery remains blocked"
+          }
+        ],
+        "events": [
+          "Previous tracker tasks removed from the live view.",
+          "User-approved baseline contains 472 English records across eight banks.",
+          "User authorized adding missing questions: 328 additions in Sets 1-4 plus 200 new Set 5 questions.",
+          "Existing manual questions are backed up; generic filler generators will not be used.",
+          "Passing automated checks will not be represented as a guarantee of factual accuracy or untested native/online behavior.",
+          "All eight English banks completed: 528 questions added and 79 existing records corrected; 1,000 records total, exactly 25 in each set.",
+          "User requested category/language/setN/questions.json for every category and language; one JSON array of 25 questions per set.",
+          "No Ollama or external translation service will be used.",
+          "Migrated all 21 categories and 33 language folders (including English) into 3,465 set JSON files; each contains25 records.",
+          "Legacy files were backed up to build/question_layout_backup. Runtime loaders now use the new paths and do not silently substitute an unrelated English bank.",
+          "Offline ATF runner and docs/OFFLINE_ATF_GUIDE.md created. Reports show failures honestly; incomplete translations are not counted as successes.",
+          "Fixed a Connect Four small-screen legend overflow and updated stale fixture expectations for current game, locale, calendar and notification behavior.",
+          "Learning concept cards now resolve their text from the current language question bank rather than stale copied questions.",
+          "Question translations completed for 28 of 32 translation languages across the eight rebuilt categories: 224 of 256 banks applied. Four languages remain blocked on qualified review.",
+          "Latest full offline ATF: 889 passed, 52 failed, 0 skipped (94.47%). All 248 Flutter tests pass; failing data languages are doi, mai, mni and sat.",
+          "Final targeted analyzer found no issues, the Flutter web build succeeded, and the diff whitespace check completed without reported errors.",
+          "Independent learning command-card translations beyond English, Hindi and Marathi remain partial; native-language and real-device/online checks are not certified. No new changes have been committed or pushed."
+        ]
+      }
+    },
+    {
+      "archive_id": "completed-2026-11-16T12:35:27+05:30",
+      "archived_at": "2026-11-16T12:35:27+05:30",
+      "reason": "Tasks completed during the pending-work pass; removed from the live view",
+      "tasks": [
+        {
+          "id": "clear-analyzer-lints",
+          "name": "Clear the 32 flutter analyze info lints",
+          "status": "done",
+          "detail": "flutter analyze: 0 issues. Fixed 24 brace lints and 2 initializing-formal lints with dart fix, migrated Share to SharePlus and the language dialog to RadioGroup (new test covers it), and removed 3 unused private declarations.",
+          "checks": [
+            {
+              "name": "Fix curly_braces_in_flow_control_structures lints",
+              "done": true
+            },
+            {
+              "name": "Replace the deprecated member uses",
+              "done": true
+            },
+            {
+              "name": "Fix prefer_initializing_formals lints",
+              "done": true
+            }
+          ]
+        },
+        {
+          "id": "fix-translation-audit-script",
+          "name": "Repair tool/audit_app_translations.py",
+          "status": "done",
+          "detail": "The audit no longer crashes on stale evidence: findings whose evidence is gone are dropped as resolved. The full audit ran end to end (108 runtime tests passed, 0 failed, no question or learning-card failures); 5 findings still have live evidence. Tests added.",
+          "checks": [
+            {
+              "name": "Remove or update the stale hard-coded findings",
+              "done": true
+            },
+            {
+              "name": "Run the whole-app translation audit end to end",
+              "done": true
+            },
+            {
+              "name": "Review the generated report",
+              "done": true
+            }
+          ]
+        },
+        {
+          "id": "flaky-scratch-card-overflow",
+          "name": "Investigate intermittent scratch-card overflow at 320x568",
+          "status": "done",
+          "detail": "Cause: the random reward 1000 wraps to two lines at 1.3x text on a 320 px card. The reward now scales down to one line in both card states. New test builds the card 80 times; the original viewport test passed 8/8 (failed 2/6 before).",
+          "checks": [
+            {
+              "name": "Reproduce by running the viewport test repeatedly",
+              "done": true
+            },
+            {
+              "name": "Fix the scratch-card layout at 320x568 with enlarged text",
+              "done": true
+            }
+          ]
+        },
+        {
+          "id": "refresh-docs",
+          "name": "Refresh README and docs for the current app",
+          "status": "done",
+          "detail": "README: Jigsaw section rewritten (300 pictures, free-form), new Arrow Puzzle, Ludo and Fonts sections; ATF guide coverage table lists the new game and font checks. The Spot the Difference section still shows old counts and has not been re-verified.",
+          "checks": [
+            {
+              "name": "Update the Jigsaw section: 300 pictures, free-form drag and snap, piece counts",
+              "done": true
+            },
+            {
+              "name": "Document Arrow Puzzle, the Ludo changes and the font list",
+              "done": true
+            },
+            {
+              "name": "Update docs/OFFLINE_ATF_GUIDE.md for the font audit and the new checks",
+              "done": true
+            }
+          ]
+        }
+      ],
+      "sessions": {},
+      "previous_notes": []
     }
   ]
 }

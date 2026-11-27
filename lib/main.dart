@@ -1,3 +1,4 @@
+import 'services/user_profile_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
@@ -25,6 +26,11 @@ Future<void> main() async {
   // ============================================
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  try {
+    await UserProfileService.loadNames();
+  } catch (error) {
+    debugPrint('Could not load cached profile names: $error');
+  }
 
   // ============================================
   // NOTIFICATIONS
@@ -34,7 +40,7 @@ Future<void> main() async {
   // the application from starting.
   // ============================================
 
-  if (!kIsWeb) {
+  if (NotificationService.isSupported) {
     try {
       await NotificationService.instance.initialize();
     } catch (e, stackTrace) {
@@ -100,7 +106,7 @@ Future<void> main() async {
   // PLAY STORE UPDATE CHECK (does not block start-up)
   // ============================================
 
-  if (!kIsWeb) {
+  if (NotificationService.isSupported) {
     UpdateService.checkInBackground();
   }
 }

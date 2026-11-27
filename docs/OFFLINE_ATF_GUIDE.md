@@ -175,7 +175,8 @@ when opening it from another device on the same reachable network.
 | Questions | Catalog paths, 25 records per set, exact answer matching, source positions, duplicates, source/content fingerprints |
 | Localization | Every selectable locale's UI keys and ICU placeholders; localized drawer labels and RTL controls |
 | Menus | Every internal drawer action selects its intended screen |
-| Games | Existing game-specific move, scoring, level, hint, layout, save/resume and progression tests |
+| Games | Existing game-specific move, scoring, level, hint, layout, save/resume and progression tests, including the free-form Jigsaw (snap, group and solve), Arrow Puzzle (all 100 levels unique and solvable) and Ludo (auto-move, editable names) |
+| Fonts | Every font declared in `pubspec.yaml` ships real Regular and Bold TrueType files and an `OFL.txt` licence; every bundled face loads offline; the font picker applies and persists each font |
 | Learning | Card catalog, swipe directions, search, shuffle, timed movement, bookmarks and translation availability |
 | Notifications | In-app routing/read state and eligibility logic; not real OS delivery |
 | Sound | Persisted toggle, mute/cancellation and playback calls through a fake audio player |

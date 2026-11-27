@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/game_sound_service.dart';
@@ -72,13 +73,6 @@ class _HigherLowerScreenState extends State<HigherLowerScreen> {
     await prefs.setString(_lastPlayedKey, now.toIso8601String());
   }
 
-  void _newGame() {
-    _current = _random.nextInt(100) + 1;
-    _streak = 0;
-    _runPoints = 0;
-    _gameOver = false;
-  }
-
   Future<void> _guess(bool higher) async {
     if (_gameOver) return;
 
@@ -107,8 +101,9 @@ class _HigherLowerScreenState extends State<HigherLowerScreen> {
     });
 
     if (!correct) {
-      if (_runPoints > 0)
+      if (_runPoints > 0) {
         await PointService.addPoints(_runPoints, source: PointSource.game);
+      }
       await _markAsPlayed(); // Mark as played after game over
 
       if (!mounted) return;
@@ -146,7 +141,9 @@ class _HigherLowerScreenState extends State<HigherLowerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GamePage(builder: _buildGame);
+
+  Widget _buildGame(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
     // Loading state

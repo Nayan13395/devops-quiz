@@ -1,24 +1,39 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class UserProfileService {
   UserProfileService._();
+
+  static SharedPreferences? _store;
+
+  static Future<void> loadNames() async {
+    _store = await SharedPreferences.getInstance();
+  }
+
+  static Future<void> rememberName(String uid, String? displayName) async {
+    final name = displayName?.trim() ?? '';
+    if (name.isEmpty || uid.isEmpty) return;
+    final store = _store ??= await SharedPreferences.getInstance();
+    await store.setString('google_display_name_v1_$uid', name);
+  }
+
+  static String? nameForAccount(String? uid, String? googleName) {
+    if (uid == null || uid.isEmpty) return null;
+    final live = googleName?.trim() ?? '';
+    return live.isNotEmpty ? live : _store?.getString('google_display_name_v1_$uid');
+  }
 
   static User? get currentUser => FirebaseAuth.instance.currentUser;
 
   static bool get isGoogleUser => currentUser != null;
 
   static String get displayName {
-    return currentUser?.displayName?.trim() ?? 'Guest';
+    final user = currentUser;
+    return nameForAccount(user?.uid, user?.displayName) ?? 'Guest';
   }
 
   static String get firstName {
-    final name = currentUser?.displayName?.trim();
-
-    if (name == null || name.isEmpty) {
-      return 'Guest';
-    }
-
-    return name.split(RegExp(r'\s+')).first;
+    return displayName.split(RegExp(r'\s+')).first;
   }
 
   static String get email {

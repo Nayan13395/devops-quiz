@@ -1,8 +1,11 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../services/festival_calendar_service.dart';
+import 'ganapati_badge.dart';
 
 class FestivalCelebration extends StatefulWidget {
   const FestivalCelebration({super.key, required this.window});
@@ -16,6 +19,33 @@ class FestivalCelebration extends StatefulWidget {
 class _FestivalCelebrationState extends State<FestivalCelebration>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animation;
+  ImageStream? _flagStream;
+  ImageInfo? _flagInfo;
+  late final _flagListener = ImageStreamListener((info, _) {
+    setState(() {
+      _flagInfo?.dispose();
+      _flagInfo = info;
+    });
+  });
+
+  void _resolveFlag() {
+    final code = widget.window.countryCode?.toLowerCase();
+    final stream = widget.window.kind == FestivalKind.nationalDay && code != null && code != 'in'
+        ? AssetImage('assets/flags/$code.png').resolve(createLocalImageConfiguration(context))
+        : null;
+    if (_flagStream?.key == stream?.key) return;
+    _flagStream?.removeListener(_flagListener);
+    _flagInfo?.dispose();
+    _flagInfo = null;
+    _flagStream = stream;
+    stream?.addListener(_flagListener);
+  }
+
+  @override
+  void didUpdateWidget(FestivalCelebration oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.window != widget.window) _resolveFlag();
+  }
 
   @override
   void initState() {
@@ -29,6 +59,7 @@ class _FestivalCelebrationState extends State<FestivalCelebration>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _resolveFlag();
     if (MediaQuery.disableAnimationsOf(context)) {
       _animation.stop();
     } else if (!_animation.isAnimating) {
@@ -39,17 +70,52 @@ class _FestivalCelebrationState extends State<FestivalCelebration>
   @override
   void dispose() {
     _animation.dispose();
+    _flagStream?.removeListener(_flagListener);
+    _flagInfo?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final window = widget.window;
+    final background = switch ((window.kind, window.label)) {
+      (FestivalKind.animals, 'World Animal Day') => 'assets/images/world_animal_day.png',
+      (FestivalKind.sports, 'International Day of Sport') => 'assets/images/international_sport_day.png',
+      (FestivalKind.halloween, _) => 'assets/images/halloween_pumpkin.png',
+      _ => null,
+    };
+    if (background != null) {
+      final dark = Theme.of(context).brightness == Brightness.dark;
+      final halloween = window.kind == FestivalKind.halloween;
+      return IgnorePointer(child: Semantics(image: true, label: window.label,
+        child: ColoredBox(color: dark ? const Color(0xff171b20) : Colors.white,
+          child: SizedBox.expand(child: Image.asset(background,
+            excludeFromSemantics: true,
+            fit: halloween ? BoxFit.cover : BoxFit.contain,
+            alignment: halloween ? Alignment.center : Alignment.bottomCenter,
+            opacity: AlwaysStoppedAnimation(dark ? .32 : halloween ? .36 : .54),
+          )))));
+    }
+    final gudi = window.kind == FestivalKind.gudiPadwa;
+    if (gudi || (window.kind == FestivalKind.sports && window.label == 'World Football Day')) {
+      return IgnorePointer(child: Semantics(image: true, label: window.label, child: Align(
+        alignment: gudi ? const Alignment(.88, .65) : const Alignment(.8, .85),
+        child: FractionallySizedBox(widthFactor: gudi ? .22 : .17, child: Center(widthFactor: 1, heightFactor: 1,
+          child: SvgPicture.asset(gudi ? 'assets/images/gudi_padwa.svg' : 'assets/images/festival_football.svg',
+            width: gudi ? 110 : 55))),
+      )));
+    }
     return IgnorePointer(
       child: Semantics(
         label: widget.window.label,
         image: true,
-        child: CustomPaint(
-          painter: _FestivalPainter(widget.window, _animation),
+        child: widget.window.kind == FestivalKind.ganapati
+            ? LayoutBuilder(builder: (context, constraints) {
+                final diameter = (constraints.biggest.shortestSide * .21).clamp(52.0, 136.0).toDouble();
+                return Center(child: GanapatiBadge(diameter: diameter));
+              })
+            : CustomPaint(
+          painter: _FestivalPainter(widget.window, _animation, _flagInfo?.image),
           size: Size.infinite,
         ),
       ),
@@ -58,12 +124,13 @@ class _FestivalCelebrationState extends State<FestivalCelebration>
 }
 
 class _FestivalPainter extends CustomPainter {
-  _FestivalPainter(this.window, Animation<double> animation)
+  _FestivalPainter(this.window, Animation<double> animation, this.flag)
     : _animation = animation,
       super(repaint: animation);
 
   final FestivalWindow window;
   FestivalKind get kind => window.kind;
+  final ui.Image? flag;
   final Animation<double> _animation;
 
   double get _phase => _animation.value;
@@ -80,7 +147,8 @@ class _FestivalPainter extends CustomPainter {
       case FestivalKind.holi:
         _paintHoli(canvas, size);
       case FestivalKind.ganapati:
-        _paintGanapati(canvas, size);
+      case FestivalKind.gudiPadwa:
+        break;
       case FestivalKind.navratri:
         _paintFlowers(canvas, size);
       case FestivalKind.christmas:
@@ -88,9 +156,15 @@ class _FestivalPainter extends CustomPainter {
       case FestivalKind.halloween:
         _paintHalloween(canvas, size);
       case FestivalKind.peace:
-        _paintPeace(canvas, size);
+        if (window.label != 'Gandhi Jayanti') {
+          _paintPeace(canvas, size);
+        }
       case FestivalKind.sports:
-        _paintWorldDay(canvas, size, Icons.sports_soccer_rounded, Colors.teal);
+        if (window.label == 'World Basketball Day') {
+          _paintBasketball(canvas, size);
+        } else {
+          _paintWorldDay(canvas, size, Icons.sports_soccer_rounded, Colors.teal);
+        }
       case FestivalKind.animals:
         _paintWorldDay(canvas, size, Icons.pets_rounded, Colors.green);
       case FestivalKind.nationalDay:
@@ -146,6 +220,17 @@ class _FestivalPainter extends CustomPainter {
       );
       canvas.restore();
     }
+  }
+
+  void _paintBasketball(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.translate(size.width * .85, size.height - 50 - 18 * math.sin(_phase * math.pi * 4).abs());
+    canvas.scale(1.45);
+    canvas.drawCircle(Offset.zero, 16, Paint()..color = const Color(0xffff954d));
+    final seams = Path()..moveTo(-16, 0)..lineTo(16, 0)..moveTo(0, -16)..lineTo(0, 16)
+      ..moveTo(-11, -11)..quadraticBezierTo(3, 0, -11, 11)..moveTo(11, -11)..quadraticBezierTo(-3, 0, 11, 11);
+    canvas.drawPath(seams, Paint()..color = const Color(0xff663532)..style = PaintingStyle.stroke..strokeWidth = 1.8);
+    canvas.restore();
   }
 
   void _paintPeace(Canvas canvas, Size size) {
@@ -267,22 +352,31 @@ class _FestivalPainter extends CustomPainter {
   }
 
   void _paintNationalDay(Canvas canvas, Size size) {
-    const colours = [Colors.red, Colors.blue, Colors.green, Colors.amber];
-    for (int index = 0; index < 18; index++) {
-      final progress = (_phase + index / 18) % 1;
-      final x =
-          size.width * (index.isEven ? 0.05 : 0.95) +
-          math.sin(progress * math.pi * 2 + index) * 9;
-      canvas.drawRect(
-        Rect.fromCenter(
-          center: Offset(x, size.height * progress),
-          width: 4,
-          height: 7,
-        ),
-        Paint()
-          ..color = colours[index % colours.length].withValues(alpha: 0.45),
-      );
+    final image = flag;
+    if (image == null) return;
+    final width = math.min(120.0, size.width * .27);
+    final poleHeight = width * 2 / 3;
+    final origin = Offset(size.width * .05, size.height - poleHeight - 32);
+    canvas.drawLine(origin + const Offset(0, -8), origin + Offset(0, poleHeight + 24),
+        Paint()..color = const Color(0xff68737d)..strokeWidth = 2);
+    final scale = math.min(width / image.width, poleHeight / image.height);
+    final positions = <Offset>[];
+    final texture = <Offset>[];
+    for (var index = 0; index <= 30; index++) {
+      final progress = index / 30;
+      final wave = math.sin(progress * math.pi * 2 - _phase * math.pi * 4) * 4 * progress;
+      for (final edge in [0.0, image.height.toDouble()]) {
+        final source = Offset(progress * image.width, edge);
+        positions.add(origin + source * scale + Offset(0, wave));
+        texture.add(source);
+      }
     }
+    final mesh = ui.Vertices(ui.VertexMode.triangleStrip, positions, textureCoordinates: texture);
+    final shader = ui.ImageShader(image, TileMode.clamp, TileMode.clamp, Matrix4.identity().storage,
+        filterQuality: FilterQuality.medium);
+    canvas.drawVertices(mesh, BlendMode.srcOver, Paint()..shader = shader);
+    mesh.dispose();
+    shader.dispose();
   }
 
   void _paintDiwali(Canvas canvas, Size size) {
@@ -429,6 +523,12 @@ class _FestivalPainter extends CustomPainter {
   }
 
   void _paintHoli(Canvas canvas, Size size) {
+    final bounds = Offset.zero & size;
+    const start = -math.pi / 2 + math.pi / 9;
+    canvas.drawRect(bounds, Paint()..shader = const SweepGradient(
+      startAngle: 0, endAngle: 2 * math.pi, transform: GradientRotation(start),
+      colors: [Color(0x66ffb52b), Color(0x66e94d88), Color(0x668459c8), Color(0x66308cc8), Color(0x6621b89b), Color(0x66ffb52b)],
+    ).createShader(bounds));
     final palette = [
       Colors.pink,
       Colors.deepPurple,
@@ -451,15 +551,6 @@ class _FestivalPainter extends CustomPainter {
         math.sin((_phase + index * 0.25) * math.pi * 2),
       );
     }
-  }
-
-  void _paintGanapati(Canvas canvas, Size size) {
-    final float = math.sin(_phase * math.pi * 2) * 3;
-    _drawGanapati(
-      canvas,
-      Offset(size.width * 0.86, size.height * 0.84 + float),
-      size.shortestSide * 0.18,
-    );
   }
 
   void _paintFlowers(Canvas canvas, Size size) {
@@ -492,7 +583,7 @@ class _FestivalPainter extends CustomPainter {
       final y = progress * size.height;
       canvas.drawCircle(Offset(x, y), index % 4 == 0 ? 2 : 1.2, snowPaint);
     }
-    _drawSnowman(canvas, Offset(size.width * 0.88, size.height - 56));
+    _drawSanta(canvas, Offset(size.width * 0.88, size.height - 48));
   }
 
   void _drawLantern(Canvas canvas, Offset center, double scale) {
@@ -797,30 +888,19 @@ class _FestivalPainter extends CustomPainter {
   }
 
   void _drawKite(Canvas canvas, Offset center, double direction, int index) {
-    final colors = [Colors.deepOrange, Colors.teal, Colors.pink, Colors.indigo];
-    final color = colors[index % colors.length].withValues(alpha: 0.28);
-    const radius = 15.0;
-    final kite = Path()
-      ..moveTo(center.dx, center.dy - radius)
-      ..lineTo(center.dx + radius * 0.72, center.dy)
-      ..lineTo(center.dx, center.dy + radius)
-      ..lineTo(center.dx - radius * 0.72, center.dy)
-      ..close();
-    canvas.drawPath(kite, Paint()..color = color);
-    canvas.drawPath(
-      kite,
-      Paint()
-        ..color = color.withValues(alpha: 0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.2,
-    );
-    canvas.drawLine(
-      Offset(center.dx, center.dy + radius),
-      Offset(center.dx + direction * 12, center.dy + radius + 25),
-      Paint()
-        ..color = color
-        ..strokeWidth = 1,
-    );
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.rotate(direction * .24);
+    final frame = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = const Color(0xff794b35);
+    final string = Path()..moveTo(0, 24)..cubicTo(24 * direction, 45, -18 * direction, 54, 9 * direction, 76);
+    canvas.drawPath(string, frame);
+    final sail = Path()..moveTo(0,-20)..lineTo(20,-1)..lineTo(0,24)..lineTo(-20,-1)..close();
+    canvas.drawPath(sail, Paint()..color = index.isEven ? const Color(0xffffa331) : const Color(0xff52e4bf));
+    canvas.drawPath(Path()..moveTo(0,-20)..lineTo(20,-1)..lineTo(0,24)..close(), Paint()..color = index.isEven ? const Color(0xffee4561) : const Color(0xff147f93));
+    canvas.drawPath(sail, frame);
+    canvas.drawPath(Path()..moveTo(0,-20)..lineTo(0,24)..moveTo(-20,-1)..quadraticBezierTo(0,-10,20,-1), frame..color = const Color(0xfffff1bd));
+    canvas.drawPath(Path()..moveTo(0,24)..lineTo(-5,30)..lineTo(7,29)..close(), Paint()..color = const Color(0xffffb633));
+    canvas.restore();
   }
 
   void _drawColorBurst(
@@ -842,51 +922,6 @@ class _FestivalPainter extends CustomPainter {
     canvas.drawCircle(center, 6, paint);
   }
 
-  void _drawGanapati(Canvas canvas, Offset center, double size) {
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.scale(size / 100);
-
-    final halo = Paint()
-      ..color = Colors.amber.withValues(alpha: 0.12)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
-    canvas.drawCircle(Offset.zero, 43, halo);
-
-    final gold = Paint()..color = const Color(0xBDE3A34B);
-    final warm = Paint()..color = const Color(0xBDEB9A72);
-    canvas.drawOval(const Rect.fromLTRB(-34, -15, -12, 12), warm);
-    canvas.drawOval(const Rect.fromLTRB(12, -15, 34, 12), warm);
-    canvas.drawOval(const Rect.fromLTRB(-20, 4, 20, 40), gold);
-    canvas.drawCircle(const Offset(0, -9), 19, warm);
-
-    final crown = Path()
-      ..moveTo(-14, -25)
-      ..lineTo(-9, -40)
-      ..lineTo(0, -33)
-      ..lineTo(9, -40)
-      ..lineTo(14, -25)
-      ..close();
-    canvas.drawPath(crown, gold);
-
-    final trunk = Path()
-      ..moveTo(1, -1)
-      ..cubicTo(7, 6, 8, 11, 2, 16)
-      ..cubicTo(-4, 20, -4, 27, 3, 28);
-    canvas.drawPath(
-      trunk,
-      Paint()
-        ..color = const Color(0xFFD98761)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 5
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawCircle(const Offset(-7, -11), 1.8, gold);
-    canvas.drawCircle(const Offset(7, -11), 1.8, gold);
-    canvas.drawLine(const Offset(-25, 43), const Offset(25, 43), gold);
-    canvas.restore();
-  }
-
   void _drawFlower(Canvas canvas, Offset center, Color color, double radius) {
     final petalPaint = Paint()..color = color.withValues(alpha: 0.25);
     final centerPaint = Paint()..color = Colors.amber.withValues(alpha: 0.38);
@@ -904,22 +939,26 @@ class _FestivalPainter extends CustomPainter {
     canvas.drawCircle(center, radius * 0.25, centerPaint);
   }
 
-  void _drawSnowman(Canvas canvas, Offset center) {
-    final snow = Paint()..color = Colors.lightBlue.withValues(alpha: 0.26);
-    final detail = Paint()..color = Colors.deepOrange.withValues(alpha: 0.35);
-    canvas.drawCircle(Offset(center.dx, center.dy + 17), 17, snow);
-    canvas.drawCircle(Offset(center.dx, center.dy - 5), 12, snow);
-    canvas.drawCircle(Offset(center.dx - 4, center.dy - 8), 1.2, detail);
-    canvas.drawCircle(Offset(center.dx + 4, center.dy - 8), 1.2, detail);
-    final nose = Path()
-      ..moveTo(center.dx, center.dy - 4)
-      ..lineTo(center.dx + 8, center.dy - 1)
-      ..lineTo(center.dx, center.dy + 1)
-      ..close();
-    canvas.drawPath(nose, detail);
+  void _drawSanta(Canvas canvas, Offset center) {
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    final red = Paint()..color = const Color(0xffbb263a);
+    final white = Paint()..color = const Color(0xfffffaf4);
+    canvas.drawOval(const Rect.fromLTRB(-23,5,23,37),red);
+    canvas.drawCircle(Offset.zero,18,Paint()..color = const Color(0xffe9b187));
+    final beard = Path()..moveTo(-17,1)..quadraticBezierTo(-9,10,0,5)..quadraticBezierTo(9,10,17,1)..quadraticBezierTo(20,20,0,28)..quadraticBezierTo(-20,20,-17,1)..close();
+    canvas.drawPath(beard,white);
+    canvas.drawPath(Path()..moveTo(-19,-11)..quadraticBezierTo(-8,-46,11,-31)..lineTo(26,-15)..lineTo(13,-19)..lineTo(17,-10)..close(),red);
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTRB(-19,-15,18,-8), const Radius.circular(4)),white);
+    canvas.drawCircle(const Offset(26,-15),5,white);
+    for(final side in [-1.0,1.0]) {
+      canvas.drawCircle(Offset(side*6,-3),1.7,Paint()..color = const Color(0xff412c28));
+    }
+    canvas.drawOval(const Rect.fromLTRB(-4,0,4,6),Paint()..color = const Color(0xffdc8c74));
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant _FestivalPainter oldDelegate) =>
-      oldDelegate.kind != kind || oldDelegate._phase != _phase;
+      oldDelegate.window != window || oldDelegate.flag != flag || oldDelegate._phase != _phase;
 }

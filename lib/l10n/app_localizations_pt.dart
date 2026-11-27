@@ -9,6 +9,39 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get streakCurrent => 'Sequência atual';
+
+  @override
+  String get streakLongest => 'Maior sequência';
+
+  @override
+  String get gameUiMaze => 'Labirinto';
+
+  @override
+  String get gameUiMazeGoal => 'Encontre o caminho até o ícone do aplicativo.';
+
+  @override
+  String get notificationSettingTitle => 'Notificações';
+
+  @override
+  String get notificationSettingDescription => 'Lembretes do quiz diário, da sequência de dias e avisos de atualizações.';
+
+  @override
+  String get notificationSettingError => 'Não foi possível alterar as configurações de notificações. Tente novamente.';
+
+  @override
+  String get gameUiAutoPlay => 'Jogo automático';
+
+  @override
+  String get gameUiPause => 'Pausar';
+
+  @override
+  String get gameUiResume => 'Retomar';
+
+  @override
+  String get gameUiPaused => 'Pausado';
+
+  @override
   String get appTour => 'Tour do app';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fontDescRoundedDisplay => 'Display arredondada';
 
   @override
+  String get fontDescHumanist => 'Sem serifa humanista';
+
+  @override
+  String get fontDescTechnical => 'Sem serifa técnica';
+
+  @override
+  String get fontDescSerif => 'Serifa clássica';
+
+  @override
+  String get fontDescSlabSerif => 'Serifa grossa (slab)';
+
+  @override
+  String get fontDescMonospace => 'Monoespaçada';
+
+  @override
+  String get fontDescHandwriting => 'Escrita à mão';
+
+  @override
+  String get fontDescDisplay => 'Display decorativa';
+
+  @override
   String gameScene3dScene(String value1) {
     return 'Cena 3D $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'Conectar Pipeline';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Gire os tubos para ligar Git Push ao Deploy.';
+
+  @override
+  String get gameUiPipelineConnectHint => 'Toque em qualquer tubo para girar e ligar Origem ao Deploy.';
+
+  @override
+  String get gameUiPipelineConnected => 'Pipeline conectado!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'Próximo Pipeline';
+
+  @override
+  String get gameUiPipelineAllComplete => 'Todos os pipelines concluídos!';
+
+  @override
+  String get gameUiCloud2048 => 'Cloud 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'Combine contêineres até alcançar Multi-Cloud.';
+
+  @override
+  String get gameUiCloud2048Score => 'Pontos';
+
+  @override
+  String get gameUiCloud2048Best => 'Recorde';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'Deslize ou use as setas para combinar camadas iguais.';
+
+  @override
+  String get gameUiCloud2048Undo => 'Desfazer';
+
+  @override
+  String get gameUiCloud2048GameOver => 'Cluster cheio!';
+
+  @override
+  String get gameUiCloud2048Victory => 'Multi-Cloud alcançado!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'Continuar';
+
+  @override
+  String get gameUiArrowPuzzle => 'Quebra-cabeça de setas';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'Deslize cada seta para fora do tabuleiro sem bater em outra.';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'Toque em uma seta para deslizá-la para fora na direção em que ela aponta. Uma seta bloqueada custa uma vida.';
+
+  @override
+  String get gameUiJigsawHelp => 'Arraste uma peça para perto da peça com a qual ela combina e ela se encaixa. As peças que combinam se juntam em um grupo que você pode mover junto. Toque no botão de imagem para espiar a imagem final.';
+
+  @override
+  String get gameUiJigsawShowPicture => 'Mostrar ou ocultar a imagem';
+
+  @override
+  String get gameUiJigsawArrange => 'Organizar as peças soltas';
 }

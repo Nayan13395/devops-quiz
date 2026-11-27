@@ -9,6 +9,39 @@ class AppLocalizationsPa extends AppLocalizations {
   AppLocalizationsPa([String locale = 'pa']) : super(locale);
 
   @override
+  String get streakCurrent => 'ਮੌਜੂਦਾ ਸਿਲਸਿਲਾ';
+
+  @override
+  String get streakLongest => 'ਸਭ ਤੋਂ ਲੰਮਾ ਸਿਲਸਿਲਾ';
+
+  @override
+  String get gameUiMaze => 'ਭੁੱਲ-ਭੁਲੱਈਆ';
+
+  @override
+  String get gameUiMazeGoal => 'ਐਪ ਦੇ ਚਿੰਨ੍ਹ ਤੱਕ ਪਹੁੰਚਣ ਦਾ ਰਸਤਾ ਲੱਭੋ।';
+
+  @override
+  String get notificationSettingTitle => 'ਸੂਚਨਾਵਾਂ';
+
+  @override
+  String get notificationSettingDescription => 'ਰੋਜ਼ਾਨਾ ਕਵਿਜ਼, ਲਗਾਤਾਰ ਖੇਡਣ ਦੇ ਦਿਨਾਂ ਅਤੇ ਅੱਪਡੇਟ ਦੀਆਂ ਸੂਚਨਾਵਾਂ।';
+
+  @override
+  String get notificationSettingError => 'ਸੂਚਨਾਵਾਂ ਦੀ ਸੈਟਿੰਗ ਬਦਲੀ ਨਹੀਂ ਜਾ ਸਕੀ। ਕਿਰਪਾ ਕਰਕੇ ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+
+  @override
+  String get gameUiAutoPlay => 'ਆਪਣੇ ਆਪ ਖੇਡੋ';
+
+  @override
+  String get gameUiPause => 'ਰੋਕੋ';
+
+  @override
+  String get gameUiResume => 'ਜਾਰੀ ਰੱਖੋ';
+
+  @override
+  String get gameUiPaused => 'ਰੁਕਿਆ ਹੋਇਆ';
+
+  @override
   String get appTour => 'ਐਪ ਦੀ ਸੈਰ';
 
   @override
@@ -4126,7 +4159,91 @@ class AppLocalizationsPa extends AppLocalizations {
   String get fontDescRoundedDisplay => 'ਗੋਲ ਡਿਸਪਲੇ';
 
   @override
+  String get fontDescHumanist => 'ਮਾਨਵਤਾਵਾਦੀ ਸੈਨਸ-ਸੈਰਿਫ';
+
+  @override
+  String get fontDescTechnical => 'ਤਕਨੀਕੀ ਸੈਨਸ-ਸੈਰਿਫ';
+
+  @override
+  String get fontDescSerif => 'ਕਲਾਸਿਕ ਸੈਰਿਫ';
+
+  @override
+  String get fontDescSlabSerif => 'ਸਲੈਬ ਸੈਰਿਫ';
+
+  @override
+  String get fontDescMonospace => 'ਮੋਨੋਸਪੇਸ';
+
+  @override
+  String get fontDescHandwriting => 'ਹੱਥ-ਲਿਖਤ';
+
+  @override
+  String get fontDescDisplay => 'ਸਜਾਵਟੀ ਡਿਸਪਲੇ';
+
+  @override
   String gameScene3dScene(String value1) {
     return '3D ਦ੍ਰਿਸ਼ $value1';
   }
+
+  @override
+  String get gameUiPipelineConnect => 'ਪਾਈਪਲਾਈਨ ਕਨੈਕਟ';
+
+  @override
+  String get gameUiPipelineConnectDesc => 'Git Push ਨੂੰ Deploy ਨਾਲ ਜੋੜਨ ਲਈ ਪਾਈਪ ਘੁਮਾਓ।';
+
+  @override
+  String get gameUiPipelineConnectHint => 'ਕਿਸੇ ਵੀ ਪਾਈਪ ਨੂੰ ਘੁਮਾਉਣ ਲਈ ਟੈਪ ਕਰੋ ਅਤੇ Source ਨੂੰ Deploy ਨਾਲ ਜੋੜੋ।';
+
+  @override
+  String get gameUiPipelineConnected => 'ਪਾਈਪਲਾਈਨ ਜੁੜ ਗਈ!';
+
+  @override
+  String get gameUiPipelineNextLevel => 'ਅਗਲੀ ਪਾਈਪਲਾਈਨ';
+
+  @override
+  String get gameUiPipelineAllComplete => 'ਸਾਰੀਆਂ ਪਾਈਪਲਾਈਨਾਂ ਪੂਰੀਆਂ!';
+
+  @override
+  String get gameUiCloud2048 => 'ਕਲਾਉਡ 2048';
+
+  @override
+  String get gameUiCloud2048Desc => 'ਮਲਟੀ-ਕਲਾਉਡ ਤੱਕ ਕੰਟੇਨਰ ਮਰਜ ਕਰੋ।';
+
+  @override
+  String get gameUiCloud2048Score => 'ਸਕੋਰ';
+
+  @override
+  String get gameUiCloud2048Best => 'ਸਭ ਤੋਂ ਵਧੀਆ';
+
+  @override
+  String get gameUiCloud2048SwipeHint => 'ਇੱਕੋ ਜਿਹੇ ਪੱਧਰ ਮਰਜ ਕਰਨ ਲਈ ਸਵਾਈਪ ਜਾਂ ਤੀਰ ਬਟਨ ਵਰਤੋ।';
+
+  @override
+  String get gameUiCloud2048Undo => 'ਵਾਪਸ ਕਰੋ';
+
+  @override
+  String get gameUiCloud2048GameOver => 'ਕਲੱਸਟਰ ਭਰ ਗਿਆ!';
+
+  @override
+  String get gameUiCloud2048Victory => 'ਮਲਟੀ-ਕਲਾਉਡ ਪ੍ਰਾਪਤ!';
+
+  @override
+  String get gameUiCloud2048KeepPlaying => 'ਖੇਡਦੇ ਰਹੋ';
+
+  @override
+  String get gameUiArrowPuzzle => 'ਤੀਰ ਪਹੇਲੀ';
+
+  @override
+  String get gameUiArrowPuzzleDesc => 'ਹਰ ਤੀਰ ਨੂੰ ਦੂਜੇ ਤੀਰ ਨਾਲ ਟਕਰਾਏ ਬਿਨਾਂ ਬੋਰਡ ਤੋਂ ਬਾਹਰ ਖਿਸਕਾਓ।';
+
+  @override
+  String get gameUiArrowPuzzleHint => 'ਤੀਰ ਜਿਸ ਪਾਸੇ ਇਸ਼ਾਰਾ ਕਰਦਾ ਹੈ ਉਸ ਪਾਸੇ ਬਾਹਰ ਖਿਸਕਾਉਣ ਲਈ ਉਸ \'ਤੇ ਟੈਪ ਕਰੋ। ਰੁਕਿਆ ਹੋਇਆ ਤੀਰ ਇੱਕ ਜਾਨ ਲੈ ਲੈਂਦਾ ਹੈ।';
+
+  @override
+  String get gameUiJigsawHelp => 'ਟੁਕੜੇ ਨੂੰ ਉਸ ਦੇ ਜੋੜੀਦਾਰ ਟੁਕੜੇ ਕੋਲ ਖਿੱਚੋ, ਉਹ ਆਪਣੀ ਥਾਂ \'ਤੇ ਬੈਠ ਜਾਵੇਗਾ। ਮੇਲ ਖਾਂਦੇ ਟੁਕੜੇ ਇੱਕ ਸਮੂਹ ਵਿੱਚ ਜੁੜ ਜਾਂਦੇ ਹਨ, ਜਿਸ ਨੂੰ ਤੁਸੀਂ ਇਕੱਠੇ ਹਿਲਾ ਸਕਦੇ ਹੋ। ਪੂਰੀ ਤਸਵੀਰ ਵੇਖਣ ਲਈ ਤਸਵੀਰ ਵਾਲੇ ਬਟਨ \'ਤੇ ਟੈਪ ਕਰੋ।';
+
+  @override
+  String get gameUiJigsawShowPicture => 'ਤਸਵੀਰ ਦਿਖਾਓ ਜਾਂ ਲੁਕਾਓ';
+
+  @override
+  String get gameUiJigsawArrange => 'ਖਿਲਰੇ ਟੁਕੜੇ ਸਜਾਓ';
 }
