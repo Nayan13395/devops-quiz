@@ -205,6 +205,9 @@ void main() {
     expect(find.text('आजच्या संधी: 5/5'), findsOneWidget);
     expect(find.text('सोंगटी सोडा'), findsOneWidget);
     expect(find.byType(PlinkoScreen), findsOneWidget);
+    for (final icon in [Icons.pause_rounded, Icons.play_arrow_rounded, Icons.refresh_rounded]) {
+      expect(find.byIcon(icon), findsNothing);
+    }
     expect(find.byKey(const ValueKey('plinko-board')), findsOneWidget);
     expect(find.byKey(const ValueKey('plinko-release')), findsOneWidget);
 

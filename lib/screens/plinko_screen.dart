@@ -29,7 +29,6 @@ class _PlinkoScreenState extends State<PlinkoScreen>
   int _nextId = 1;
   int _total = 0;
   double _release = 0.5;
-  bool _paused = false;
   Size _boardSize = const Size(320, 520);
   int _remainingDrops = PlinkoGameService.dropsPerDay;
   bool _loadingDrops = true;
@@ -58,9 +57,7 @@ class _PlinkoScreenState extends State<PlinkoScreen>
   }
 
   void _onTick(Duration elapsed) {
-    if (!mounted ||
-        _paused ||
-        elapsed - _lastTick < const Duration(milliseconds: 16)) {
+    if (!mounted || elapsed - _lastTick < const Duration(milliseconds: 16)) {
       return;
     }
     _lastTick = elapsed;
@@ -92,7 +89,7 @@ class _PlinkoScreenState extends State<PlinkoScreen>
   }
 
   Future<void> _drop() async {
-    if (_paused || _loadingDrops || _dropInFlight || _remainingDrops <= 0) {
+    if (_loadingDrops || _dropInFlight || _remainingDrops <= 0) {
       return;
     }
     _dropInFlight = true;
@@ -115,38 +112,13 @@ class _PlinkoScreenState extends State<PlinkoScreen>
     }
   }
 
-  void _reset() {
-    setState(() {
-      _chips.clear();
-      _rewardedChips.clear();
-      _total = 0;
-      _paused = false;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final text = gameL10n(context);
     return GamePage(
       builder: (context) => Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          title: Text(text.gameUiPlinko),
-          actions: [
-            IconButton(
-              tooltip: _paused ? text.gameUiResume : text.gameUiPause,
-              onPressed: () => setState(() => _paused = !_paused),
-              icon: Icon(
-                _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-              ),
-            ),
-            IconButton(
-              tooltip: text.gameUiNewGame,
-              onPressed: _reset,
-              icon: const Icon(Icons.refresh_rounded),
-            ),
-          ],
-        ),
+        appBar: AppBar(title: Text(text.gameUiPlinko)),
         bottomNavigationBar: SafeArea(
           top: false,
           child: Padding(
@@ -160,10 +132,7 @@ class _PlinkoScreenState extends State<PlinkoScreen>
                   child: FilledButton.icon(
                     key: const ValueKey('plinko-drop'),
                     onPressed:
-                        _paused ||
-                            _loadingDrops ||
-                            _dropInFlight ||
-                            _remainingDrops <= 0
+                        _loadingDrops || _dropInFlight || _remainingDrops <= 0
                         ? null
                         : _drop,
                     icon: const Icon(Icons.arrow_downward_rounded),
@@ -211,13 +180,11 @@ class _PlinkoScreenState extends State<PlinkoScreen>
                   painter: _PlinkoPainter(
                     chips: _chips,
                     release: _release,
-                    paused: _paused,
                     rewards: PlinkoGameService.slotRewards,
                   ),
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTapDown: (details) {
-                      if (_paused) return;
                       setState(() {
                         _release =
                             (details.localPosition.dx / constraints.maxWidth)
@@ -235,9 +202,7 @@ class _PlinkoScreenState extends State<PlinkoScreen>
               value: _release,
               min: 0.08,
               max: 0.92,
-              onChanged: _paused
-                  ? null
-                  : (value) => setState(() => _release = value),
+                onChanged: (value) => setState(() => _release = value),
             ),
           ],
           maxBoardWidth: 390,
@@ -253,13 +218,11 @@ class _PlinkoPainter extends CustomPainter {
   const _PlinkoPainter({
     required this.chips,
     required this.release,
-    required this.paused,
     required this.rewards,
   });
 
   final List<PlinkoChip> chips;
   final double release;
-  final bool paused;
   final List<int> rewards;
 
   @override
@@ -321,7 +284,7 @@ class _PlinkoPainter extends CustomPainter {
     }
 
     final releasePaint = Paint()
-      ..color = paused ? Colors.grey : const Color(0xFF75D6FF)
+      ..color = const Color(0xFF75D6FF)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     canvas.drawLine(
