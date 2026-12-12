@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme_provider.dart';
 import '../l10n/achievement_localizations.dart';
+import '../l10n/game_localizations.dart';
 import '../models/app_theme.dart';
 import '../services/point_service.dart';
 import '../services/theme_service.dart';
@@ -118,36 +119,40 @@ class _ThemeScreenState extends State<ThemeScreen> {
 
               const SizedBox(height: 16),
 
-              Text(
-                'Unlock at '
-                '${_formatPoints(theme.requiredPoints)} points',
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                'You need '
-                '${_formatPoints(remaining)} more points.',
-                textAlign: TextAlign.center,
-              ),
-
-              const SizedBox(height: 18),
-
-              LinearProgressIndicator(
-                value: progress,
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(10),
-              ),
-
-              const SizedBox(height: 8),
-
-              Text(
-                '${_formatPoints(totalPoints)} / '
-                '${_formatPoints(theme.requiredPoints)}',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
+              if (theme.category == ThemeCategory.special)
+                Text(
+                  theme.annualFreePeriod == null
+                      ? 'Available through special availability or coupons.'
+                      : 'Available during its special free period or with a coupon.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                )
+              else ...[
+                Text(
+                  'Unlock at '
+                  '${_formatPoints(theme.requiredPoints)} points',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'You need '
+                  '${_formatPoints(remaining)} more points.',
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 18),
+                LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${_formatPoints(totalPoints)} / '
+                  '${_formatPoints(theme.requiredPoints)}',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+              ],
             ],
           ),
 
@@ -167,19 +172,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
   }
 
   String _formatPoints(int points) {
-    final text = points.toString();
-
-    final buffer = StringBuffer();
-
-    for (int i = 0; i < text.length; i++) {
-      if (i > 0 && (text.length - i) % 3 == 0) {
-        buffer.write(',');
-      }
-
-      buffer.write(text[i]);
-    }
-
-    return buffer.toString();
+    return formatPointValue(points);
   }
 
   @override
@@ -236,6 +229,19 @@ class _ThemeScreenState extends State<ThemeScreen> {
                   // ================================
                   _buildPointsHeader(),
 
+                  Consumer<ThemeProvider>(
+                    builder: (context, provider, child) => SwitchListTile(
+                      key: const ValueKey('theme-system-toggle'),
+                      secondary: const Icon(Icons.brightness_auto_outlined),
+                      title: const Text('System theme'),
+                      subtitle: const Text(
+                        'Selected theme at 6:00 AM, dark at 6:00 PM (local time)',
+                      ),
+                      value: provider.systemThemeEnabled,
+                      onChanged: provider.setSystemThemeEnabled,
+                    ),
+                  ),
+
                   const SizedBox(height: 22),
 
                   const Text(
@@ -284,14 +290,18 @@ class _ThemeScreenState extends State<ThemeScreen> {
                   Consumer<ThemeProvider>(
                     builder: (context, provider, child) {
                       final query = _searchController.text.trim().toLowerCase();
+                      final now = DateTime.now();
                       final themes = AppThemes.sortedByUnlock
                           .where(
                             (theme) =>
-                                themeDisplayName(
-                                  context,
-                                  theme,
-                                ).toLowerCase().contains(query) ||
-                                theme.name.toLowerCase().contains(query),
+                                ((theme.releaseDate == null &&
+                                        theme.annualFreePeriod == null) ||
+                                    AppThemes.isFreeNow(theme, now: now)) &&
+                                (themeDisplayName(
+                                      context,
+                                      theme,
+                                    ).toLowerCase().contains(query) ||
+                                    theme.name.toLowerCase().contains(query)),
                           )
                           .toList();
                       if (themes.isEmpty) {
@@ -301,13 +311,57 @@ class _ThemeScreenState extends State<ThemeScreen> {
                         );
                       }
 
+                      final pointsThemes = themes
+                          .where(
+                            (theme) => theme.category == ThemeCategory.points,
+                          )
+                          .toList();
+                      final specialThemes = themes
+                          .where(
+                            (theme) => theme.category == ThemeCategory.special,
+                          )
+                          .toList();
+
                       return Column(
-                        children: themes.map((theme) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _buildThemeCard(theme, provider),
-                          );
-                        }).toList(),
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (pointsThemes.isNotEmpty) ...[
+                            Text(
+                              themeCategoryLabel(context, ThemeCategory.points),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ...pointsThemes.map(
+                              (theme) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _buildThemeCard(theme, provider),
+                              ),
+                            ),
+                          ],
+                          if (specialThemes.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(
+                              themeCategoryLabel(
+                                context,
+                                ThemeCategory.special,
+                              ),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            ...specialThemes.map(
+                              (theme) => Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: _buildThemeCard(theme, provider),
+                              ),
+                            ),
+                          ],
+                        ],
                       );
                     },
                   ),
@@ -368,7 +422,8 @@ class _ThemeScreenState extends State<ThemeScreen> {
 
   Widget _buildThemeCard(AppThemeInfo theme, ThemeProvider provider) {
     final freePeriod = themeFreePeriodText(context, theme);
-    final freeNow = AppThemes.isFreeNow(theme);
+    final freeUntil = AppThemes.freeUntil(theme);
+    final freeNow = freeUntil != null;
     final bool unlocked = ThemeService.isThemeUnlocked(
       theme: theme,
       totalPoints: totalPoints,
@@ -488,8 +543,16 @@ class _ThemeScreenState extends State<ThemeScreen> {
 
                           const SizedBox(height: 5),
 
-                          if (freeNow)
-                            const Text('Free this week')
+                          if (freeUntil != null)
+                            Text(
+                              gameL10n(context).themeFreeForEveryoneUntil(
+                                MaterialLocalizations.of(
+                                  context,
+                                ).formatMediumDate(freeUntil),
+                              ),
+                            )
+                          else if (theme.category == ThemeCategory.special)
+                            const Text('Special availability')
                           else if (theme.requiredPoints == 0)
                             const Text('Free Theme')
                           else if (unlocked)

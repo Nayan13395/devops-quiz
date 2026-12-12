@@ -4,6 +4,95 @@
   "gameUiMaze": "Maze",
   "gameUiMazeGoal": "Find a path to the app icon.",
   "@@locale": "en",
+  "settingsGitHubSignInCancelled": "GitHub Sign-In was cancelled.",
+  "menuBadgeNew": "NEW",
+  "cloudComputing": "Cloud Computing",
+  "scripting": "Scripting",
+  "bashScripting": "Bash Scripting",
+  "settingsRecoverProgress": "Recover previous progress",
+  "settingsRecoverProgressTitle": "Recover previous progress?",
+  "settingsRecoverProgressMessage": "Older versions saved progress on this device without an account ID. Only continue if that progress belongs to {email}. Your original data will be kept. This device backup can be claimed by one account only.",
+  "@settingsRecoverProgressMessage": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProgressRecovered": "Progress recovered. Reopen the quiz to refresh your scores.",
+  "settingsNoUnclaimedProgress": "No unclaimed progress found for this account.",
+  "settingsRecoveryDidNotFinish": "Recovery did not finish. Your original data is still on this device.",
+  "settingsProviderLinked": "{provider} linked to this account.",
+  "@settingsProviderLinked": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsProviderAlreadyUsed": "This sign-in already belongs to another account. No progress was merged.",
+  "settingsProviderNotEnabled": "{provider} sign-in is not enabled.",
+  "@settingsProviderNotEnabled": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsCouldNotLinkProvider": "Could not link {provider}. Your existing progress is unchanged.",
+  "@settingsCouldNotLinkProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSignInBeforeLinking": "Sign in to your existing account before linking another provider.",
+  "settingsLinkProvider": "Link {provider}",
+  "@settingsLinkProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsUnableGitHub": "Unable to connect GitHub account: {error}",
+  "@settingsUnableGitHub": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "certificateNameOnCertificate": "Name on certificate",
+  "certificateEnterFullName": "Enter your full name",
+  "certificateView": "View certificate",
+  "certificateDownloadPDF": "Download PDF",
+  "certificateShare": "Share certificate",
+  "certificateSavedAs": "Certificate saved as {filename}",
+  "@certificateSavedAs": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "certificateUnableCreatePDF": "Unable to create PDF: {error}",
+  "@certificateUnableCreatePDF": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "accountWelcomeContinueGitHub": "Continue with GitHub",
+  "accountWelcomeConnectGitHub": "Connect GitHub Account",
+  "accountWelcomeGitHubConnected": "GitHub account connected successfully!",
+  "quizTimerSetting": "Quiz timer",
+  "quizTimerOff": "Off",
+  "quizTimerLoading": "Loading",
+  "quizTimerSave": "Save",
+  "quizTimerSaveFailed": "Unable to save quiz timer. Please try again.",
   "notificationSettingTitle": "Notifications",
   "notificationSettingDescription": "Daily quiz reminders, streak reminders and update alerts.",
   "notificationSettingError": "Could not update notification settings. Please try again.",
@@ -34,6 +123,12 @@
   "tourAchievements": "View your achievements here. Popups announce new achievements and available themes.",
   "tourSettings": "Choose your language, theme and sound settings. Open Save data to review bookmarks, or App tour to replay this guide.",
   "achievementUnlocked": "Achievement unlocked!",
+  "couponCode": "Coupon code",
+  "couponCodeHint": "Enter coupon code",
+  "couponRedeemed": "Coupon redeemed permanently.",
+  "couponInvalid": "Invalid coupon code.",
+  "couponAlreadyRedeemed": "This coupon code was already redeemed.",
+  "couponThrottled": "Please wait before trying again.",
   "themeUnlocked": "New theme available!",
   "themeUnlockedMessage": "You can now select this theme in Settings > Themes.",
   "gameSounds": "Game sounds",
@@ -56,6 +151,13 @@
   "removeSavedItem": "Remove from saved",
   "noSavedData": "Nothing saved yet. Bookmark cards in Learning or questions in a quiz.",
   "savedDataError": "Could not load or update saved data. Please try again.",
+  "reportQuestion": "Report",
+  "reportInaccurateAnswer": "Inaccurate answer",
+  "reportUnclearQuestion": "Unclear question",
+  "reportIncorrectOptions": "Incorrect options",
+  "reportOther": "Other issue",
+  "reportQuestionSubmitted": "Report submitted for review.",
+  "reportQuestionError": "Could not submit the report. Please try again.",
   "savedItemUnavailable": "This saved item is no longer available.",
   "correctAnswer": "Correct answer",
   "retry": "Retry",
@@ -76,6 +178,17 @@
   "dailyQuizCompleted": "Daily Quiz Completed",
   "dailyQuizCompletedMessage": "You have already completed today's Daily Quiz.\n\nCome back tomorrow for a new challenge!",
   "leaderboard": "Leaderboard",
+  "leaderboardMyProgress": "My Progress",
+  "leaderboardUniversal": "Universal",
+  "leaderboardRefresh": "Refresh progress",
+  "leaderboardYourProgress": "Your progress",
+  "leaderboardLifetimePoints": "Lifetime points",
+  "leaderboardEarnedToday": "Earned today",
+  "leaderboardQuizPoints": "Quiz points",
+  "leaderboardGamePoints": "Game points",
+  "leaderboardSignIn": "Sign in with Google to join the universal leaderboard.",
+  "leaderboardUnavailable": "Universal leaderboard unavailable.",
+  "leaderboardPlayer": "Player",
   "shareApp": "Share App",
   "rateApp": "Rate App",
   "about": "About",
@@ -1589,7 +1702,14 @@
   "achLocCert21Title": "Fully Certified",
   "achLocCert21Description": "Earn a certificate in all 21 categories.",
   "achLocThemeFreeValentinesWeek": "Free Feb 7-14 each year",
+  "themeFreeForEveryoneUntil": "Free for everyone until {date}",
+  "@themeFreeForEveryoneUntil": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
   "achLocThemeFreeDqSpecialWeek": "Free Mar 8-15 each year",
+  "achLocThemeCategorySpecial": "Special",
   "achLocThemeLight": "Light",
   "achLocThemeDark": "Dark",
   "achLocThemeSakura": "Sakura",
@@ -1600,6 +1720,7 @@
   "achLocThemeSolarFlare": "Solar Flare",
   "achLocThemeForest": "Forest",
   "achLocThemeAurora": "Aurora",
+  "achLocThemeSkyOrange": "Sky Orange",
   "achLocThemeMatrix": "Matrix",
   "achLocThemeCyberPurple": "Cyber Purple",
   "achLocThemeInferno": "Inferno",
@@ -3868,5 +3989,15 @@
   "gameUiArrowPuzzleHint": "Tap an arrow to slide it out the way it points. A blocked arrow costs a life.",
   "gameUiJigsawHelp": "Drag a piece next to the piece it belongs with and it snaps into place. Pieces that fit join into a group you can move together. Tap the picture button to peek at the finished image.",
   "gameUiJigsawShowPicture": "Show or hide the picture",
-  "gameUiJigsawArrange": "Arrange loose pieces"
+  "gameUiJigsawArrange": "Arrange loose pieces",
+  "vibration": "Vibration",
+  "vibrationDescription": "Haptic feedback for correct quiz answers.",
+  "vibrationSettingBusy": "Please wait...",
+  "vibrationSettingError": "Could not load or save the vibration setting. Please try again.",
+  "gameUiPlinko": "Plinko",
+  "plinkoDailyDrops": "Drops today: {count}",
+  "@plinkoDailyDrops": {"placeholders": {"count": {"type": "String"}}},
+  "gameUiPlinkoDesc": "Drop chips through the pegs and land in the highest scoring slots.",
+  "gameUiDropChip": "Drop Chip",
+  "gameUiScore": "Score"
 }

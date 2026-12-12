@@ -7,6 +7,7 @@ import '../widgets/game_background.dart';
 import '../services/game_sound_service.dart';
 import '../services/point_service.dart';
 import '../widgets/game_board_layout.dart';
+import '../widgets/game_auto_controls.dart';
 
 enum _ConnectFourMode { vsBot, twoPlayer }
 
@@ -17,7 +18,7 @@ class ConnectFourScreen extends StatefulWidget {
   State<ConnectFourScreen> createState() => _ConnectFourScreenState();
 }
 
-class _ConnectFourScreenState extends State<ConnectFourScreen> {
+class _ConnectFourScreenState extends State<ConnectFourScreen> with WidgetsBindingObserver {
   static const int _rows = 6;
   static const int _columns = 7;
 
@@ -27,7 +28,34 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
   bool _draw = false;
   _ConnectFourMode _mode = _ConnectFourMode.twoPlayer;
   bool _botThinking = false;
-  int _turnToken = 0;
+  Timer? _autoTimer;
+  bool _active = true;
+  final _autoSeats = <int>{};
+  bool _isAuto(int seat) => _autoSeats.contains(seat) || (_mode == _ConnectFourMode.vsBot && seat == 1);
+
+  void _scheduleAuto() {
+    _autoTimer?.cancel();
+    _botThinking = _active && _winner == null && !_draw && _isAuto(_turn - 1);
+    if (_botThinking) _autoTimer = Timer(const Duration(milliseconds: 350), _playBotMove);
+  }
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _active = state == AppLifecycleState.resumed;
+    setState(_scheduleAuto);
+  }
+
+  @override
+  void dispose() {
+    _autoTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
   Set<int> _winningCells = {};
 
   int _landingRow(int column) =>
@@ -40,13 +68,12 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
     if (_winner != null ||
         _draw ||
         _botThinking && !isBotMove ||
-        _mode == _ConnectFourMode.vsBot && _turn == 2 && !isBotMove) {
+        _isAuto(_turn - 1) && !isBotMove) {
       return;
     }
     final row = _landingRow(column);
     if (row < 0) return;
 
-    final movedBy = _turn;
     final cell = row * _columns + column;
     setState(() {
       _board[cell] = _turn;
@@ -58,7 +85,6 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
         _draw = true;
       } else {
         _turn = _turn == 1 ? 2 : 1;
-        _botThinking = _mode == _ConnectFourMode.vsBot && _turn == 2;
       }
     });
 
@@ -67,21 +93,17 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
         _winner == null ? GameSoundEffect.click : GameSoundEffect.win,
       ),
     );
-    if (_winner != null &&
-        (_mode == _ConnectFourMode.twoPlayer || movedBy == 1)) {
+    if (_winner != null && !isBotMove) {
       _awardWin();
     }
-    if (_botThinking) unawaited(_playBotMove(_turnToken));
+    _scheduleAuto();
   }
 
-  Future<void> _playBotMove(int turnToken) async {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
+  void _playBotMove() {
     if (!mounted ||
-        turnToken != _turnToken ||
-        _mode != _ConnectFourMode.vsBot ||
+        !_isAuto(_turn - 1) ||
         _winner != null ||
-        _draw ||
-        _turn != 2) {
+        _draw) {
       return;
     }
     final column = _bestBotColumn();
@@ -92,7 +114,7 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
 
   int? _bestBotColumn() {
     const centerOrder = [3, 2, 4, 1, 5, 0, 6];
-    for (final player in [2, 1]) {
+    for (final player in [_turn, 3 - _turn]) {
       for (final column in centerOrder) {
         final row = _landingRow(column);
         if (row < 0) continue;
@@ -111,9 +133,10 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
 
   void _setMode(_ConnectFourMode mode) {
     if (_mode == mode) return;
-    _turnToken++;
+    _autoTimer?.cancel();
     setState(() {
       _mode = mode;
+      _autoSeats.clear();
       _board = List<int?>.filled(_rows * _columns, null);
       _turn = 1;
       _winner = null;
@@ -167,8 +190,8 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
       _winner = null;
       _draw = false;
       _botThinking = false;
-      _turnToken++;
       _winningCells = {};
+      _scheduleAuto();
     });
   }
 
@@ -293,7 +316,7 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
                         child: InkWell(
                           key: ValueKey('connect-four-cell-$index'),
                           customBorder: const CircleBorder(),
-                          onTap: done ? null : () => _drop(index % _columns),
+                          onTap: done || _isAuto(_turn - 1) ? null : () => _drop(index % _columns),
                           child: AnimatedContainer(
                             key: ValueKey('connect-four-disc-$index'),
                             duration: const Duration(milliseconds: 180),
@@ -317,6 +340,12 @@ class _ConnectFourScreenState extends State<ConnectFourScreen> {
             ),
           ),
           controls: [
+            GameAutoControls(names: [gameL10n(context).gameUiRed, gameL10n(context).gameUiYellow],
+              isAuto: _isAuto, fixedSeat: _mode == _ConnectFourMode.vsBot ? 1 : null,
+              disabled: done, onChanged: (seat, enabled) => setState(() {
+                enabled ? _autoSeats.add(seat) : _autoSeats.remove(seat);
+                _scheduleAuto();
+              })),
             const SizedBox(height: 20),
             Wrap(
               spacing: 18,

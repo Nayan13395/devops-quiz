@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import AudioToolbox
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -11,6 +12,19 @@ import UIKit
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    let controller = engineBridge.applicationRegistrar.messenger
+    let channel = FlutterMethodChannel(
+      name: "devops_quiz/game_vibration",
+      binaryMessenger: controller
+    )
+    channel.setMethodCallHandler { call, result in
+      if call.method == "vibrate" {
+        AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
+        result(true)
+      } else {
+        result(FlutterMethodNotImplemented)
+      }
+    }
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
 }

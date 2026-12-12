@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'set_screen.dart';
 import '../widgets/category_button.dart';
+import '../l10n/app_localizations.dart';
 
 class ScriptingScreen extends StatelessWidget {
   const ScriptingScreen({super.key});
@@ -24,13 +25,14 @@ class ScriptingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text("Scripting")),
+      appBar: AppBar(title: Text(l10n.scripting)),
       body: Padding(
         padding: const EdgeInsets.all(12),
         child: ListView(
           children: [
-            scriptingCard(context, title: "Bash Scripting", category: "Bash"),
+            scriptingCard(context, title: l10n.bashScripting, category: "Bash"),
             scriptingCard(context, title: "Python", category: "Python"),
             scriptingCard(context, title: "Perl", category: "Perl"),
             scriptingCard(context, title: "PowerShell", category: "PowerShell"),

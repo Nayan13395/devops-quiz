@@ -66,12 +66,6 @@ class _InstructionScreenState extends State<InstructionScreen> {
                         const SizedBox(height: 10),
 
                         Text(
-                          "📌 ${AppLocalizations.of(context)!.instruction2}",
-                          style: const TextStyle(fontSize: 18),
-                        ),
-                        const SizedBox(height: 10),
-
-                        Text(
                           "📌 ${AppLocalizations.of(context)!.instruction3}",
                           style: const TextStyle(fontSize: 18),
                         ),

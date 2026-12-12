@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:chess/chess.dart' as chess;
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 class ChessSavedGame {
   const ChessSavedGame({
@@ -10,6 +10,7 @@ class ChessSavedGame {
     required this.userIsWhite,
     required this.botStartsNext,
     required this.rewarded,
+    this.autoSeats = const {},
   });
 
   final chess.Chess game;
@@ -17,6 +18,7 @@ class ChessSavedGame {
   final bool userIsWhite;
   final bool botStartsNext;
   final bool rewarded;
+  final Set<int> autoSeats;
 }
 
 class ChessSaveService {
@@ -30,13 +32,14 @@ class ChessSaveService {
       'userIsWhite': match.userIsWhite,
       'botStartsNext': match.botStartsNext,
       'rewarded': match.rewarded,
+      'autoSeats': match.autoSeats.toList(),
     });
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.setString(saveKey, snapshot);
   }
 
   static Future<ChessSavedGame?> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final raw = prefs.getString(saveKey);
     if (raw == null) return null;
     try {
@@ -53,6 +56,9 @@ class ChessSaveService {
         userIsWhite: data['userIsWhite'] as bool,
         botStartsNext: data['botStartsNext'] as bool,
         rewarded: data['rewarded'] as bool,
+        autoSeats: (data['autoSeats'] as List? ?? const [])
+            .whereType<int>()
+            .toSet(),
       );
     } catch (_) {
       return null;

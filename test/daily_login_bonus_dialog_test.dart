@@ -1,5 +1,6 @@
 import 'package:devops_quiz/app_localization_delegates.dart';
 import 'package:devops_quiz/l10n/app_localizations.dart';
+import 'package:devops_quiz/services/daily_login_bonus_service.dart';
 import 'package:devops_quiz/widgets/daily_login_bonus_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,24 @@ Widget _app(String language, {double scale = 1}) => MaterialApp(
 );
 
 void main() {
+  setUp(() {
+    DailyLoginBonusService.setSignedInOverride(true);
+  });
+
+  tearDown(() {
+    DailyLoginBonusService.setSignedInOverride(null);
+  });
+
+  testWidgets('guest cannot open the daily bonus dialog', (tester) async {
+    DailyLoginBonusService.setSignedInOverride(false);
+    await tester.pumpWidget(_app('en'));
+    await tester.tap(find.text('Open'));
+    await tester.pump();
+
+    expect(find.byType(Dialog), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('daily bonus dialog localizes content and closes normally', (
     tester,
   ) async {

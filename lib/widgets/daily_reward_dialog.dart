@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/streak_result.dart';
+import '../services/point_service.dart';
 
 Future<void> showDailyRewardDialog(BuildContext context, StreakResult result) {
   final bool isBroken = result.streakBroken;
@@ -24,7 +25,7 @@ Future<void> showDailyRewardDialog(BuildContext context, StreakResult result) {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              "+${result.reward} Points ⭐",
+              "+${formatPointValue(result.reward)} Points ⭐",
               style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -45,7 +46,7 @@ Future<void> showDailyRewardDialog(BuildContext context, StreakResult result) {
             ),
             const SizedBox(height: 15),
             Text(
-              "Total Points: ${result.totalPoints}",
+              "Total Points: ${formatPointValue(result.totalPoints)}",
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ],

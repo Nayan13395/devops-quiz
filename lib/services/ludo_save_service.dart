@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_ludo/flutter_ludo.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 import 'ludo_match_history_service.dart';
 
@@ -42,12 +42,12 @@ class LudoSaveService {
       'autoPlay': autoPlay,
       'paused': paused,
     });
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.setString(saveKey, snapshot);
   }
 
   static Future<LudoSavedGame?> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final raw = prefs.getString(saveKey);
     if (raw == null) return null;
     try {

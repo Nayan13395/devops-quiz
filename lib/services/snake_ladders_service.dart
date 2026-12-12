@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 enum SnakeLaddersMode { twoPlayers, bot, threePlayers, fourPlayers }
 
@@ -136,6 +136,7 @@ class SnakeLaddersGame {
   final int level;
   final int week;
   final List<int> positions;
+  final autoSeats = <int>{};
   late final Map<int, int> ladders;
   late final Map<int, int> snakes;
   int currentPlayer;
@@ -171,6 +172,7 @@ class SnakeLaddersGame {
     'level': level,
     'week': week,
     'positions': positions,
+    'autoSeats': autoSeats.toList(),
     'currentPlayer': currentPlayer,
     'lastRoll': lastRoll,
     'finished': finished,
@@ -198,14 +200,19 @@ class SnakeLaddersGame {
       throw const FormatException('Invalid saved level');
     }
     return SnakeLaddersGame._(
-      mode: mode,
-      level: level,
-      week: data['week'] as int,
-      positions: positions,
-      currentPlayer: currentPlayer,
-      lastRoll: lastRoll,
-      finished: data['finished'] as bool,
-    );
+        mode: mode,
+        level: level,
+        week: data['week'] as int,
+        positions: positions,
+        currentPlayer: currentPlayer,
+        lastRoll: lastRoll,
+        finished: data['finished'] as bool,
+      )
+      ..autoSeats.addAll(
+        (data['autoSeats'] as List? ?? const []).whereType<int>().where(
+          (seat) => seat >= 0 && seat < count,
+        ),
+      );
   }
 }
 
@@ -213,12 +220,12 @@ class SnakeLaddersService {
   static const saveKey = 'snake_ladders_saved_game_v1';
 
   static Future<void> save(SnakeLaddersGame game) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.setString(saveKey, jsonEncode(game.toJson()));
   }
 
   static Future<SnakeLaddersGame?> load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final raw = prefs.getString(saveKey);
     if (raw == null) return null;
     try {

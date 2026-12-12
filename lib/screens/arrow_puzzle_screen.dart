@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/game_localizations.dart';
 import '../services/arrow_puzzle_service.dart';
 import '../services/game_sound_service.dart';
+import '../services/point_service.dart';
 import '../widgets/game_hint_purchase.dart';
 import '../widgets/level_picker_dialog.dart';
 
@@ -261,7 +262,7 @@ class _ArrowPuzzleScreenState extends State<ArrowPuzzleScreen>
         content: rewarded
             ? Text(
                 l10n.gameUiYouEarnedPoints(
-                  ArrowPuzzleService.rewardPerLevel.toString(),
+                  formatPointValue(ArrowPuzzleService.rewardPerLevel),
                 ),
                 textAlign: TextAlign.center,
               )

@@ -21,6 +21,121 @@ class AppLocalizationsRu extends AppLocalizations {
   String get gameUiMazeGoal => 'Найдите путь к значку приложения.';
 
   @override
+  String get settingsGitHubSignInCancelled => 'Вход в GitHub отменён.';
+
+  @override
+  String get menuBadgeNew => 'НОВОЕ';
+
+  @override
+  String get cloudComputing => 'Облачные вычисления';
+
+  @override
+  String get scripting => 'Написание скриптов';
+
+  @override
+  String get bashScripting => 'Написание скриптов на Bash';
+
+  @override
+  String get settingsRecoverProgress => 'Восстановить предыдущий прогресс';
+
+  @override
+  String get settingsRecoverProgressTitle => 'Восстановить предыдущий прогресс?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'В более ранних версиях прогресс сохранялся на этом устройстве без идентификатора аккаунта. Продолжайте, только если этот прогресс принадлежит $email. Исходные данные будут сохранены. Резервную копию с этого устройства может использовать только один аккаунт.';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'Прогресс восстановлен. Откройте тест заново, чтобы обновить результаты.';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'Для этого аккаунта не найден непривязанный прогресс.';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'Не удалось завершить восстановление. Исходные данные по-прежнему находятся на этом устройстве.';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider привязан к этому аккаунту.';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'Этот способ входа уже привязан к другому аккаунту. Прогресс не объединён.';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return 'Вход через $provider не включён.';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return 'Не удалось привязать $provider. Ваш текущий прогресс не изменён.';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'Войдите в существующий аккаунт, прежде чем привязывать другой способ входа.';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return 'Привязать $provider';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'Не удалось подключить аккаунт GitHub: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'Имя в сертификате';
+
+  @override
+  String get certificateEnterFullName => 'Введите своё полное имя';
+
+  @override
+  String get certificateView => 'Просмотреть сертификат';
+
+  @override
+  String get certificateDownloadPDF => 'Скачать PDF';
+
+  @override
+  String get certificateShare => 'Поделиться сертификатом';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'Сертификат сохранён как $filename';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'Не удалось создать PDF: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'Таймер викторины';
+
+  @override
+  String get quizTimerOff => 'Выключен';
+
+  @override
+  String get quizTimerLoading => 'Загрузка';
+
+  @override
+  String get quizTimerSave => 'Сохранить';
+
+  @override
+  String get quizTimerSaveFailed => 'Не удалось сохранить таймер. Попробуйте ещё раз.';
+
+  @override
   String get notificationSettingTitle => 'Уведомления';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get achievementUnlocked => 'Достижение разблокировано!';
 
   @override
+  String get couponCode => 'Код купона';
+
+  @override
+  String get couponCodeHint => 'Введите код купона';
+
+  @override
+  String get couponRedeemed => 'Купон использован бессрочно.';
+
+  @override
+  String get couponInvalid => 'Недействительный код купона.';
+
+  @override
+  String get couponAlreadyRedeemed => 'Этот код купона уже использован.';
+
+  @override
+  String get couponThrottled => 'Подождите, прежде чем повторить попытку.';
+
+  @override
   String get themeUnlocked => 'Доступна новая тема!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get savedDataError => 'Не удалось загрузить или обновить сохранённые данные. Попробуйте ещё раз.';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'Этот сохранённый элемент больше недоступен.';
@@ -188,6 +342,39 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get leaderboard => 'Таблица лидеров';
+
+  @override
+  String get leaderboardMyProgress => 'Мой прогресс';
+
+  @override
+  String get leaderboardUniversal => 'Мировой рейтинг';
+
+  @override
+  String get leaderboardRefresh => 'Обновить прогресс';
+
+  @override
+  String get leaderboardYourProgress => 'Ваш прогресс';
+
+  @override
+  String get leaderboardLifetimePoints => 'Очки за всё время';
+
+  @override
+  String get leaderboardEarnedToday => 'Заработано сегодня';
+
+  @override
+  String get leaderboardQuizPoints => 'Очки за викторины';
+
+  @override
+  String get leaderboardGamePoints => 'Очки за игры';
+
+  @override
+  String get leaderboardSignIn => 'Войдите через Google, чтобы попасть в мировую таблицу лидеров.';
+
+  @override
+  String get leaderboardUnavailable => 'Мировая таблица лидеров недоступна.';
+
+  @override
+  String get leaderboardPlayer => 'Игрок';
 
   @override
   String get shareApp => 'Поделиться приложением';
@@ -2386,7 +2573,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'Бесплатно 7–14 февраля каждый год';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '????????? ??? ???? ?? $date';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'Бесплатно 8–15 марта каждый год';
+
+  @override
+  String get achLocThemeCategorySpecial => 'Особые';
 
   @override
   String get achLocThemeLight => 'Светлая';
@@ -2417,6 +2612,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'Аврора';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'Матрица';
@@ -4246,4 +4444,33 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'Расставить разрозненные детали';
+
+  @override
+  String get vibration => 'Вибрация';
+
+  @override
+  String get vibrationDescription => 'Телефон вибрирует при правильном ответе.';
+
+  @override
+  String get vibrationSettingBusy => 'Подождите…';
+
+  @override
+  String get vibrationSettingError => 'Не удалось загрузить или сохранить настройки вибрации. Попробуйте ещё раз.';
+
+  @override
+  String get gameUiPlinko => 'Плинко';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'Попытки на сегодня: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'Бросайте фишки между штырьками и цельтесь в ячейки с наибольшим числом очков.';
+
+  @override
+  String get gameUiDropChip => 'Бросить фишку';
+
+  @override
+  String get gameUiScore => 'Score';
 }

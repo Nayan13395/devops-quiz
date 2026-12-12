@@ -1,12 +1,23 @@
+import 'package:devops_quiz/services/whats_new_service.dart';
 import 'package:devops_quiz/widgets/whats_new_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('upgrading from 1.10.6 shows the new release once', () async {
+    SharedPreferences.setMockInitialValues({
+      'whats_new_seen_release': '1.10.6',
+    });
+    expect(await WhatsNewService.shouldShowRelease(), isTrue);
+    await WhatsNewService.markReleaseShown();
+    expect(await WhatsNewService.shouldShowRelease(), isFalse);
+  });
+
   for (final size in [const Size(320, 568), const Size(900, 900)]) {
-    testWidgets('release sheet shows only 1.10.6 highlights at $size', (
+    testWidgets('release sheet shows only 1.10.7 highlights at $size', (
       tester,
     ) async {
       tester.view.devicePixelRatio = 1;
@@ -29,13 +40,13 @@ void main() {
       await tester.tap(find.text('Open highlights'));
       await tester.pumpAndSettle();
 
-      expect(find.text('DevOps Quiz 1.10.6'), findsOneWidget);
+      expect(find.text('DevOps Quiz 1.10.7'), findsOneWidget);
       const highlights = [
-        'Festival welcome screens',
-        'Seasonal Android icons',
-        'National-day flags',
-        'More puzzle levels',
-        'Achievement milestones',
+        'Your account, your progress',
+        'Sign in by logo',
+        'Light and dark on a schedule',
+        'Auto turns for board games',
+        'Jigsaw pieces stay on the board',
       ];
       expect(
         tester.widget<ListView>(find.byType(ListView)).semanticChildCount,

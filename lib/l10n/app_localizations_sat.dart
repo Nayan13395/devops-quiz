@@ -21,6 +21,121 @@ class AppLocalizationsSat extends AppLocalizations {
   String get gameUiMazeGoal => 'ᱮᱯ ᱨᱮᱭᱟᱜ ᱟᱭᱠᱚᱱ ᱦᱟᱹᱵᱤᱡ ᱰᱟᱦᱟᱨ ᱧᱟᱢ ᱢᱮ᱾';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHub ᱨᱮ ᱵᱚᱞᱚ ᱵᱟᱹᱛᱤᱞ ᱞᱮᱱᱟ᱾';
+
+  @override
+  String get menuBadgeNew => 'ᱱᱟᱶᱟ';
+
+  @override
+  String get cloudComputing => 'ᱢᱮᱜᱷ ᱠᱚᱢᱯᱭᱩᱴᱤᱝ';
+
+  @override
+  String get scripting => 'ᱥᱠᱨᱤᱯᱴ ᱚᱞ';
+
+  @override
+  String get bashScripting => 'Bash ᱥᱠᱨᱤᱯᱴ ᱚᱞ';
+
+  @override
+  String get settingsRecoverProgress => 'ᱢᱟᱲᱟᱝ ᱞᱟᱦᱟᱱᱛᱤ ᱫᱚᱦᱚᱨ ᱨᱩᱣᱟᱹᱲ';
+
+  @override
+  String get settingsRecoverProgressTitle => 'ᱢᱟᱲᱟᱝ ᱞᱟᱦᱟᱱᱛᱤ ᱫᱚᱦᱚᱨ ᱨᱩᱣᱟᱹᱲ ᱢᱮ?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'ᱢᱟᱲᱟᱝ ᱵᱟᱨᱥ ᱠᱚ ᱨᱮ, ᱠᱷᱟᱛᱟ ᱮᱞᱟᱠᱷ ᱵᱟᱝ ᱛᱮ ᱱᱚᱣᱟ ᱰᱤᱵᱟᱭᱤᱥ ᱨᱮ ᱞᱟᱦᱟᱱᱛᱤ ᱥᱟᱺᱪᱚᱣ ᱞᱮᱱᱟ। ᱚᱱᱟ ᱞᱟᱦᱟᱱᱛᱤ $email ᱟᱜ ᱠᱟᱱᱟ ᱢᱮᱱᱛᱮ ᱯᱩᱨᱟᱹ ᱵᱤᱥᱣᱟᱥ ᱛᱟᱦᱮᱱ ᱨᱮ ᱜᱮ ᱞᱟᱦᱟᱣ ᱢᱮ। ᱟᱢᱟᱜ ᱢᱩᱞ ᱰᱟᱴᱟ ᱫᱚ ᱫᱚᱦᱚᱣ ᱟᱠᱟᱱᱟ। ᱱᱚᱣᱟ ᱰᱤᱵᱟᱭᱤᱥ ᱵᱮᱠᱟᱯ ᱫᱚ ᱢᱤᱫ ᱠᱷᱟᱛᱟ ᱛᱮᱜᱮ ᱫᱟᱵᱤ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟ।';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'ᱞᱟᱦᱟᱱᱛᱤ ᱨᱩᱣᱟᱹᱲ ᱟᱠᱟᱱᱟ। ᱟᱢᱟᱜ ᱥᱠᱚᱨ ᱱᱟᱶᱟ ᱞᱮᱠᱟ ᱧᱮᱞ ᱞᱟᱹᱜᱤᱫ ᱠᱩᱭᱤᱡ ᱫᱚᱦᱚᱨ ᱡᱷᱤᱡ ᱢᱮ।';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'ᱱᱚᱣᱟ ᱠᱷᱟᱛᱟ ᱞᱟᱹᱜᱤᱫ ᱵᱟᱝ ᱫᱟᱵᱤ ᱠᱟᱛᱮ ᱛᱟᱦᱮᱱ ᱞᱟᱦᱟᱱᱛᱤ ᱵᱟᱝ ᱧᱟᱢᱮᱱᱟ।';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'ᱨᱩᱣᱟᱹᱲ ᱠᱟᱹᱢᱤ ᱵᱟᱝ ᱪᱟᱵᱟ ᱞᱮᱱᱟ। ᱟᱢᱟᱜ ᱢᱩᱞ ᱰᱟᱴᱟ ᱱᱤᱛᱦᱚᱸ ᱱᱚᱣᱟ ᱰᱤᱵᱟᱭᱤᱥ ᱨᱮ ᱢᱮᱱᱟᱜᱼᱟ।';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider ᱱᱚᱣᱟ ᱠᱷᱟᱛᱟ ᱥᱟᱶ ᱡᱩᱲᱟᱹᱣ ᱮᱱᱟ।';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'ᱱᱚᱣᱟ ᱵᱚᱞᱚ ᱛᱮᱫᱚ ᱮᱴᱟᱜ ᱠᱷᱟᱛᱟ ᱨᱮ ᱢᱮᱱᱟᱜᱼᱟ। ᱡᱟᱦᱟᱸ ᱞᱟᱦᱟᱱᱛᱤ ᱢᱤᱥᱟᱹᱣ ᱵᱟᱝ ᱦᱩᱭ ᱮᱱᱟ।';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return '$provider ᱛᱮ ᱠᱷᱟᱛᱟ ᱨᱮ ᱵᱚᱞᱚ ᱫᱚ ᱪᱟᱹᱞᱩ ᱵᱟᱝ ᱠᱟᱱᱟ।';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return '$provider ᱡᱩᱲᱟᱹᱣ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮᱱᱟ। ᱟᱢᱟᱜ ᱢᱮᱱᱟᱜ ᱞᱟᱦᱟᱱᱛᱤ ᱵᱚᱫᱚᱞ ᱵᱟᱝ ᱦᱩᱭ ᱮᱱᱟ।';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'ᱮᱴᱟᱜ ᱥᱮᱵᱟ ᱡᱩᱲᱟᱹᱣ ᱢᱟᱲᱟᱝ ᱟᱢᱟᱜ ᱢᱮᱱᱟᱜ ᱠᱷᱟᱛᱟ ᱨᱮ ᱵᱚᱞᱚ ᱢᱮ।';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return '$provider ᱡᱩᱲᱟᱹᱣ';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'GitHub ᱠᱷᱟᱛᱟ ᱥᱟᱶ ᱡᱚᱯᱚᱲᱟᱣ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮᱱᱟ: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'ᱥᱟᱠᱷᱭᱚ ᱥᱟᱠᱟᱢ ᱨᱮ ᱧᱩᱛᱩᱢ';
+
+  @override
+  String get certificateEnterFullName => 'ᱟᱢᱟᱜ ᱯᱩᱨᱟᱹ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ';
+
+  @override
+  String get certificateView => 'ᱥᱟᱠᱷᱭᱚ ᱥᱟᱠᱟᱢ ᱧᱮᱞ ᱢᱮ';
+
+  @override
+  String get certificateDownloadPDF => 'PDF ᱰᱟᱣᱱᱞᱳᱰ ᱢᱮ';
+
+  @override
+  String get certificateShare => 'ᱥᱟᱠᱷᱭᱚ ᱥᱟᱠᱟᱢ ᱦᱟᱹᱴᱤᱧ ᱢᱮ';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'ᱥᱟᱠᱷᱭᱚ ᱥᱟᱠᱟᱢ $filename ᱧᱩᱛᱩᱢ ᱛᱮ ᱥᱟᱺᱪᱚᱣ ᱮᱱᱟ';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'PDF ᱵᱮᱱᱟᱣ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮᱱᱟ: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'ᱠᱩᱭᱤᱡᱽ ᱴᱟᱭᱢᱚᱨ';
+
+  @override
+  String get quizTimerOff => 'ᱵᱚᱱᱫ';
+
+  @override
+  String get quizTimerLoading => 'ᱞᱳᱰ ᱦᱩᱭᱩᱜ ᱠᱟᱱᱟ';
+
+  @override
+  String get quizTimerSave => 'ᱥᱟᱧᱪᱟᱣ ᱢᱮ';
+
+  @override
+  String get quizTimerSaveFailed => 'ᱴᱟᱭᱢᱚᱨ ᱵᱟᱝ ᱥᱟᱧᱪᱟᱣ ᱞᱮᱱᱟ᱾ ᱫᱚᱦᱲᱟ ᱪᱮᱥᱴᱟ ᱢᱮ᱾';
+
+  @override
   String get notificationSettingTitle => 'ᱱᱚᱴᱤᱯᱷᱤᱠᱮᱥᱚᱱ';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsSat extends AppLocalizations {
   String get achievementUnlocked => 'ᱡᱤᱛᱠᱟᱹᱨ ᱟᱱᱞᱚᱠ ᱮᱱᱟ!';
 
   @override
+  String get couponCode => 'ᱪᱷᱟᱹᱰ ᱠᱳᱰ';
+
+  @override
+  String get couponCodeHint => 'ᱪᱷᱟᱹᱰ ᱠᱳᱰ ᱟᱫᱮᱨ ᱢᱮ';
+
+  @override
+  String get couponRedeemed => 'ᱪᱷᱟᱹᱰ ᱠᱳᱰ ᱡᱟᱣᱡᱟᱣ ᱞᱟᱹᱜᱤᱫ ᱵᱮᱵᱷᱟᱨ ᱦᱩᱭ ᱟᱠᱟᱱᱟ᱾';
+
+  @override
+  String get couponInvalid => 'ᱪᱷᱟᱹᱰ ᱠᱳᱰ ᱵᱷᱩᱞ ᱜᱮᱭᱟ᱾';
+
+  @override
+  String get couponAlreadyRedeemed => 'ᱱᱚᱣᱟ ᱪᱷᱟᱹᱰ ᱠᱳᱰ ᱢᱟᱲᱟᱝ ᱦᱚᱸ ᱵᱮᱵᱷᱟᱨ ᱦᱩᱭ ᱟᱠᱟᱱᱟ᱾';
+
+  @override
+  String get couponThrottled => 'ᱫᱚᱦᱲᱟ ᱪᱮᱥᱴᱟ ᱢᱟᱲᱟᱝ ᱛᱤᱸᱜᱩ ᱢᱮ᱾';
+
+  @override
   String get themeUnlocked => 'ᱱᱟᱶᱟ ᱛᱷᱤᱢ ᱧᱟᱢᱮᱱᱟ!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get savedDataError => 'ᱥᱟᱸᱪᱟᱣ ᱰᱟᱴᱟ ᱞᱳᱰ ᱥᱮ ᱟᱯᱰᱮᱴ ᱵᱟᱝ ᱦᱩᱭ ᱞᱮᱱᱟ᱾ ᱫᱚᱦᱲᱟ ᱪᱮᱥᱴᱟ ᱢᱮ᱾';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'ᱱᱚᱶᱟ ᱥᱟᱸᱪᱟᱣ ᱡᱤᱱᱤᱥ ᱱᱤᱛ ᱵᱟᱝ ᱧᱟᱢᱚᱜᱽᱟ᱾';
@@ -188,6 +342,39 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get leaderboard => 'ᱞᱤᱰᱟᱨᱵᱳᱨᱰ';
+
+  @override
+  String get leaderboardMyProgress => 'ᱤᱧᱟᱜ ᱞᱟᱦᱟᱱᱛᱤ';
+
+  @override
+  String get leaderboardUniversal => 'ᱜᱚᱴᱟ ᱡᱮᱜᱮᱛ';
+
+  @override
+  String get leaderboardRefresh => 'ᱞᱟᱦᱟᱱᱛᱤ ᱱᱟᱶᱟ ᱢᱮ';
+
+  @override
+  String get leaderboardYourProgress => 'ᱟᱢᱟᱜ ᱞᱟᱦᱟᱱᱛᱤ';
+
+  @override
+  String get leaderboardLifetimePoints => 'ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱡᱚᱛᱚ ᱯᱚᱭᱮᱱᱴ';
+
+  @override
+  String get leaderboardEarnedToday => 'ᱛᱮᱦᱮᱧ ᱧᱟᱢ ᱯᱚᱭᱮᱱᱴ';
+
+  @override
+  String get leaderboardQuizPoints => 'ᱠᱩᱭᱤᱡᱽ ᱯᱚᱭᱮᱱᱴ';
+
+  @override
+  String get leaderboardGamePoints => 'ᱠᱷᱮᱞ ᱯᱚᱭᱮᱱᱴ';
+
+  @override
+  String get leaderboardSignIn => 'ᱜᱚᱴᱟ ᱡᱮᱜᱮᱛ ᱞᱤᱰᱟᱨᱵᱳᱨᱰ ᱨᱮ ᱥᱮᱞᱮᱫᱚᱜ ᱞᱟᱹᱜᱤᱫ Google ᱛᱮ ᱥᱟᱭᱤᱱ ᱤᱱ ᱢᱮ᱾';
+
+  @override
+  String get leaderboardUnavailable => 'ᱜᱚᱴᱟ ᱡᱮᱜᱮᱛ ᱞᱤᱰᱟᱨᱵᱳᱨᱰ ᱵᱟᱹᱱᱩᱜᱼᱟ᱾';
+
+  @override
+  String get leaderboardPlayer => 'ᱠᱷᱮᱞᱚᱲᱤᱭᱟᱹ';
 
   @override
   String get shareApp => 'ᱮᱯ ᱥᱮᱭᱟᱨ';
@@ -2386,7 +2573,15 @@ class AppLocalizationsSat extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'ᱦᱟᱨ ᱥᱮᱨᱢᱟ Feb 7-14 ᱨᱮ ᱵᱷᱟᱰᱟ ᱵᱟᱹᱱᱩᱜ';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '$date ?????? ????? ?????? ????? ??????';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'ᱦᱟᱨ ᱥᱮᱨᱢᱟ Mar 8-15 ᱨᱮ ᱵᱷᱟᱰᱟ ᱵᱟᱹᱱᱩᱜ';
+
+  @override
+  String get achLocThemeCategorySpecial => 'ᱮᱥᱯᱮᱥᱤᱭᱟᱞ';
 
   @override
   String get achLocThemeLight => 'ᱞᱟᱠᱛᱤ';
@@ -2417,6 +2612,9 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'ᱚᱨᱳᱨᱟ';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'ᱢᱮᱴᱨᱤᱠᱥ';
@@ -4246,4 +4444,33 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'Arrange loose pieces';
+
+  @override
+  String get vibration => 'ᱠᱚᱢᱯᱚᱱ';
+
+  @override
+  String get vibrationDescription => 'ᱴᱷᱤᱠ ᱛᱮᱞᱟ ᱮᱢ ᱞᱮᱠᱷᱟᱱ ᱯᱷᱚᱱ ᱮᱠᱟᱞ ᱠᱟᱹᱯᱤᱜᱼᱟ᱾';
+
+  @override
+  String get vibrationSettingBusy => 'ᱛᱟᱝᱜᱤ ᱢᱮ…';
+
+  @override
+  String get vibrationSettingError => 'ᱠᱚᱢᱯᱚᱱ ᱥᱮᱴᱤᱝ ᱞᱳᱰ ᱥᱮ ᱥᱟᱧᱪᱟᱣ ᱵᱟᱝ ᱦᱩᱭ ᱞᱮᱱᱟ᱾ ᱫᱚᱦᱲᱟ ᱪᱮᱥᱴᱟ ᱢᱮ᱾';
+
+  @override
+  String get gameUiPlinko => 'ᱯᱞᱤᱱᱠᱳ';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'ᱛᱮᱦᱮᱧ ᱨᱮᱱᱟᱜ ᱥᱩᱡᱚᱜ: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'ᱠᱷᱩᱸᱴᱤ ᱠᱚ ᱛᱟᱞᱟ ᱪᱤᱯ ᱧᱩᱨ ᱢᱮ ᱟᱨ ᱵᱟᱹᱲᱛᱤ ᱯᱚᱮᱱᱴ ᱨᱮᱱᱟᱜ ᱜᱷᱚᱨ ᱡᱚᱥ ᱢᱮ᱾';
+
+  @override
+  String get gameUiDropChip => 'ᱪᱤᱯ ᱧᱩᱨ ᱢᱮ';
+
+  @override
+  String get gameUiScore => 'Score';
 }

@@ -1,13 +1,14 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 import '../models/achievement.dart';
 import 'certificate_service.dart';
 import 'daily_quiz_service.dart';
 import 'point_service.dart';
 import 'streak_service.dart';
+import 'entitlement_service.dart';
 
 class AchievementService {
   static final changes = ValueNotifier<int>(0);
@@ -432,7 +433,7 @@ class AchievementService {
   }
 
   static Future<List<String>> _getUnlockedIds() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final json = prefs.getString(_achievementKey);
 
@@ -442,13 +443,13 @@ class AchievementService {
   }
 
   static Future<void> _saveUnlockedIds(List<String> ids) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(_achievementKey, jsonEncode(ids));
   }
 
   static Future<int> incrementQuizCount() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     int count = prefs.getInt(_quizCountKey) ?? 0;
 
@@ -460,7 +461,7 @@ class AchievementService {
   }
 
   static Future<int> getQuizCount() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return prefs.getInt(_quizCountKey) ?? 0;
   }
 
@@ -508,6 +509,13 @@ class AchievementService {
 
     for (final achievement in _allAchievements) {
       if (unlocked.contains(achievement.id)) continue;
+      if (EntitlementService.achievementUnlocked(achievement.id)) {
+        unlocked.add(achievement.id);
+        newlyUnlocked.add(
+          achievement.copyWith(unlocked: true, current: achievement.target),
+        );
+        continue;
+      }
 
       bool shouldUnlock = false;
 
@@ -562,7 +570,9 @@ class AchievementService {
       }
 
       return achievement.copyWith(
-        unlocked: unlocked.contains(achievement.id),
+        unlocked:
+            EntitlementService.achievementUnlocked(achievement.id) ||
+            unlocked.contains(achievement.id),
         current: current,
       );
     }).toList();

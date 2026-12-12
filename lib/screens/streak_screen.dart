@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/game_localizations.dart';
 import '../services/streak_service.dart';
+import '../services/point_service.dart';
 import '../widgets/flag_ribbon_track.dart';
 
 class StreakScreen extends StatefulWidget {
@@ -86,7 +87,7 @@ class _StreakScreenState extends State<StreakScreen> {
                         leading: const Icon(Icons.card_giftcard),
                         title: Text(text.tomorrowsReward),
                         subtitle: Text(
-                          '${(data.current + 1) * 100} ${text.points}',
+                          '${formatPointValue((data.current + 1) * 100)} ${text.points}',
                         ),
                       ),
                     ],

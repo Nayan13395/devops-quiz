@@ -77,6 +77,42 @@ void main() {
     },
   );
 
+  testWidgets(
+    'system theme switches at local boundaries and restores the saved theme',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      var now = DateTime(2026, 12, 11, 5, 59, 59);
+      ThemeProvider createProvider() => ThemeProvider(clock: () => now);
+      var provider = createProvider();
+      await provider.loadTheme(totalPoints: 75000);
+      await provider.setTheme(theme: AppThemeType.ocean, totalPoints: 75000);
+      await provider.setSystemThemeEnabled(true);
+      expect(provider.themeData.brightness, Brightness.dark);
+
+      now = DateTime(2026, 12, 11, 6);
+      await tester.pump(const Duration(seconds: 1));
+      expect(provider.themeData.brightness, Brightness.light);
+      expect(provider.selectedTheme, AppThemeType.ocean);
+      now = DateTime(2026, 12, 11, 18);
+      await tester.pump(const Duration(hours: 12));
+      expect(provider.themeData.brightness, Brightness.dark);
+      expect(provider.selectedTheme, AppThemeType.dark);
+
+      provider.dispose();
+      provider = createProvider();
+      await provider.loadTheme(totalPoints: 75000);
+      expect(provider.systemThemeEnabled, isTrue);
+      expect(provider.themeData.brightness, Brightness.dark);
+      now = DateTime(2026, 12, 12, 10);
+      provider.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      expect(provider.themeData.brightness, Brightness.light);
+      await provider.setSystemThemeEnabled(false);
+      expect(provider.selectedTheme, AppThemeType.ocean);
+      expect(await ThemeService.loadSystemThemeEnabled(), isFalse);
+      provider.dispose();
+    },
+  );
+
   testWidgets('Themes screen exposes the Auto button', (tester) async {
     SharedPreferences.setMockInitialValues({'total_points': 75000});
     tester.view.devicePixelRatio = 1;
@@ -93,6 +129,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    final systemSwitch = find.byKey(const ValueKey('theme-system-toggle'));
+    await tester.tap(systemSwitch);
+    await tester.pumpAndSettle();
+    expect(provider.systemThemeEnabled, isTrue);
+    expect(await ThemeService.loadSystemThemeEnabled(), isTrue);
+
     final autoButton = find.byKey(const ValueKey('theme-auto-toggle'));
     expect(autoButton, findsOneWidget);
     expect(
@@ -102,6 +144,7 @@ void main() {
     await tester.tap(autoButton);
     await tester.pumpAndSettle();
     expect(provider.autoThemeEnabled, isTrue);
+    expect(provider.systemThemeEnabled, isFalse);
     expect(await ThemeService.loadAutoThemeEnabled(), isTrue);
 
     await tester.pumpWidget(const SizedBox.shrink());

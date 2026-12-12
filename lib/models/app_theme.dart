@@ -11,6 +11,7 @@ enum AppThemeType {
   solarFlare,
   forest,
   aurora,
+  skyOrange,
   matrix,
   cyberPurple,
   inferno,
@@ -37,6 +38,19 @@ enum AppThemeType {
   antMan,
   captainMarvel,
   doctorStrange,
+  avengersDoomsday,
+  king,
+  dunePartThree,
+  golmaalFive,
+  loveAndWar,
+  prideOfBharat,
+  naagzilla,
+  lagJaGale,
+  tumbbadTwo,
+  spiderManBeyondTheSpiderVerse,
+  supermanManOfTomorrow,
+  frozenThree,
+  avengersSecretWars,
   dc,
   batman,
   superman,
@@ -49,30 +63,54 @@ enum AppThemeType {
   rainbow,
 }
 
-enum AnnualThemeFreePeriod { valentinesWeek, dqSpecialWeek }
+enum AnnualThemeFreePeriod { valentinesWeek, dqSpecialWeek, avengersDoomsday }
+
+enum ThemeCategory { points, special }
 
 class AppThemeInfo {
   final AppThemeType type;
   final String name;
   final String emoji;
   final int requiredPoints;
+  final ThemeCategory category;
   final Color primaryColor;
   final Color secondaryColor;
   final Color? tertiaryColor;
   final Brightness brightness;
   final AnnualThemeFreePeriod? annualFreePeriod;
+  final MovieReleaseDate? releaseDate;
+  final String? releaseSourceUrl;
+  final String? releaseDateChecked;
 
   const AppThemeInfo({
     required this.type,
     required this.name,
     required this.emoji,
     required this.requiredPoints,
+    this.category = ThemeCategory.points,
     required this.primaryColor,
     required this.secondaryColor,
     this.tertiaryColor,
     required this.brightness,
     this.annualFreePeriod,
+    this.releaseDate,
+    this.releaseSourceUrl,
+    this.releaseDateChecked,
   });
+
+  bool get isTimeLimitedRelease =>
+      releaseDate != null ||
+      annualFreePeriod == AnnualThemeFreePeriod.avengersDoomsday;
+}
+
+class MovieReleaseDate {
+  final int year;
+  final int month;
+  final int day;
+
+  const MovieReleaseDate(this.year, this.month, this.day);
+
+  DateTime get date => DateTime(year, month, day);
 }
 
 class AppThemes {
@@ -186,6 +224,17 @@ class AppThemes {
       brightness: Brightness.dark,
     ),
 
+    // 175,000 POINTS
+    AppThemeInfo(
+      type: AppThemeType.skyOrange,
+      name: 'Sky Orange',
+      emoji: '🌤️',
+      requiredPoints: 175000,
+      primaryColor: Color(0xFF0277BD),
+      secondaryColor: Color(0xFFF57C00),
+      brightness: Brightness.light,
+    ),
+
     // 200,000 POINTS
     AppThemeInfo(
       type: AppThemeType.matrix,
@@ -244,7 +293,8 @@ class AppThemes {
       type: AppThemeType.barbee,
       name: 'Barbee',
       emoji: '💗',
-      requiredPoints: 30000,
+      requiredPoints: 0,
+      category: ThemeCategory.special,
       primaryColor: Color(0xFFC2185B),
       secondaryColor: Color(0xFFF06292),
       brightness: Brightness.dark,
@@ -254,7 +304,8 @@ class AppThemes {
       type: AppThemeType.valentineDay,
       name: 'Valentine Day',
       emoji: '❤️',
-      requiredPoints: 40000,
+      requiredPoints: 0,
+      category: ThemeCategory.special,
       primaryColor: Color(0xFF8B0000),
       secondaryColor: Color(0xFFE53935),
       brightness: Brightness.dark,
@@ -265,12 +316,200 @@ class AppThemes {
       type: AppThemeType.dqSpecial,
       name: 'DQ Special',
       emoji: '🌈',
-      requiredPoints: 600000,
+      requiredPoints: 0,
+      category: ThemeCategory.special,
       primaryColor: Color(0xFFE53935),
       secondaryColor: Color(0xFFFDD835),
       tertiaryColor: Color(0xFF039BE5),
       brightness: Brightness.light,
       annualFreePeriod: AnnualThemeFreePeriod.dqSpecialWeek,
+    ),
+    AppThemeInfo(
+      type: AppThemeType.avengersDoomsday,
+      name: 'Avengers Doomsday',
+      emoji: '🌌',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF263238),
+      secondaryColor: Color(0xFF5C6BC0),
+      tertiaryColor: Color(0xFF78909C),
+      brightness: Brightness.dark,
+      annualFreePeriod: AnnualThemeFreePeriod.avengersDoomsday,
+    ),
+    AppThemeInfo(
+      type: AppThemeType.king,
+      name: 'King',
+      emoji: '👑',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF3E2723),
+      secondaryColor: Color(0xFFD4AF37),
+      tertiaryColor: Color(0xFF6D4C41),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2026, 12, 24),
+      releaseSourceUrl:
+          'https://variety.com/2026/film/global/shah-rukh-khan-king-release-date-1236639906/',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.dunePartThree,
+      name: 'Dune: Part Three',
+      emoji: '🏜️',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF5D4037),
+      secondaryColor: Color(0xFFB77940),
+      tertiaryColor: Color(0xFF263238),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2026, 12, 18),
+      releaseSourceUrl: 'https://www.warnerbros.com/movies/dune-part-three',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.golmaalFive,
+      name: 'Golmaal 5',
+      emoji: '🤹',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF00695C),
+      secondaryColor: Color(0xFFFFB300),
+      tertiaryColor: Color(0xFFE53935),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 1, 8),
+      releaseSourceUrl:
+          'https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/golmaal-5-release-date-announced-rohit-shetty-announces-january-8-2027-release-for-ajay-devgn-akshay-kumar-and-arshad-warsi-kunal-kemmu-starrer-comedy-franchise/articleshow/134350891.cms',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.loveAndWar,
+      name: 'Love and War',
+      emoji: '🕊️',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF7B1F33),
+      secondaryColor: Color(0xFFD6A85F),
+      tertiaryColor: Color(0xFF455A64),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 1, 21),
+      releaseSourceUrl:
+          'https://variety.com/2026/global/news/ranbir-kapoor-alia-bhatt-vicky-kaushal-sanjay-leela-bhansali-love-and-war-trailer-1236971065/',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.prideOfBharat,
+      name: 'Pride of Bharat',
+      emoji: '🦁',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF4E342E),
+      secondaryColor: Color(0xFFFF9800),
+      tertiaryColor: Color(0xFF1565C0),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 1, 21),
+      releaseSourceUrl: 'https://www.imdb.com/title/tt31324702/',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.naagzilla,
+      name: 'Naagzilla',
+      emoji: '🐍',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF1B5E20),
+      secondaryColor: Color(0xFF7CB342),
+      tertiaryColor: Color(0xFFFFD54F),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 2, 12),
+      releaseSourceUrl:
+          'https://www.ndtv.com/entertainment/kartik-aaryans-naagzilla-pushed-to-february-2027-for-valentines-week-release-11361536',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.lagJaGale,
+      name: 'Lag Ja Gale',
+      emoji: '💞',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF880E4F),
+      secondaryColor: Color(0xFFEF5350),
+      tertiaryColor: Color(0xFFFFCC80),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 5, 14),
+      releaseSourceUrl:
+          'https://www.indiatoday.in/movies/bollywood/story/janhvi-kapoor-tiger-shroff-lakshya-lag-ja-gale-may-14-2027-release-date-amid-peddi-row-2923976-2026-06-09',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.spiderManBeyondTheSpiderVerse,
+      name: 'Beyond the Spider-Verse',
+      emoji: '🕸️',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF4A148C),
+      secondaryColor: Color(0xFFE91E63),
+      tertiaryColor: Color(0xFF00ACC1),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 6, 18),
+      releaseSourceUrl: 'https://beyondthespiderverse.movie/trailer/',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.supermanManOfTomorrow,
+      name: 'Man of Tomorrow',
+      emoji: '🦸',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF1565C0),
+      secondaryColor: Color(0xFFD32F2F),
+      tertiaryColor: Color(0xFFFFD54F),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 7, 9),
+      releaseSourceUrl:
+          'https://variety.com/2025/film/news/superman-sequel-release-date-man-of-tomorrow-july-2027-1236506322/',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.tumbbadTwo,
+      name: 'Tumbbad 2',
+      emoji: '🌧️',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF3E2723),
+      secondaryColor: Color(0xFF795548),
+      tertiaryColor: Color(0xFFBCAAA4),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 12, 3),
+      releaseSourceUrl:
+          'https://timesofindia.indiatimes.com/entertainment/hindi/bollywood/news/tumbbad-2-first-look-sohum-shah-and-nawazuddin-siddiqui-starrer-officially-locked-for-december-3-2027-release/articleshow/130606364.cms',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.frozenThree,
+      name: 'Frozen 3',
+      emoji: '❄️',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF1565C0),
+      secondaryColor: Color(0xFF80DEEA),
+      tertiaryColor: Color(0xFFE1F5FE),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 11, 24),
+      releaseSourceUrl: 'https://en.wikipedia.org/wiki/Frozen_3',
+      releaseDateChecked: '2026-12-12',
+    ),
+    AppThemeInfo(
+      type: AppThemeType.avengersSecretWars,
+      name: 'Avengers: Secret Wars',
+      emoji: '⭐',
+      requiredPoints: 0,
+      category: ThemeCategory.special,
+      primaryColor: Color(0xFF311B92),
+      secondaryColor: Color(0xFFEF6C00),
+      tertiaryColor: Color(0xFFB0BEC5),
+      brightness: Brightness.dark,
+      releaseDate: MovieReleaseDate(2027, 12, 17),
+      releaseSourceUrl: 'https://www.marvel.com/movies/avengers-secret-wars',
+      releaseDateChecked: '2026-12-12',
     ),
 
     AppThemeInfo(
@@ -569,27 +808,70 @@ class AppThemes {
   }
 
   static bool isUnlocked(AppThemeInfo theme, int totalPoints, {DateTime? now}) {
+    if (theme.category == ThemeCategory.special) {
+      return isFreeNow(theme, now: now);
+    }
     return totalPoints >= theme.requiredPoints || isFreeNow(theme, now: now);
   }
 
   static bool isFreeNow(AppThemeInfo theme, {DateTime? now}) {
     final date = now ?? DateTime.now();
+    if (theme.releaseDate != null) {
+      final release = theme.releaseDate!.date;
+      final start = DateTime(release.year, release.month, release.day - 7);
+      final end = DateTime(release.year, release.month, release.day + 7);
+      final localDate = DateTime(date.year, date.month, date.day);
+      return !localDate.isBefore(start) && !localDate.isAfter(end);
+    }
     switch (theme.annualFreePeriod) {
       case AnnualThemeFreePeriod.valentinesWeek:
         return date.month == 2 && date.day >= 7 && date.day <= 14;
       case AnnualThemeFreePeriod.dqSpecialWeek:
         return date.month == 3 && date.day >= 8 && date.day <= 15;
+      case AnnualThemeFreePeriod.avengersDoomsday:
+        return date.year == 2026 &&
+            date.month == 12 &&
+            date.day >= 16 &&
+            date.day <= 31;
       case null:
         return false;
     }
   }
 
+  /// Last free day of the current free window, or null when not free now.
+  static DateTime? freeUntil(AppThemeInfo theme, {DateTime? now}) {
+    final date = now ?? DateTime.now();
+    if (!isFreeNow(theme, now: date)) return null;
+    if (theme.releaseDate != null) {
+      final release = theme.releaseDate!.date;
+      return DateTime(release.year, release.month, release.day + 7);
+    }
+    switch (theme.annualFreePeriod) {
+      case AnnualThemeFreePeriod.valentinesWeek:
+        return DateTime(date.year, 2, 14);
+      case AnnualThemeFreePeriod.dqSpecialWeek:
+        return DateTime(date.year, 3, 15);
+      case AnnualThemeFreePeriod.avengersDoomsday:
+        return DateTime(2026, 12, 31);
+      case null:
+        return null;
+    }
+  }
+
   static String? freePeriodLabel(AppThemeInfo theme) {
+    if (theme.releaseDate != null) {
+      final release = theme.releaseDate!;
+      final start = DateTime(release.year, release.month, release.day - 7);
+      final end = DateTime(release.year, release.month, release.day + 7);
+      return 'Free ${start.month}/${start.day}-${end.month}/${end.day}, ${start.year}';
+    }
     switch (theme.annualFreePeriod) {
       case AnnualThemeFreePeriod.valentinesWeek:
         return 'Free Feb 7-14 each year';
       case AnnualThemeFreePeriod.dqSpecialWeek:
         return 'Free Mar 8-15 each year';
+      case AnnualThemeFreePeriod.avengersDoomsday:
+        return 'Free Dec 16-31, 2026';
       case null:
         return null;
     }

@@ -14,7 +14,6 @@ class _SoundSettingsState extends State<SoundSettings> {
   bool _enabled = true;
   bool _loading = true;
   bool _saving = false;
-  bool _previewing = false;
   bool _loadFailed = false;
 
   @override
@@ -62,18 +61,6 @@ class _SoundSettingsState extends State<SoundSettings> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _preview() async {
-    setState(() => _previewing = true);
-    try {
-      await GameSoundService.preview();
-    } catch (error, stack) {
-      debugPrint('Sound preview failed: $error\n$stack');
-      if (mounted) _showError(AppLocalizations.of(context)!.soundPlaybackError);
-    } finally {
-      if (mounted) setState(() => _previewing = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -104,23 +91,7 @@ class _SoundSettingsState extends State<SoundSettings> {
           value: _enabled,
           onChanged: _loading || _saving || _loadFailed ? null : _toggle,
         ),
-        if (_loadFailed)
-          TextButton(onPressed: _load, child: Text(l10n.retry))
-        else
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 8),
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton.icon(
-                key: const ValueKey('settings-test-sound'),
-                icon: const Icon(Icons.play_arrow_rounded),
-                label: Text(l10n.testSound),
-                onPressed: !_enabled || _loading || _saving || _previewing
-                    ? null
-                    : _preview,
-              ),
-            ),
-          ),
+        if (_loadFailed) TextButton(onPressed: _load, child: Text(l10n.retry)),
       ],
     );
   }

@@ -21,6 +21,121 @@ class AppLocalizationsKn extends AppLocalizations {
   String get gameUiMazeGoal => 'ಆ್ಯಪ್‌ನ ಐಕಾನ್‌ಗೆ ಹೋಗುವ ದಾರಿಯನ್ನು ಹುಡುಕಿ.';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHubಗೆ ಸೈನ್ ಇನ್ ಮಾಡುವುದನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ.';
+
+  @override
+  String get menuBadgeNew => 'ಹೊಸದು';
+
+  @override
+  String get cloudComputing => 'ಮೇಘ ಗಣಕೀಕರಣ';
+
+  @override
+  String get scripting => 'ಸ್ಕ್ರಿಪ್ಟಿಂಗ್';
+
+  @override
+  String get bashScripting => 'Bash ಸ್ಕ್ರಿಪ್ಟಿಂಗ್';
+
+  @override
+  String get settingsRecoverProgress => 'ಹಿಂದಿನ ಪ್ರಗತಿಯನ್ನು ಮರುಪಡೆಯಿರಿ';
+
+  @override
+  String get settingsRecoverProgressTitle => 'ಹಿಂದಿನ ಪ್ರಗತಿಯನ್ನು ಮರುಪಡೆಯಬೇಕೇ?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'ಹಳೆಯ ಆವೃತ್ತಿಗಳು ಖಾತೆ ID ಇಲ್ಲದೆ ಈ ಸಾಧನದಲ್ಲಿ ಪ್ರಗತಿಯನ್ನು ಉಳಿಸುತ್ತಿದ್ದವು. ಆ ಪ್ರಗತಿ $email ಅವರಿಗೆ ಸೇರಿದ್ದರೆ ಮಾತ್ರ ಮುಂದುವರಿಯಿರಿ. ನಿಮ್ಮ ಮೂಲ ಡೇಟಾವನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ. ಈ ಸಾಧನದ ಬ್ಯಾಕಪ್ ಅನ್ನು ಒಂದೇ ಖಾತೆ ಮಾತ್ರ ತನ್ನದಾಗಿಸಿಕೊಳ್ಳಬಹುದು.';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'ಪ್ರಗತಿಯನ್ನು ಮರುಪಡೆಯಲಾಗಿದೆ. ನಿಮ್ಮ ಅಂಕಗಳನ್ನು ನವೀಕರಿಸಲು ರಸಪ್ರಶ್ನೆಯನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'ಈ ಖಾತೆಗೆ ಸಂಬಂಧಿಸಿದ ಹಕ್ಕು ಪಡೆಯದ ಪ್ರಗತಿ ಕಂಡುಬಂದಿಲ್ಲ.';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'ಮರುಪಡೆಯುವಿಕೆ ಪೂರ್ಣಗೊಳ್ಳಲಿಲ್ಲ. ನಿಮ್ಮ ಮೂಲ ಡೇಟಾ ಇನ್ನೂ ಈ ಸಾಧನದಲ್ಲಿದೆ.';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider ಅನ್ನು ಈ ಖಾತೆಗೆ ಜೋಡಿಸಲಾಗಿದೆ.';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'ಈ ಸೈನ್-ಇನ್ ಈಗಾಗಲೇ ಮತ್ತೊಂದು ಖಾತೆಗೆ ಸೇರಿದೆ. ಯಾವುದೇ ಪ್ರಗತಿಯನ್ನು ವಿಲೀನಗೊಳಿಸಲಾಗಿಲ್ಲ.';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return '$provider ಸೈನ್-ಇನ್ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿಲ್ಲ.';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return '$provider ಅನ್ನು ಜೋಡಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಪ್ರಗತಿಯಲ್ಲಿ ಯಾವುದೇ ಬದಲಾವಣೆಯಾಗಿಲ್ಲ.';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'ಮತ್ತೊಂದು ಪೂರೈಕೆದಾರರನ್ನು ಜೋಡಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ಖಾತೆಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return '$provider ಅನ್ನು ಜೋಡಿಸಿ';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'GitHub ಖಾತೆಗೆ ಸಂಪರ್ಕಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'ಪ್ರಮಾಣಪತ್ರದಲ್ಲಿನ ಹೆಸರು';
+
+  @override
+  String get certificateEnterFullName => 'ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ';
+
+  @override
+  String get certificateView => 'ಪ್ರಮಾಣಪತ್ರವನ್ನು ವೀಕ್ಷಿಸಿ';
+
+  @override
+  String get certificateDownloadPDF => 'PDF ಅನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ';
+
+  @override
+  String get certificateShare => 'ಪ್ರಮಾಣಪತ್ರವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'ಪ್ರಮಾಣಪತ್ರವನ್ನು $filename ಎಂದು ಉಳಿಸಲಾಗಿದೆ';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'PDF ರಚಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'ರಸಪ್ರಶ್ನೆ ಟೈಮರ್';
+
+  @override
+  String get quizTimerOff => 'ಆಫ್';
+
+  @override
+  String get quizTimerLoading => 'ಲೋಡ್ ಆಗುತ್ತಿದೆ';
+
+  @override
+  String get quizTimerSave => 'ಉಳಿಸಿ';
+
+  @override
+  String get quizTimerSaveFailed => 'ಟೈಮರ್ ಉಳಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
   String get notificationSettingTitle => 'ಅಧಿಸೂಚನೆಗಳು';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsKn extends AppLocalizations {
   String get achievementUnlocked => 'ಸಾಧನೆ ಅನ್‌ಲಾಕ್ ಆಗಿದೆ!';
 
   @override
+  String get couponCode => 'ಕೂಪನ್ ಕೋಡ್';
+
+  @override
+  String get couponCodeHint => 'ಕೂಪನ್ ಕೋಡ್ ನಮೂದಿಸಿ';
+
+  @override
+  String get couponRedeemed => 'ಕೂಪನ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ರಿಡೀಮ್ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get couponInvalid => 'ಅಮಾನ್ಯ ಕೂಪನ್ ಕೋಡ್.';
+
+  @override
+  String get couponAlreadyRedeemed => 'ಈ ಕೂಪನ್ ಕೋಡ್ ಅನ್ನು ಈಗಾಗಲೇ ರಿಡೀಮ್ ಮಾಡಲಾಗಿದೆ.';
+
+  @override
+  String get couponThrottled => 'ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುವ ಮೊದಲು ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಕಾಯಿರಿ.';
+
+  @override
   String get themeUnlocked => 'ಹೊಸ ಥೀಮ್ ಲಭ್ಯವಿದೆ!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get savedDataError => 'ಉಳಿಸಿದ ಡೇಟಾವನ್ನು ಲೋಡ್ ಮಾಡಲು ಅಥವಾ ನವೀಕರಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'ಈ ಉಳಿಸಿದ ಅಂಶವು ಇನ್ನು ಲಭ್ಯವಿಲ್ಲ.';
@@ -188,6 +342,39 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get leaderboard => 'ಅಗ್ರಪಟ್ಟಿ';
+
+  @override
+  String get leaderboardMyProgress => 'ನನ್ನ ಪ್ರಗತಿ';
+
+  @override
+  String get leaderboardUniversal => 'ಜಾಗತಿಕ';
+
+  @override
+  String get leaderboardRefresh => 'ಪ್ರಗತಿಯನ್ನು ನವೀಕರಿಸಿ';
+
+  @override
+  String get leaderboardYourProgress => 'ನಿಮ್ಮ ಪ್ರಗತಿ';
+
+  @override
+  String get leaderboardLifetimePoints => 'ಇದುವರೆಗಿನ ಒಟ್ಟು ಅಂಕಗಳು';
+
+  @override
+  String get leaderboardEarnedToday => 'ಇಂದು ಗಳಿಸಿದ ಅಂಕಗಳು';
+
+  @override
+  String get leaderboardQuizPoints => 'ರಸಪ್ರಶ್ನೆಯ ಅಂಕಗಳು';
+
+  @override
+  String get leaderboardGamePoints => 'ಆಟದ ಅಂಕಗಳು';
+
+  @override
+  String get leaderboardSignIn => 'ಜಾಗತಿಕ ಅಗ್ರಪಟ್ಟಿಗೆ ಸೇರಲು Google ಮೂಲಕ ಸೈನ್ ಇನ್ ಮಾಡಿ.';
+
+  @override
+  String get leaderboardUnavailable => 'ಜಾಗತಿಕ ಅಗ್ರಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.';
+
+  @override
+  String get leaderboardPlayer => 'ಆಟಗಾರ';
 
   @override
   String get shareApp => 'ಆ್ಯಪ್ ಹಂಚಿಕೊಳ್ಳಿ';
@@ -2386,7 +2573,15 @@ class AppLocalizationsKn extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'ಪ್ರತಿ ವರ್ಷ ಫೆಬ್ರವರಿ 7-14 ಉಚಿತ';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '$date ????? ???????? ????';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'ಪ್ರತಿ ವರ್ಷ ಮಾರ್ಚ್ 8-15 ಉಚಿತ';
+
+  @override
+  String get achLocThemeCategorySpecial => 'ವಿಶೇಷ';
 
   @override
   String get achLocThemeLight => 'ಲೈಟ್';
@@ -2417,6 +2612,9 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'ಅರೋರಾ';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'ಮ್ಯಾಟ್ರಿಕ್ಸ್';
@@ -4246,4 +4444,33 @@ class AppLocalizationsKn extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'ಚದುರಿದ ತುಣುಕುಗಳನ್ನು ಜೋಡಿಸಿ';
+
+  @override
+  String get vibration => 'ಕಂಪನ';
+
+  @override
+  String get vibrationDescription => 'ಸರಿಯಾದ ಉತ್ತರ ನೀಡಿದಾಗ ಫೋನ್ ಕಂಪಿಸುತ್ತದೆ.';
+
+  @override
+  String get vibrationSettingBusy => 'ದಯವಿಟ್ಟು ಕಾಯಿರಿ…';
+
+  @override
+  String get vibrationSettingError => 'ಕಂಪನದ ಸೆಟ್ಟಿಂಗ್ ಲೋಡ್ ಮಾಡಲು ಅಥವಾ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.';
+
+  @override
+  String get gameUiPlinko => 'ಪ್ಲಿಂಕೊ';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'ಇಂದಿನ ಅವಕಾಶಗಳು: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'ಗೂಟಗಳ ನಡುವೆ ಬಿಲ್ಲೆ ಬಿಟ್ಟು ಹೆಚ್ಚು ಅಂಕಗಳ ಮನೆಗೆ ಬೀಳಿಸಿ.';
+
+  @override
+  String get gameUiDropChip => 'ಬಿಲ್ಲೆ ಬಿಡಿ';
+
+  @override
+  String get gameUiScore => 'Score';
 }

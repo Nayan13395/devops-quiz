@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
+import '../../services/point_service.dart';
 
 class QuizHeader extends StatelessWidget {
   final int timeLeft;
+  final bool timerEnabled;
   final int points;
   final int currentQuestion;
   final int totalQuestions;
@@ -9,6 +12,7 @@ class QuizHeader extends StatelessWidget {
   const QuizHeader({
     super.key,
     required this.timeLeft,
+    this.timerEnabled = true,
     required this.points,
     required this.currentQuestion,
     required this.totalQuestions,
@@ -16,6 +20,19 @@ class QuizHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width < 400 ||
+        MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          _buildTimer(context),
+          _buildQuestionCounter(context),
+          _buildPoints(context),
+        ],
+      );
+    }
     return Row(
       children: [
         Expanded(
@@ -56,7 +73,9 @@ class QuizHeader extends StatelessWidget {
           const Icon(Icons.timer_outlined, size: 22),
           const SizedBox(width: 8),
           Text(
-            "${timeLeft}s",
+            timerEnabled
+                ? "${timeLeft}s"
+                : AppLocalizations.of(context)!.quizTimerOff,
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
         ],
@@ -94,7 +113,7 @@ class QuizHeader extends StatelessWidget {
           const Icon(Icons.workspace_premium, size: 22),
           const SizedBox(width: 8),
           Text(
-            "$points",
+            formatPointValue(points),
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
         ],

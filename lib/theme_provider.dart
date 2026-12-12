@@ -6,7 +6,13 @@ import 'models/app_theme.dart';
 import 'services/point_service.dart';
 import 'services/theme_service.dart';
 
-class ThemeProvider extends ChangeNotifier {
+class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
+  ThemeProvider({DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  final DateTime Function() _clock;
+  AppThemeType? _scheduledTheme;
+  Timer? _systemTimer;
+  bool get systemThemeEnabled => _scheduledTheme != null;
   AppThemeType _selectedTheme = AppThemeType.light;
   bool _autoThemeEnabled = false;
   Timer? _autoThemeTimer;
@@ -14,12 +20,12 @@ class ThemeProvider extends ChangeNotifier {
 
   bool _initialized = false;
 
-  AppThemeType get selectedTheme => _selectedTheme;
+  AppThemeType get selectedTheme => _scheduledTheme ?? _selectedTheme;
   bool get autoThemeEnabled => _autoThemeEnabled;
 
   bool get initialized => _initialized;
 
-  AppThemeInfo get currentTheme => AppThemes.getTheme(_selectedTheme);
+  AppThemeInfo get currentTheme => AppThemes.getTheme(selectedTheme);
 
   bool get isDark => currentTheme.brightness == Brightness.dark;
 
@@ -32,16 +38,22 @@ class ThemeProvider extends ChangeNotifier {
   // =========================================================
 
   Future<void> loadTheme({required int totalPoints, DateTime? now}) async {
+    final effectiveNow = now ?? _clock();
     _autoThemeEnabled = await ThemeService.loadAutoThemeEnabled();
     _selectedTheme = _autoThemeEnabled
         ? await ThemeService.loadDailyAutoTheme(
             totalPoints: totalPoints,
             previousTheme: _selectedTheme,
-            now: now,
+            now: effectiveNow,
           )
-        : await ThemeService.loadAvailableTheme(totalPoints, now: now);
+        : await ThemeService.loadAvailableTheme(totalPoints, now: effectiveNow);
 
     _initialized = true;
+
+    _updateSystemMode(
+      await ThemeService.loadSystemThemeEnabled(),
+      now: effectiveNow,
+    );
 
     notifyListeners();
     _scheduleAutoThemeChange();
@@ -52,6 +64,7 @@ class ThemeProvider extends ChangeNotifier {
     DateTime? now,
   }) async {
     final enable = !_autoThemeEnabled;
+    if (systemThemeEnabled) await setSystemThemeEnabled(false);
     _autoThemeTimer?.cancel();
     if (enable) {
       _selectedTheme = await ThemeService.loadDailyAutoTheme(
@@ -77,7 +90,7 @@ class ThemeProvider extends ChangeNotifier {
       previousTheme: _selectedTheme,
       now: now,
     );
-    if (_disposed) return;
+    if (_disposed || !_autoThemeEnabled) return;
     if (theme != _selectedTheme) {
       _selectedTheme = theme;
       notifyListeners();
@@ -102,6 +115,49 @@ class ThemeProvider extends ChangeNotifier {
     await ThemeService.clearAutoThemeDate();
   }
 
+  Future<void> setSystemThemeEnabled(bool enabled) async {
+    if (enabled == systemThemeEnabled) return;
+    if (enabled) await _disableAutoTheme();
+    _updateSystemMode(enabled);
+    await ThemeService.saveSystemThemeEnabled(enabled);
+    if (!_disposed) notifyListeners();
+  }
+
+  void _updateSystemMode(bool enabled, {DateTime? now}) {
+    _systemTimer?.cancel();
+    if (systemThemeEnabled) WidgetsBinding.instance.removeObserver(this);
+    _scheduledTheme = null;
+    if (!enabled || _disposed) return;
+    WidgetsBinding.instance.addObserver(this);
+    _scheduleSystemTheme(now ?? _clock());
+  }
+
+  void _scheduleSystemTheme(DateTime now) {
+    _systemTimer?.cancel();
+    final daylight = now.hour >= 6 && now.hour < 18;
+    _scheduledTheme = daylight ? _selectedTheme : AppThemeType.dark;
+    final next = DateTime(
+      now.year,
+      now.month,
+      now.day + (now.hour >= 18 ? 1 : 0),
+      daylight ? 18 : 6,
+    );
+    _systemTimer = Timer(next.difference(now), _refreshSystemTheme);
+  }
+
+  void _refreshSystemTheme() {
+    final previous = _scheduledTheme;
+    _scheduleSystemTheme(_clock());
+    if (previous != _scheduledTheme) notifyListeners();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && systemThemeEnabled) {
+      _refreshSystemTheme();
+    }
+  }
+
   // =========================================================
   // SELECT THEME
   // =========================================================
@@ -111,12 +167,13 @@ class ThemeProvider extends ChangeNotifier {
     required int totalPoints,
     DateTime? now,
   }) async {
+    final effectiveNow = now ?? _clock();
     final themeInfo = AppThemes.getTheme(theme);
 
     final unlocked = ThemeService.isThemeUnlocked(
       theme: themeInfo,
       totalPoints: totalPoints,
-      now: now,
+      now: effectiveNow,
     );
 
     if (!unlocked) {
@@ -124,6 +181,7 @@ class ThemeProvider extends ChangeNotifier {
     }
 
     await _disableAutoTheme();
+    if (systemThemeEnabled) await setSystemThemeEnabled(false);
     _selectedTheme = theme;
 
     await ThemeService.saveTheme(theme);
@@ -138,8 +196,10 @@ class ThemeProvider extends ChangeNotifier {
   // =========================================================
 
   Future<void> toggleTheme() async {
+    final wasDark = isDark;
+    if (systemThemeEnabled) await setSystemThemeEnabled(false);
     await _disableAutoTheme();
-    if (isDark) {
+    if (wasDark) {
       _selectedTheme = AppThemeType.light;
     } else {
       _selectedTheme = AppThemeType.dark;
@@ -152,6 +212,7 @@ class ThemeProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _updateSystemMode(false);
     _disposed = true;
     _autoThemeTimer?.cancel();
     super.dispose();

@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_theme.dart';
+import 'entitlement_service.dart';
 
 class ThemeService {
   ThemeService._();
@@ -8,11 +9,32 @@ class ThemeService {
   static const String _selectedThemeKey = 'selected_app_theme';
   static const String _autoThemeEnabledKey = 'auto_theme_enabled_v1';
   static const String _autoThemeDateKey = 'auto_theme_date_v1';
+  static const String _systemThemeKey = 'system_theme_enabled_v1';
+  static const String _previousThemeKey = 'previous_app_theme_v1';
+
+  static Future<bool> loadSystemThemeEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_systemThemeKey) ?? false;
+  }
+
+  static Future<void> saveSystemThemeEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_systemThemeKey, enabled);
+  }
 
   /// Save the theme selected by the user.
   static Future<void> saveTheme(AppThemeType theme) async {
     final prefs = await SharedPreferences.getInstance();
+    final previous = prefs.getString(_selectedThemeKey);
 
+    final themeInfo = AppThemes.getTheme(theme);
+    if (themeInfo.isTimeLimitedRelease &&
+        previous != theme.name &&
+        previous != null) {
+      await prefs.setString(_previousThemeKey, previous);
+    } else if (!themeInfo.isTimeLimitedRelease) {
+      await prefs.remove(_previousThemeKey);
+    }
     await prefs.setString(_selectedThemeKey, theme.name);
   }
 
@@ -93,7 +115,8 @@ class ThemeService {
     required int totalPoints,
     DateTime? now,
   }) {
-    return AppThemes.isUnlocked(theme, totalPoints, now: now);
+    return EntitlementService.themeUnlocked(theme.type) ||
+        AppThemes.isUnlocked(theme, totalPoints, now: now);
   }
 
   /// Number of points still required
@@ -139,8 +162,46 @@ class ThemeService {
     DateTime? now,
   }) async {
     final selected = await loadTheme();
+    final prefs = await SharedPreferences.getInstance();
 
     final themeInfo = AppThemes.getTheme(selected);
+
+    if (themeInfo.isTimeLimitedRelease &&
+        !isThemeUnlocked(
+          theme: themeInfo,
+          totalPoints: totalPoints,
+          now: now,
+        )) {
+      final previousName = prefs.getString(_previousThemeKey);
+      AppThemeType fallback = AppThemeType.light;
+      if (previousName != null) {
+        for (final candidate in AppThemeType.values) {
+          final candidateInfo = AppThemes.getTheme(candidate);
+          if (candidate.name == previousName &&
+              !candidateInfo.isTimeLimitedRelease &&
+              candidate != AppThemeType.avengersDoomsday) {
+            if (isThemeUnlocked(
+              theme: candidateInfo,
+              totalPoints: totalPoints,
+              now: now,
+            )) {
+              fallback = candidate;
+            }
+            break;
+          }
+        }
+      }
+      await prefs.setString(_selectedThemeKey, fallback.name);
+      await prefs.remove(_previousThemeKey);
+      return fallback;
+    }
+
+    // Previously selected Barbee and Valentine themes must survive catalog
+    // changes that remove their points-based unlock; they remain special-only.
+    if (selected == AppThemeType.barbee ||
+        selected == AppThemeType.valentineDay) {
+      return selected;
+    }
 
     if (isThemeUnlocked(theme: themeInfo, totalPoints: totalPoints, now: now)) {
       return selected;

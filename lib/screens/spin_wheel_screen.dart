@@ -5,9 +5,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 import '../widgets/game_board_layout.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../services/game_sound_service.dart';
+import '../services/point_service.dart';
 import 'reward_question_screen.dart';
 
 class SpinWheelScreen extends StatefulWidget {
@@ -64,7 +65,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
   // =========================================================
 
   Future<void> _checkDailySpin() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final lastSpin = prefs.getString(_lastSpinKey);
 
@@ -142,7 +143,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
     // User must answer the question correctly.
     // =======================================================
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(_lastSpinKey, _dateKey(DateTime.now()));
 
@@ -200,7 +201,7 @@ class _SpinWheelScreenState extends State<SpinWheelScreen>
               const SizedBox(height: 10),
 
               Text(
-                '⭐ $reward',
+                '⭐ ${formatPointValue(reward)}',
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,

@@ -71,8 +71,6 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
   bool _started = false;
   bool _finished = false;
   int _moves = 0;
-  int _seconds = 0;
-  Timer? _clock;
 
   int? _dragPointer;
   int? _dragGroup;
@@ -103,7 +101,6 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
   @override
   void dispose() {
     _artworkRequest++;
-    _clock?.cancel();
     _settle.dispose();
     _artwork?.dispose();
     super.dispose();
@@ -164,7 +161,6 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
   void _prepareLevel(int level) {
     _level = level;
     _model = null;
-    _clock?.cancel();
     _settle.stop();
     _artworkLoading = true;
     _artworkFailed = false;
@@ -193,16 +189,9 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
     _started = false;
     _finished = false;
     _moves = 0;
-    _seconds = 0;
     _dragPointer = null;
     _dragGroup = null;
     _settle.stop();
-    _clock?.cancel();
-    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted && !_finished && _model != null) {
-        setState(() => _seconds++);
-      }
-    });
   }
 
   /// Lays pieces out around the edges, keeping the middle free for building.
@@ -353,8 +342,9 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
       _started = true;
       _moves++;
       _order
-        ..remove(group)
-        ..remove(result.group)
+        ..removeWhere(
+          (id) => id == result.group || !model.groupIds.contains(id),
+        )
         ..add(result.group);
     });
     if (model.isSolved) {
@@ -368,7 +358,6 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
 
   void _complete(int group) {
     _finished = true;
-    _clock?.cancel();
     unawaited(GameSoundService.play(GameSoundEffect.win));
     _settleGroup = group;
     _settleFrom = _model!.offsetOf(group);
@@ -483,9 +472,6 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
     }
   }
 
-  String _clockText() =>
-      '${_seconds ~/ 60}:${(_seconds % 60).toString().padLeft(2, '0')}';
-
   Widget _piece(int piece, int group, _Layout layout) {
     final model = _model!;
     final cell = layout.cell;
@@ -567,33 +553,6 @@ class _JigsawPuzzleScreenState extends State<JigsawPuzzleScreen>
         for (final group in _order)
           for (final piece in model.membersOf(group).toList()..sort())
             _piece(piece, group, layout),
-        Positioned(
-          top: 8,
-          right: 10,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: Colors.black38,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                child: Text(
-                  _clockText(),
-                  key: const ValueKey('jigsaw-timer'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }

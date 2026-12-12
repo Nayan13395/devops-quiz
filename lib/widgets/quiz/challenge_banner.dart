@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/challenge.dart';
+import '../../services/point_service.dart';
 
 class ChallengeBanner extends StatelessWidget {
   final Challenge challenge;
@@ -62,7 +63,7 @@ class ChallengeBanner extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              "+${challenge.reward}",
+              "+${formatPointValue(challenge.reward)}",
               style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

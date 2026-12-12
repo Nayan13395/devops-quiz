@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 class SavedDataService {
   static const cardsKey = 'saved_learning_cards';
@@ -10,7 +10,7 @@ class SavedDataService {
   static Future<Set<String>> questionIds() => _read(questionsKey);
 
   static Future<Set<String>> _read(String key) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return (prefs.getStringList(key) ?? []).toSet();
   }
 
@@ -21,7 +21,7 @@ class SavedDataService {
       _write(questionsKey, id, saved);
 
   static Future<void> _write(String key, String id, bool saved) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final ids = (prefs.getStringList(key) ?? []).toSet();
     if (saved) {
       ids.add(id);

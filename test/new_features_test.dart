@@ -274,7 +274,7 @@ void main() {
     );
     expect(
       devOpsQuestions.map((question) => question.category).toSet(),
-      hasLength(21),
+      equals(QuestionService.devOpsCategories),
     );
   });
 
@@ -539,15 +539,25 @@ void main() {
           'app_update_9.9.9',
           'rate_app_v1',
           'certificate_Ansible',
-          'certificates_v1',
-          'new_sets_v1',
           'board_games_v1',
-          'themes_v2',
-          'languages_v1',
           'milestones_v1',
-          'whats_new_v1102',
+          'whats_new_v1107',
         ]),
       );
+      const olderFeatureIds = [
+        'certificates_v1',
+        'new_sets_v1',
+        'themes_v2',
+        'languages_v1',
+        'whats_new_v1102',
+        'whats_new_v1106',
+        'auto_themes_v1',
+        'game_sounds_v1',
+        'regional_festivals_v1',
+      ];
+      for (final id in olderFeatureIds) {
+        expect(ids, isNot(contains(id)), reason: '$id must be hidden');
+      }
       expect(
         notifications
             .singleWhere((n) => n.id == 'app_update_9.9.9')
@@ -591,8 +601,32 @@ void main() {
     }
   });
 
+  test(
+    'daily login bonus rejects guests and preserves signed-in duplicate protection',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      DailyLoginBonusService.setSignedInOverride(false);
+
+      expect(await DailyLoginBonusService.claimDailyBonus(), isNull);
+      expect(await DailyLoginBonusService.isBonusAvailableToday(), isFalse);
+      expect(await DailyLoginBonusService.hasClaimedToday(), isFalse);
+      expect(await DailyLoginBonusService.getLastBonusAmount(), isNull);
+      expect(await DailyLoginBonusService.getLastBonusDate(), isNull);
+
+      DailyLoginBonusService.setSignedInOverride(true);
+      addTearDown(() => DailyLoginBonusService.setSignedInOverride(null));
+
+      final bonus = await DailyLoginBonusService.claimDailyBonus();
+      expect(bonus, isNotNull);
+      expect(await DailyLoginBonusService.hasClaimedToday(), isTrue);
+      expect(await DailyLoginBonusService.claimDailyBonus(), isNull);
+    },
+  );
+
   test('claimed daily reward stays visible until the user reads it', () async {
     SharedPreferences.setMockInitialValues({});
+    DailyLoginBonusService.setSignedInOverride(true);
+    addTearDown(() => DailyLoginBonusService.setSignedInOverride(null));
 
     final bonus = await DailyLoginBonusService.claimDailyBonus();
     expect(bonus, isNotNull);
@@ -853,7 +887,7 @@ void main() {
       const CommandMatchScreen(),
       'Tap a command, then tap its meaning.',
     ),
-    ('port master', const PortMasterScreen(), 'Save question'),
+    ('port master', const PortMasterScreen(), 'Save'),
     ('tic-tac-toe', const TicTacToeScreen(), 'Your turn'),
     ('connect four', const ConnectFourScreen(), 'Red to move'),
     ('ludo', const LudoGameScreen(), 'Ludo'),
@@ -993,9 +1027,19 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('tic-tac-toe-cell-0')));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
 
-    expect(find.text('O'), findsOneWidget);
+    var computerMarks = 0;
+    for (var index = 0; index < 9; index++) {
+      computerMarks += find
+          .descendant(
+            of: find.byKey(ValueKey('tic-tac-toe-cell-$index')),
+            matching: find.text('O'),
+          )
+          .evaluate()
+          .length;
+    }
+    expect(computerMarks, 1);
     expect(find.text('Your turn'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

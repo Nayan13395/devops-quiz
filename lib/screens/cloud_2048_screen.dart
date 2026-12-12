@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../l10n/game_localizations.dart';
 import '../services/cloud_2048_service.dart';
 import '../services/game_sound_service.dart';
+import '../services/point_service.dart';
 import '../widgets/game_board_layout.dart';
 
 class Cloud2048Screen extends StatefulWidget {
@@ -91,7 +92,7 @@ class _Cloud2048ScreenState extends State<Cloud2048Screen> {
       if (bonus > 0 && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('+$bonus pts!'),
+            content: Text('+${formatPointValue(bonus)} pts!'),
             duration: const Duration(seconds: 2),
           ),
         );

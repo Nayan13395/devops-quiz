@@ -1,6 +1,7 @@
 import 'dart:math';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
+import 'entitlement_service.dart';
 
 import 'game_rewards.dart';
 import 'point_service.dart';
@@ -40,7 +41,7 @@ class ArrowPuzzleLevel {
 class ArrowPuzzleService {
   ArrowPuzzleService._();
 
-  static const int levelCount = 200;
+  static const int levelCount = 500;
   static const int hintsPerLevel = 5;
   static const int rewardPerLevel = GameRewards.levelCompletion;
   static const String _completedKey = 'arrow_puzzle_completed_levels_v1';
@@ -60,16 +61,22 @@ class ArrowPuzzleService {
 
   static int livesFor(int level) => 3 + min(2, level ~/ 40);
 
-  static int colsFor(int level) => level > 100
-      ? 16 + (level - 101) ~/ 20
-      : level <= 4
-      ? 6 + level
-      : 10 + min(5, (level - 5) ~/ 16);
+  static int colsFor(int level) {
+    if (level >= 201) {
+      // Keep later boards compact enough for comfortable mobile play.
+      return min(30, 26 + (level - 201) ~/ 50);
+    }
+    if (level > 100) return 16 + (level - 101) ~/ 20;
+    if (level <= 4) return 6 + level;
+    return 10 + min(5, (level - 5) ~/ 16);
+  }
 
   static int rowsFor(int level) => (colsFor(level) * 1.35).round();
 
-  static int maxLengthFor(int level) =>
-      level > 100 ? 13 + (level - 101) ~/ 20 : min(12, 6 + level ~/ 12);
+  static int maxLengthFor(int level) {
+    if (level >= 201) return min(24, 18 + (level - 201) ~/ 50);
+    return level > 100 ? 13 + (level - 101) ~/ 20 : min(12, 6 + level ~/ 12);
+  }
 
   /// The outline the arrows are packed into. The first levels are plain
   /// squares to teach the rules, then the outlines cycle through the shapes.
@@ -386,7 +393,7 @@ class ArrowPuzzleService {
   }
 
   static Future<Set<int>> loadCompletedLevels() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final completed = <int>{};
     for (final value in prefs.getStringList(_completedKey) ?? const []) {
       final level = int.tryParse(value);
@@ -398,7 +405,7 @@ class ArrowPuzzleService {
   }
 
   static Future<Map<int, Set<int>>> loadHints() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return {
       for (var level = 1; level <= levelCount; level++)
         if (prefs.getStringList('arrow_puzzle_hints_v1_$level')
@@ -412,7 +419,7 @@ class ArrowPuzzleService {
   }
 
   static Future<void> saveHints(int level, Set<int> hints) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.setStringList(
       'arrow_puzzle_hints_v1_$level',
       hints.map((id) => id.toString()).toList(),
@@ -420,18 +427,20 @@ class ArrowPuzzleService {
   }
 
   static Future<int> loadSelectedLevel() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return (prefs.getInt(_selectedKey) ?? 1).clamp(1, levelCount);
   }
 
   static Future<void> saveSelectedLevel(int level) async {
     if (level < 1 || level > levelCount) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.setInt(_selectedKey, level);
   }
 
   static bool isUnlocked(int level, Set<int> completed) =>
-      level == 1 || completed.contains(level - 1);
+      EntitlementService.gameLevelUnlocked('arrow_puzzle', level) ||
+      level == 1 ||
+      completed.contains(level - 1);
 
   /// Records a finished level and awards points the first time only.
   static Future<bool> completeLevel(int level) async {
@@ -442,7 +451,7 @@ class ArrowPuzzleService {
         !completed.add(level)) {
       return false;
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.setStringList(
       _completedKey,
       (completed.toList()..sort()).map((v) => v.toString()).toList(),

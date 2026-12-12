@@ -77,6 +77,17 @@ void main() {
     },
   );
 
+  test('Sky Orange unlock notice appears at 175000 points', () async {
+    await _themeBaseline(174999);
+    await PointService.addLocalPoints(1);
+    expect(
+      (await UnlockNoticeService.pending(
+        now: _ordinaryDay,
+      )).map((notice) => notice.id),
+      contains('theme:skyOrange'),
+    );
+  });
+
   test(
     'theme popup is pending until acknowledged and does not repeat on recrossing',
     () async {
@@ -95,7 +106,7 @@ void main() {
   );
 
   test(
-    'leaderboard bonus and seasonal availability also produce notices',
+    'leaderboard bonuses produce notices but special themes do not',
     () async {
       await _themeBaseline(4990);
       await PointService.applyLeaderboardReward('2026-11-13', 10);
@@ -103,12 +114,11 @@ void main() {
         (await UnlockNoticeService.pending(now: _ordinaryDay)).map((n) => n.id),
         contains('theme:sakura'),
       );
-      expect(
-        (await UnlockNoticeService.pending(
-          now: DateTime(2027, 2, 7),
-        )).map((n) => n.id),
-        contains('theme:valentineDay'),
-      );
+      final valentinesPending = (await UnlockNoticeService.pending(
+        now: DateTime(2027, 2, 7),
+      )).map((n) => n.id);
+      expect(valentinesPending, isNot(contains('theme:barbee')));
+      expect(valentinesPending, isNot(contains('theme:valentineDay')));
     },
   );
 

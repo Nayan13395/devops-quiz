@@ -65,7 +65,9 @@ void main() {
     expect(marker(4, 'O'), findsOneWidget);
     await tester.tap(find.byTooltip('New round'));
     await tester.pumpAndSettle();
-    expect(find.text('O'), findsNothing);
+    for (var index = 0; index < 9; index++) {
+      expect(marker(index, 'O'), findsNothing);
+    }
     expect(find.text('Your turn'), findsOneWidget);
   });
 
@@ -119,8 +121,10 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TicTacToeScreen()));
     await tester.pumpAndSettle();
     expect(find.text('Your turn'), findsOneWidget);
-    expect(find.text('X'), findsNothing);
-    expect(find.text('O'), findsNothing);
+    for (var index = 0; index < 9; index++) {
+      expect(marker(index, 'X'), findsNothing);
+      expect(marker(index, 'O'), findsNothing);
+    }
     expect(tester.takeException(), isNull);
   });
 }

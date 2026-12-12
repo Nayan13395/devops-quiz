@@ -9,6 +9,8 @@ class UserSessionService {
 
   static const String _googleValue = 'google';
 
+  static const String _githubValue = 'github';
+
   // =========================================================
   // CONTINUE AS GUEST
   // =========================================================
@@ -27,6 +29,20 @@ class UserSessionService {
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setString(_loginTypeKey, _googleValue);
+  }
+
+  // =========================================================
+  // SAVE GITHUB LOGIN
+  // =========================================================
+
+  static Future<void> saveGitHubLogin() => saveProviderLogin(_githubValue);
+
+  static Future<void> saveProviderLogin(String provider) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    if (!await prefs.setString(_loginTypeKey, provider)) {
+      throw StateError('Unable to persist the $provider session');
+    }
   }
 
   // =========================================================
@@ -53,6 +69,14 @@ class UserSessionService {
 
   static Future<bool> isGoogleUser() async {
     return await getLoginType() == _googleValue;
+  }
+
+  // =========================================================
+  // IS GITHUB USER
+  // =========================================================
+
+  static Future<bool> isGitHubUser() async {
+    return await getLoginType() == _githubValue;
   }
 
   // =========================================================

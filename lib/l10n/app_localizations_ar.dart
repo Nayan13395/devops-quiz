@@ -21,6 +21,121 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gameUiMazeGoal => 'اعثر على الطريق إلى أيقونة التطبيق.';
 
   @override
+  String get settingsGitHubSignInCancelled => 'تم إلغاء تسجيل الدخول إلى GitHub.';
+
+  @override
+  String get menuBadgeNew => 'جديد';
+
+  @override
+  String get cloudComputing => 'الحوسبة السحابية';
+
+  @override
+  String get scripting => 'البرمجة النصية';
+
+  @override
+  String get bashScripting => 'البرمجة النصية باستخدام Bash';
+
+  @override
+  String get settingsRecoverProgress => 'استعادة التقدم السابق';
+
+  @override
+  String get settingsRecoverProgressTitle => 'هل تريد استعادة التقدم السابق؟';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'كانت الإصدارات الأقدم تحفظ التقدم على هذا الجهاز دون معرّف حساب. لا تتابع إلا إذا كان هذا التقدم يخص $email. ستظل بياناتك الأصلية محفوظة. يمكن لحساب واحد فقط استعادة هذه النسخة الاحتياطية من الجهاز.';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'تمت استعادة التقدم. أعد فتح الاختبار لتحديث درجاتك.';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'لم يُعثر على تقدم غير مسترد لهذا الحساب.';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'لم تكتمل عملية الاستعادة. لا تزال بياناتك الأصلية على هذا الجهاز.';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return 'تم ربط $provider بهذا الحساب.';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'تسجيل الدخول هذا مرتبط بالفعل بحساب آخر. لم يتم دمج أي تقدم.';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return 'تسجيل الدخول باستخدام $provider غير مفعّل.';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return 'تعذّر ربط $provider. لم يطرأ أي تغيير على تقدمك الحالي.';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'سجّل الدخول إلى حسابك الحالي قبل ربط مزوّد آخر.';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return 'ربط $provider';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'تعذّر الاتصال بحساب GitHub: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'الاسم على الشهادة';
+
+  @override
+  String get certificateEnterFullName => 'أدخل اسمك الكامل';
+
+  @override
+  String get certificateView => 'عرض الشهادة';
+
+  @override
+  String get certificateDownloadPDF => 'تنزيل PDF';
+
+  @override
+  String get certificateShare => 'مشاركة الشهادة';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'تم حفظ الشهادة باسم $filename';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'تعذّر إنشاء PDF: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'مؤقت الاختبار';
+
+  @override
+  String get quizTimerOff => 'متوقف';
+
+  @override
+  String get quizTimerLoading => 'جارٍ التحميل';
+
+  @override
+  String get quizTimerSave => 'حفظ';
+
+  @override
+  String get quizTimerSaveFailed => 'تعذر حفظ المؤقت. حاول مجددًا.';
+
+  @override
   String get notificationSettingTitle => 'الإشعارات';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get achievementUnlocked => 'تم فتح إنجاز!';
 
   @override
+  String get couponCode => 'رمز القسيمة';
+
+  @override
+  String get couponCodeHint => 'أدخل رمز القسيمة';
+
+  @override
+  String get couponRedeemed => 'تم استرداد القسيمة نهائيًا.';
+
+  @override
+  String get couponInvalid => 'رمز القسيمة غير صالح.';
+
+  @override
+  String get couponAlreadyRedeemed => 'سبق استرداد رمز هذه القسيمة.';
+
+  @override
+  String get couponThrottled => 'يُرجى الانتظار قبل المحاولة مرة أخرى.';
+
+  @override
   String get themeUnlocked => 'سمة جديدة متاحة!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get savedDataError => 'تعذر تحميل البيانات المحفوظة أو تحديثها. حاول مرة أخرى.';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'لم يعد هذا العنصر المحفوظ متاحًا.';
@@ -188,6 +342,39 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get leaderboard => 'لوحة المتصدرين';
+
+  @override
+  String get leaderboardMyProgress => 'تقدمي';
+
+  @override
+  String get leaderboardUniversal => 'العالمي';
+
+  @override
+  String get leaderboardRefresh => 'تحديث التقدم';
+
+  @override
+  String get leaderboardYourProgress => 'تقدمك';
+
+  @override
+  String get leaderboardLifetimePoints => 'إجمالي النقاط';
+
+  @override
+  String get leaderboardEarnedToday => 'النقاط المكتسبة اليوم';
+
+  @override
+  String get leaderboardQuizPoints => 'نقاط الاختبارات';
+
+  @override
+  String get leaderboardGamePoints => 'نقاط الألعاب';
+
+  @override
+  String get leaderboardSignIn => 'سجّل الدخول باستخدام Google للانضمام إلى لوحة المتصدرين العالمية.';
+
+  @override
+  String get leaderboardUnavailable => 'لوحة المتصدرين العالمية غير متاحة.';
+
+  @override
+  String get leaderboardPlayer => 'لاعب';
 
   @override
   String get shareApp => 'مشاركة التطبيق';
@@ -2386,7 +2573,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'مجاني من 7 إلى 14 فبراير كل عام';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '????? ?????? ??? $date';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'مجاني من 8 إلى 15 مارس كل عام';
+
+  @override
+  String get achLocThemeCategorySpecial => 'خاص';
 
   @override
   String get achLocThemeLight => 'فاتح';
@@ -2417,6 +2612,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'أورورا';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'ماتريكس';
@@ -4246,4 +4444,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'ترتيب القطع المتفرقة';
+
+  @override
+  String get vibration => 'الاهتزاز';
+
+  @override
+  String get vibrationDescription => 'اهتزاز عند الإجابات الصحيحة في الاختبار.';
+
+  @override
+  String get vibrationSettingBusy => 'يرجى الانتظار...';
+
+  @override
+  String get vibrationSettingError => 'تعذر تحميل إعداد الاهتزاز أو حفظه. حاول مرة أخرى.';
+
+  @override
+  String get gameUiPlinko => 'بلينكو';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'محاولات اليوم: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'أسقط القرص بين الأوتاد وحاول إصابة الخانات الأعلى نقاطًا.';
+
+  @override
+  String get gameUiDropChip => 'أسقط القرص';
+
+  @override
+  String get gameUiScore => 'Score';
 }

@@ -8,6 +8,7 @@ import 'package:devops_quiz/screens/font_screen.dart';
 import 'package:devops_quiz/screens/games_screen.dart';
 import 'package:devops_quiz/screens/settings_screen.dart';
 import 'package:devops_quiz/services/font_service.dart';
+import 'package:devops_quiz/services/quiz_timer_service.dart';
 import 'package:devops_quiz/theme_provider.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_core_platform_interface/test.dart';
@@ -146,6 +147,7 @@ void main() {
 
     final tile = find.byKey(const ValueKey('settings-change-font'));
     await tester.scrollUntilVisible(tile, 200);
+    await tester.pumpAndSettle();
     expect(
       find.descendant(of: tile, matching: find.text('Font')),
       findsOneWidget,
@@ -191,6 +193,28 @@ void main() {
       defaultFamily,
     );
     expect(prefs.getString(FontService.selectedFontKey), 'system');
+  });
+
+  testWidgets('Settings saves adjusted and disabled quiz timers', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_app(FontProvider(), const SettingsScreen()));
+    await tester.pumpAndSettle();
+    final tile = find.byKey(const ValueKey('settings-quiz-timer'));
+    for (final (label, seconds) in [('Off', 0), ('45 seconds', 45)]) {
+      await tester.scrollUntilVisible(tile, 200);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(await QuizTimerService.getSeconds(), seconds);
+      expect(
+        find.descendant(of: tile, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
   });
 
   test('font labels are localized for every supported locale', () {

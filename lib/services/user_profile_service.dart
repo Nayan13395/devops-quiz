@@ -20,12 +20,21 @@ class UserProfileService {
   static String? nameForAccount(String? uid, String? googleName) {
     if (uid == null || uid.isEmpty) return null;
     final live = googleName?.trim() ?? '';
-    return live.isNotEmpty ? live : _store?.getString('google_display_name_v1_$uid');
+    return live.isNotEmpty
+        ? live
+        : _store?.getString('google_display_name_v1_$uid');
   }
 
   static User? get currentUser => FirebaseAuth.instance.currentUser;
 
   static bool get isGoogleUser => currentUser != null;
+
+  static bool get isGitHubUser {
+    return currentUser?.providerData.any(
+          (provider) => provider.providerId == 'github.com',
+        ) ??
+        false;
+  }
 
   static String get displayName {
     final user = currentUser;

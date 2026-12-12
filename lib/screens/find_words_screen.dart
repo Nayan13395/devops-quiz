@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart' show DragStartBehavior;
 import '../widgets/game_background.dart';
 import '../widgets/level_picker_dialog.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../services/find_words_level_service.dart';
 import '../services/game_sound_service.dart';
@@ -68,7 +68,7 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
   }
 
   Future<void> _loadProgress() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final completed = (prefs.getInt(_progressKey) ?? 0).clamp(
       0,
       FindWordsLevelService.totalLevels,
@@ -225,7 +225,7 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
 
     if (firstClear) {
       await PointService.addPoints(points, source: PointSource.game);
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AccountPreferences.getInstance();
       await prefs.setInt(_progressKey, completedLevel);
       if (!mounted) return;
       setState(() {
@@ -251,9 +251,9 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
         ),
         content: Text(
           firstClear
-              ? gameL10n(
-                  context,
-                ).gameUiYouFoundEveryWordAndEarnedPoints((points).toString())
+              ? gameL10n(context).gameUiYouFoundEveryWordAndEarnedPoints(
+                  formatPointValue(points),
+                )
               : gameL10n(
                   context,
                 ).gameUiYouFoundEveryWordThisLevelWasAlreadyCleared,
@@ -414,15 +414,19 @@ class _FindWordsScreenState extends State<FindWordsScreen> {
                 color: const Color(0xFF9EDF84),
               ),
               const SizedBox(width: 4),
-              Text(
-                word,
-                style: TextStyle(
-                  color: colors.onSurface,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  decoration: _foundWords.contains(word)
-                      ? TextDecoration.lineThrough
-                      : null,
+              Flexible(
+                child: Text(
+                  word,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    decoration: _foundWords.contains(word)
+                        ? TextDecoration.lineThrough
+                        : null,
+                  ),
                 ),
               ),
             ],

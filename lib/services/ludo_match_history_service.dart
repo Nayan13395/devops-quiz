@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 class LudoPlayerMatchStats {
   const LudoPlayerMatchStats({
@@ -31,7 +31,7 @@ class LudoMatchHistoryService {
       return;
     }
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final records = _readRecords(prefs.getString(historyKey));
     if (records.any((record) => record['id'] == matchId)) return;
 
@@ -40,7 +40,7 @@ class LudoMatchHistoryService {
   }
 
   static Future<List<LudoPlayerMatchStats>> loadStats() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final totals = <String, List<int>>{};
     for (final record in _readRecords(prefs.getString(historyKey))) {
       final players = List<String>.from(record['players'] as List);

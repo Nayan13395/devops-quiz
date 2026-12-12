@@ -443,7 +443,17 @@ void main() {
           '${now.year}-${now.month.toString().padLeft(2, '0')}-'
           '${now.day.toString().padLeft(2, '0')}';
 
-      for (final code in ['en', 'hi', 'mr', 'es', 'fr', 'ar', 'ja', 'mni', 'sat']) {
+      for (final code in [
+        'en',
+        'hi',
+        'mr',
+        'es',
+        'fr',
+        'ar',
+        'ja',
+        'mni',
+        'sat',
+      ]) {
         final locale = Locale(code);
         final l10n = await AppLocalizations.delegate.load(locale);
 
@@ -467,7 +477,15 @@ void main() {
         ) {
           await tester.pump(const Duration(milliseconds: 100));
         }
-        expect(find.text(l10n.accountWelcomeContinueWithGoogle), findsOneWidget);
+        expect(
+          find.text(l10n.accountWelcomeContinueWithGoogle),
+          findsNothing,
+        );
+        for (final label in [l10n.accountWelcomeContinueWithGoogle, l10n.accountWelcomeContinueGitHub]) {
+          expect(find.byTooltip(label), findsOneWidget);
+        }
+        expect(find.byTooltip('Continue with Apple'), findsNothing);
+        expect(find.byTooltip('Continue with Microsoft'), findsNothing);
         expect(find.text(l10n.accountWelcomeOr), findsOneWidget);
         expect(find.text(l10n.accountWelcomeContinueAsGuest), findsOneWidget);
         expect(
@@ -478,7 +496,11 @@ void main() {
           find.byTooltip(l10n.accountWelcomeCountryRegion),
           findsOneWidget,
         );
-        expect(tester.takeException(), isNull, reason: 'welcome first-launch $code');
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'welcome first-launch $code',
+        );
         await tester.pumpWidget(const SizedBox());
         await tester.pump();
 
@@ -520,7 +542,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text(l10n.welcomeToDevOpsQuiz), findsOneWidget);
         expect(find.text(l10n.accountWelcomeLoginTagline), findsOneWidget);
-        expect(find.text(l10n.accountWelcomeContinueWithGoogle), findsOneWidget);
+        expect(
+          find.text(l10n.accountWelcomeContinueWithGoogle),
+          findsOneWidget,
+        );
         expect(find.text(l10n.accountWelcomeOr), findsOneWidget);
         expect(find.text(l10n.accountWelcomeContinueAsGuest), findsOneWidget);
         expect(
@@ -529,7 +554,7 @@ void main() {
         );
         await tester.tap(find.text(l10n.accountWelcomeContinueWithGoogle));
         await tester.pump();
-        expect(find.text(l10n.accountWelcomeGoogleSignInSoon), findsOneWidget);
+        expect(find.byType(SnackBar), findsOneWidget);
         expect(tester.takeException(), isNull, reason: 'login screen $code');
         await tester.pumpWidget(const SizedBox());
         await tester.pump();
@@ -577,6 +602,12 @@ void main() {
           find.text(l10n.accountWelcomeResetAppDataSubtitle),
           findsOneWidget,
         );
+        await tester.scrollUntilVisible(
+          find.text(l10n.accountWelcomeFooter),
+          200,
+          scrollable: find.byType(Scrollable),
+        );
+        await tester.pumpAndSettle();
         expect(find.text(l10n.accountWelcomeFooter), findsOneWidget);
 
         await tester.ensureVisible(find.text(l10n.accountWelcomeResetAppData));

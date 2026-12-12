@@ -207,7 +207,7 @@ class _UnlockDialogState extends State<_UnlockDialog> {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
-              Text('+${achievement.reward} ${l10n.points}'),
+              Text('+${formatPointValue(achievement.reward)} ${l10n.points}'),
             ] else
               Text(l10n.themeUnlockedMessage, textAlign: TextAlign.center),
             if (_error) Text(l10n.savedDataError),

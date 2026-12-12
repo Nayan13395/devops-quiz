@@ -11,6 +11,7 @@ class GameBoardLayout extends StatelessWidget {
     required this.maxBoardWidth,
     this.boardAspectRatio = 1,
     this.boardExtraHeight = 0,
+    this.fitBoardToViewport = false,
     this.padding = const EdgeInsets.all(16),
   });
 
@@ -20,12 +21,15 @@ class GameBoardLayout extends StatelessWidget {
   final double maxBoardWidth;
   final double boardAspectRatio;
   final double boardExtraHeight;
+  final bool fitBoardToViewport;
   final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      if (constraints.maxWidth >= 900 && constraints.maxHeight >= 480) {
+        if ((constraints.maxWidth >= 900 && constraints.maxHeight >= 480) ||
+          (fitBoardToViewport && constraints.maxWidth >= 600 &&
+            constraints.maxWidth > constraints.maxHeight)) {
         const sidebarWidth = 320.0;
         const gap = 24.0;
         final boardWidth = math.min(
@@ -54,6 +58,27 @@ class GameBoardLayout extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        );
+      }
+
+      if (fitBoardToViewport) {
+        return Padding(
+          padding: padding,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxBoardWidth),
+              child: Column(
+                children: [
+                  ...header,
+                  Expanded(child: LayoutBuilder(builder: (context, box) {
+                    final width = math.min(box.maxWidth, box.maxHeight * boardAspectRatio);
+                    return Center(child: boardBuilder(width));
+                  })),
+                  ...controls,
+                ],
+              ),
             ),
           ),
         );

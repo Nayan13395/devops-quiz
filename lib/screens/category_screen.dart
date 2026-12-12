@@ -160,7 +160,7 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
-  Widget categoryButton(String title) {
+  CategoryButton categoryButton(String title) {
     return CategoryButton(title: title, onTap: () => _openCategory(title));
   }
 
@@ -226,57 +226,19 @@ class _CategoryScreenState extends State<CategoryScreen> {
               ),
             ),
             Expanded(
-              child: ListView(
-                keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior.onDrag,
-                children: _categoryQuery.trim().isEmpty
-                    ? [
-                        const StreakCard(),
-
-                        CategoryButton(
-                          key: _categoryTourKey,
-                          title: 'DevOps',
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  QuizScreen(category: 'DevOps', setNumber: 0),
-                            ),
-                          ),
-                        ),
-
-                        CategoryButton(
-                          title: 'Cloud Computing',
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const CloudScreen(),
-                            ),
-                          ),
-                        ),
-
-                        CategoryButton(
-                          title: 'Scripting',
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ScriptingScreen(),
-                            ),
-                          ),
-                        ),
-                        for (final category in [
-                          'Linux',
-                          'Docker',
-                          'Kubernetes',
-                          'Networking',
-                          'Git',
-                          'Jenkins',
-                          'Terraform',
-                          'Ansible',
-                        ])
-                          categoryButton(category),
-                      ]
-                    : _buildSearchResults(),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    children: _categoryQuery.trim().isEmpty
+                        ? [
+                            const StreakCard(),
+                            _buildCategoryGrid(constraints.maxWidth),
+                          ]
+                        : _buildSearchResults(constraints.maxWidth),
+                  );
+                },
               ),
             ),
           ],
@@ -285,7 +247,80 @@ class _CategoryScreenState extends State<CategoryScreen> {
     );
   }
 
-  List<Widget> _buildSearchResults() {
+  Widget _buildCategoryGrid(double availableWidth) {
+    final categories = <CategoryButton>[
+      CategoryButton(
+        key: _categoryTourKey,
+        title: 'DevOps',
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => QuizScreen(category: 'DevOps', setNumber: 0),
+          ),
+        ),
+      ),
+      CategoryButton(
+        title: 'Cloud Computing',
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const CloudScreen()),
+        ),
+      ),
+      CategoryButton(
+        title: 'Scripting',
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const ScriptingScreen()),
+        ),
+      ),
+      for (final category in [
+        'Linux',
+        'Docker',
+        'Kubernetes',
+        'Networking',
+        'Git',
+        'Jenkins',
+        'Terraform',
+        'Ansible',
+      ])
+        categoryButton(category),
+    ];
+
+    return _categoryGrid(categories, availableWidth);
+  }
+
+  Widget _categoryGrid(List<CategoryButton> categories, double availableWidth) {
+    int columnCount = 1;
+    if (availableWidth >= 1000) {
+      columnCount = 4;
+    } else if (availableWidth >= 700) {
+      columnCount = 3;
+    } else if (availableWidth >= 520) {
+      columnCount = 2;
+    } else if (availableWidth >= 360) {
+      columnCount = 2;
+    }
+
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+    final compact = columnCount > 1;
+    final tileHeight = compact ? 132 * textScale : 76 * textScale;
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: 12),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columnCount,
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 0,
+        mainAxisExtent: tileHeight,
+      ),
+      itemCount: categories.length,
+      itemBuilder: (context, index) => categories[index],
+    );
+  }
+
+  List<Widget> _buildSearchResults(double availableWidth) {
     final query = _categoryQuery.trim().toLowerCase();
     final matches = QuestionService.categories
         .where((category) => category.toLowerCase().contains(query))
@@ -310,7 +345,9 @@ class _CategoryScreenState extends State<CategoryScreen> {
           ),
         ),
       ),
-      for (final category in matches) categoryButton(category),
+      _categoryGrid([
+        for (final category in matches) categoryButton(category),
+      ], availableWidth),
     ];
   }
 }

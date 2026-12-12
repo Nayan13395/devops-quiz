@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
+import 'entitlement_service.dart';
 
 import '../data/spot_picture_catalog.dart';
 import 'game_rewards.dart';
@@ -99,11 +100,12 @@ class SpotDifferenceService {
   ]);
 
   static bool isUnlocked(int level, Set<int> completed) =>
-      level >= 1 &&
-      level <= levelCount &&
-      (level == 1 ||
-          completed.contains(level) ||
-          completed.contains(level - 1));
+      EntitlementService.gameLevelUnlocked('spot_difference', level) ||
+      (level >= 1 &&
+          level <= levelCount &&
+          (level == 1 ||
+              completed.contains(level) ||
+              completed.contains(level - 1)));
 
   static int nextUncompletedLevel(Set<int> completed) =>
       levels
@@ -118,7 +120,7 @@ class SpotDifferenceService {
   };
 
   static Future<void> _saveCompletedAssets(
-    SharedPreferences prefs,
+    AccountPreferences prefs,
     Set<String> assets,
   ) async {
     try {
@@ -135,7 +137,7 @@ class SpotDifferenceService {
   }
 
   static Future<Set<String>> _loadCompletedAssets(
-    SharedPreferences prefs,
+    AccountPreferences prefs,
   ) async {
     final stored = prefs.getStringList(_completedAssetsKey);
     if (stored != null) return stored.toSet();
@@ -145,13 +147,13 @@ class SpotDifferenceService {
   }
 
   static Future<Set<int>> loadCompletedLevels() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return _completedNumbers(await _loadCompletedAssets(prefs));
   }
 
   static Future<bool> completeLevel(int level) async {
     if (level < 1 || level > levelCount) return false;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final assets = await _loadCompletedAssets(prefs);
     final completed = _completedNumbers(assets);
     if (!isUnlocked(level, completed) ||

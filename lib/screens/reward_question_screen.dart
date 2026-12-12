@@ -257,7 +257,7 @@ class _RewardQuestionScreenState extends State<RewardQuestionScreen> {
                     const SizedBox(height: 14),
 
                     Text(
-                      '⭐ +${widget.reward}',
+                      '⭐ +${formatPointValue(widget.reward)}',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 36,

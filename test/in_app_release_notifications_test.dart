@@ -22,8 +22,9 @@ const _notificationChannel = MethodChannel(
 Future<Object?> _notificationResponse(MethodCall call) async {
   if (call.method == 'initialize' ||
       call.method == 'requestNotificationsPermission' ||
-      call.method == 'requestPermissions')
+      call.method == 'requestPermissions') {
     return true;
+  }
   if (call.method == 'pendingNotificationRequests') return <Object>[];
   return null;
 }
@@ -205,8 +206,9 @@ void main() {
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       bool fail = true;
       messenger.setMockMethodCallHandler(_notificationChannel, (call) async {
-        if (call.method == 'cancelAll' && fail)
+        if (call.method == 'cancelAll' && fail) {
           throw PlatformException(code: 'cancel_failed');
+        }
         return _notificationResponse(call);
       });
       try {
@@ -359,7 +361,9 @@ void main() {
   });
 
   test('latest release notifications link to supported destinations', () async {
-    SharedPreferences.setMockInitialValues({'in_app_notification_read_ids': ['whats_new_v1104']});
+    SharedPreferences.setMockInitialValues({
+      'in_app_notification_read_ids': ['whats_new_v1106'],
+    });
     final notifications = await InAppNotificationService.getNotifications();
     final byId = {
       for (final notification in notifications) notification.id: notification,
@@ -367,26 +371,34 @@ void main() {
 
     const latestIds = [
       'spot_difference_v1',
-      'whats_new_v1106',
-      'auto_themes_v1',
-      'game_sounds_v1',
-      'regional_festivals_v1',
+      'whats_new_v1107',
       'board_games_v2',
     ];
     expect(byId.keys, containsAll(latestIds));
     expect(byId['spot_difference_v1']!.actionRoute, 'games');
-    final release = byId['whats_new_v1106']!;
+    final release = byId['whats_new_v1107']!;
     expect(release.actionRoute, 'whats_new');
     expect(release.isRead, isFalse);
     expect(release.title, contains(WhatsNewService.releaseId));
     for (final locale in AppLocalizations.supportedLocales) {
       final translations = await NotificationLocalizations.load(locale);
-      expect(translations.text('inApp.whats_new_v1106.message'), isNotEmpty);
+      expect(translations.text('inApp.whats_new_v1107.message'), isNotEmpty);
     }
-    expect(byId['auto_themes_v1']!.actionRoute, 'themes');
-    expect(byId['game_sounds_v1']!.actionRoute, 'settings');
-    expect(byId['regional_festivals_v1']!.actionRoute, isNull);
     expect(byId['board_games_v2']!.actionRoute, 'games');
+    const olderFeatureIds = [
+      'whats_new_v1102',
+      'whats_new_v1106',
+      'auto_themes_v1',
+      'game_sounds_v1',
+      'regional_festivals_v1',
+      'certificates_v1',
+      'new_sets_v1',
+      'themes_v2',
+      'languages_v1',
+    ];
+    for (final id in olderFeatureIds) {
+      expect(byId.keys, isNot(contains(id)), reason: '$id must be hidden');
+    }
   });
 
   test(

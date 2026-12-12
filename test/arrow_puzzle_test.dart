@@ -10,15 +10,17 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  test('all 200 levels are well formed, solvable and not already trivial', () {
-    expect(ArrowPuzzleService.levelCount, 200);
+  test('all 500 levels are well formed, solvable and not already trivial', () {
+    expect(ArrowPuzzleService.levelCount, 500);
     expect(
       ArrowPuzzleService.colsFor(101),
       greaterThan(ArrowPuzzleService.colsFor(100)),
     );
+    expect(ArrowPuzzleService.colsFor(500), lessThanOrEqualTo(30));
+    expect(ArrowPuzzleService.rowsFor(500), lessThanOrEqualTo(42));
     expect(
-      ArrowPuzzleService.maxLengthFor(200),
-      greaterThan(ArrowPuzzleService.maxLengthFor(101)),
+      ArrowPuzzleService.maxLengthFor(500),
+      greaterThan(ArrowPuzzleService.maxLengthFor(200)),
     );
     for (var level = 1; level <= ArrowPuzzleService.levelCount; level++) {
       final board = ArrowPuzzleService.generateLevel(level);
@@ -70,6 +72,26 @@ void main() {
     expect(ArrowPuzzleService.shapeFor(6), 'heart');
     final corner = (0, 0);
     expect(board.sticks.any((s) => s.cells.contains(corner)), isFalse);
+  });
+
+  test('levels 1-200 remain compatible with existing progress keys', () async {
+    for (var level = 1; level <= 200; level++) {
+      expect(ArrowPuzzleService.shapeFor(level), isNotEmpty);
+      expect(ArrowPuzzleService.generateLevel(level).level, level);
+    }
+    SharedPreferences.setMockInitialValues({
+      'arrow_puzzle_completed_levels_v1': ['1', '2', '200'],
+      'arrow_puzzle_selected_level_v1': 200,
+      'arrow_puzzle_hints_v1_200': ['0', '1'],
+    });
+    final completed = await ArrowPuzzleService.loadCompletedLevels();
+    expect(completed, {1, 2, 200});
+    expect(await ArrowPuzzleService.loadSelectedLevel(), 200);
+    expect((await ArrowPuzzleService.loadHints())[200], isNotEmpty);
+    await ArrowPuzzleService.saveSelectedLevel(500);
+    expect(await ArrowPuzzleService.loadSelectedLevel(), 500);
+    await ArrowPuzzleService.saveSelectedLevel(501);
+    expect(await ArrowPuzzleService.loadSelectedLevel(), 500);
   });
 
   test('a stick is blocked until the stick in front of it is removed', () {
@@ -143,7 +165,7 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Level 2/200'), findsOneWidget);
+    expect(find.text('Level 2/500'), findsOneWidget);
     expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(3));
   });
 
@@ -164,7 +186,7 @@ void main() {
     expect(find.text('Out of Lives'), findsOneWidget);
     await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
-    expect(find.text('Level 1/200'), findsOneWidget);
+    expect(find.text('Level 1/500'), findsOneWidget);
     expect(find.byIcon(Icons.favorite_rounded), findsNWidgets(3));
   });
 

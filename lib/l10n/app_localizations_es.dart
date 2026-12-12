@@ -21,6 +21,121 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gameUiMazeGoal => 'Encuentra el camino hasta el icono de la aplicación.';
 
   @override
+  String get settingsGitHubSignInCancelled => 'Se canceló el inicio de sesión en GitHub.';
+
+  @override
+  String get menuBadgeNew => 'NUEVO';
+
+  @override
+  String get cloudComputing => 'Computación en la nube';
+
+  @override
+  String get scripting => 'Programación con scripts';
+
+  @override
+  String get bashScripting => 'Programación con Bash';
+
+  @override
+  String get settingsRecoverProgress => 'Recuperar el progreso anterior';
+
+  @override
+  String get settingsRecoverProgressTitle => '¿Recuperar el progreso anterior?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'Las versiones anteriores guardaban el progreso en este dispositivo sin un ID de cuenta. Continúa solo si ese progreso pertenece a $email. Tus datos originales se conservarán. Solo una cuenta puede reclamar esta copia de seguridad del dispositivo.';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'Progreso recuperado. Vuelve a abrir el cuestionario para actualizar tus puntuaciones.';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'No se encontró progreso sin reclamar para esta cuenta.';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'La recuperación no terminó. Tus datos originales siguen en este dispositivo.';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider se vinculó a esta cuenta.';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'Este método de inicio de sesión ya pertenece a otra cuenta. No se combinó ningún progreso.';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return 'El inicio de sesión con $provider no está habilitado.';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return 'No se pudo vincular $provider. Tu progreso actual no ha cambiado.';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'Inicia sesión en tu cuenta existente antes de vincular otro proveedor.';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return 'Vincular $provider';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'No se pudo conectar la cuenta de GitHub: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'Nombre en el certificado';
+
+  @override
+  String get certificateEnterFullName => 'Introduce tu nombre completo';
+
+  @override
+  String get certificateView => 'Ver certificado';
+
+  @override
+  String get certificateDownloadPDF => 'Descargar PDF';
+
+  @override
+  String get certificateShare => 'Compartir certificado';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'Certificado guardado como $filename';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'No se pudo crear el PDF: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'Temporizador del cuestionario';
+
+  @override
+  String get quizTimerOff => 'Desactivado';
+
+  @override
+  String get quizTimerLoading => 'Cargando';
+
+  @override
+  String get quizTimerSave => 'Guardar';
+
+  @override
+  String get quizTimerSaveFailed => 'No se pudo guardar el temporizador. Inténtalo de nuevo.';
+
+  @override
   String get notificationSettingTitle => 'Notificaciones';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String get achievementUnlocked => '¡Logro desbloqueado!';
 
   @override
+  String get couponCode => 'Código de cupón';
+
+  @override
+  String get couponCodeHint => 'Introduce el código del cupón';
+
+  @override
+  String get couponRedeemed => 'Cupón canjeado de forma permanente.';
+
+  @override
+  String get couponInvalid => 'Código de cupón no válido.';
+
+  @override
+  String get couponAlreadyRedeemed => 'Este código de cupón ya se canjeó.';
+
+  @override
+  String get couponThrottled => 'Espera antes de volver a intentarlo.';
+
+  @override
   String get themeUnlocked => '¡Nuevo tema disponible!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get savedDataError => 'No se pudieron cargar o actualizar los datos guardados. Inténtalo de nuevo.';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'Este elemento guardado ya no está disponible.';
@@ -188,6 +342,39 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get leaderboard => 'Clasificación';
+
+  @override
+  String get leaderboardMyProgress => 'Mi progreso';
+
+  @override
+  String get leaderboardUniversal => 'Mundial';
+
+  @override
+  String get leaderboardRefresh => 'Actualizar progreso';
+
+  @override
+  String get leaderboardYourProgress => 'Tu progreso';
+
+  @override
+  String get leaderboardLifetimePoints => 'Puntos acumulados';
+
+  @override
+  String get leaderboardEarnedToday => 'Puntos de hoy';
+
+  @override
+  String get leaderboardQuizPoints => 'Puntos de cuestionarios';
+
+  @override
+  String get leaderboardGamePoints => 'Puntos de juegos';
+
+  @override
+  String get leaderboardSignIn => 'Inicia sesión con Google para participar en la clasificación mundial.';
+
+  @override
+  String get leaderboardUnavailable => 'La clasificación mundial no está disponible.';
+
+  @override
+  String get leaderboardPlayer => 'Jugador';
 
   @override
   String get shareApp => 'Compartir app';
@@ -2386,7 +2573,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'Gratis del 7 al 14 de febrero de cada año';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return 'Gratis para todos hasta el $date';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'Gratis del 8 al 15 de marzo de cada año';
+
+  @override
+  String get achLocThemeCategorySpecial => 'Especial';
 
   @override
   String get achLocThemeLight => 'Claro';
@@ -2417,6 +2612,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'Aurora';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'Matrix';
@@ -4246,4 +4444,33 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'Ordenar las piezas sueltas';
+
+  @override
+  String get vibration => 'Vibración';
+
+  @override
+  String get vibrationDescription => 'Respuesta háptica para respuestas correctas del cuestionario.';
+
+  @override
+  String get vibrationSettingBusy => 'Espera...';
+
+  @override
+  String get vibrationSettingError => 'No se pudo cargar o guardar el ajuste de vibración. Inténtalo de nuevo.';
+
+  @override
+  String get gameUiPlinko => 'Plinko';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'Intentos de hoy: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'Deja caer la ficha entre las clavijas e intenta llegar a las casillas con más puntos.';
+
+  @override
+  String get gameUiDropChip => 'Soltar ficha';
+
+  @override
+  String get gameUiScore => 'Score';
 }

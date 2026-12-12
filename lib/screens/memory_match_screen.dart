@@ -5,7 +5,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 import '../widgets/level_picker_dialog.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/game_rewards.dart';
@@ -84,7 +84,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
   // =========================================================
 
   Future<void> _loadProgress() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final savedLevel = prefs.getInt(_highestUnlockedLevelKey) ?? 1;
     final allLevelsCompleted = prefs.getBool(_allLevelsCompletedKey) ?? false;
 
@@ -216,7 +216,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
 
     if (isFirstClear) {
       await PointService.addPoints(points, source: PointSource.game);
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AccountPreferences.getInstance();
       if (completedLevel == totalLevels) {
         _allLevelsCompleted = true;
         await prefs.setBool(_allLevelsCompletedKey, true);
@@ -248,7 +248,7 @@ class _MemoryMatchScreenState extends State<MemoryMatchScreen> {
           isFirstClear
               ? gameL10n(context).gameUiCompletedInMovesYouEarnedPoints(
                   (_moves).toString(),
-                  (points).toString(),
+                  formatPointValue(points),
                 )
               : gameL10n(
                   context,

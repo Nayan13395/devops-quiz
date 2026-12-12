@@ -175,7 +175,7 @@ class _PortGameState extends State<_PortGame> {
                               '${'❤️' * _livesLeft}${'🖤' * (_lives - _livesLeft)}',
                             ),
                           ),
-                          Chip(label: Text('⭐ $_points')),
+                          Chip(label: Text('⭐ ${formatPointValue(_points)}')),
                         ],
                       ),
                       const SizedBox(height: 24),

@@ -177,7 +177,7 @@ void main() {
     for (var piece = 0; piece < 6; piece++) {
       expect(find.byKey(ValueKey('jigsaw-piece-$piece')), findsOneWidget);
     }
-    expect(find.byKey(const ValueKey('jigsaw-timer')), findsOneWidget);
+    expect(find.byKey(const ValueKey('jigsaw-timer')), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -240,6 +240,39 @@ void main() {
     await pumpArtwork(tester);
     expect(find.text('Puzzle 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bridging groups keeps all pieces visible without a timer', (
+    tester,
+  ) async {
+    setJigsawPreferences();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(412, 860);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const MaterialApp(home: JigsawPuzzleScreen()));
+    await pumpArtwork(tester);
+    final picture = tester.getRect(
+      find.byKey(const ValueKey('jigsaw-preview')),
+    );
+    for (final piece in [0, 2, 1]) {
+      final tile = find.byKey(ValueKey('jigsaw-piece-$piece'));
+      final target =
+          picture.topLeft +
+          Offset((piece + 0.5) * picture.width / 3, picture.height / 4);
+      final drag = await tester.startGesture(tester.getCenter(tile));
+      await drag.moveTo(target);
+      await drag.up();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+    expect(find.byKey(const ValueKey('jigsaw-timer')), findsNothing);
+    await tester.pump(const Duration(seconds: 4));
+    for (var piece = 0; piece < 6; piece++) {
+      expect(find.byKey(ValueKey('jigsaw-piece-$piece')), findsOneWidget);
+    }
+    expect(find.byKey(const ValueKey('jigsaw-timer')), findsNothing);
+    expect(find.textContaining('3 moves'), findsOneWidget);
   });
 
   testWidgets('a piece dropped away from its neighbours does not join them', (

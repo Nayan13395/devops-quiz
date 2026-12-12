@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
@@ -11,6 +12,7 @@ import '../services/daily_login_bonus_service.dart';
 import '../services/developer_celebration_service.dart';
 import '../services/festival_calendar_service.dart';
 import '../services/festival_launcher_service.dart';
+import '../services/github_auth_service.dart';
 import '../services/google_auth_service.dart';
 import '../services/notification_service.dart';
 import '../services/national_day_service.dart';
@@ -31,8 +33,10 @@ import 'category_screen.dart';
 class WelcomeScreen extends StatefulWidget {
   const WelcomeScreen({super.key}) : previewFestivals = null;
 
-  const WelcomeScreen.preview({super.key, required List<FestivalWindow> festivals})
-      : previewFestivals = festivals;
+  const WelcomeScreen.preview({
+    super.key,
+    required List<FestivalWindow> festivals,
+  }) : previewFestivals = festivals;
 
   final List<FestivalWindow>? previewFestivals;
 
@@ -49,6 +53,12 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   bool _hasSelectedLoginMethod = false;
 
   bool _googleSignInLoading = false;
+
+  WelcomeOAuthProvider? _pendingProvider;
+
+  bool get _signInBusy => _googleSignInLoading || _pendingProvider != null;
+
+  bool get _socialSession => _loginType == 'google' || WelcomeOAuthProvider.supportsSession(_loginType);
 
   String? _loginType;
 
@@ -236,6 +246,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       return;
     }
 
+    if (!DailyLoginBonusService.isSignedIn) {
+      return;
+    }
+
     _bonusCheckStarted = true;
 
     try {
@@ -261,8 +275,57 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   // GOOGLE SIGN IN
   // =========================================================
 
+  Future<void> _continueWithProvider(WelcomeOAuthProvider provider) async {
+    if (_signInBusy) return;
+
+    setState(() => _pendingProvider = provider);
+    try {
+      final User? user = await SocialAuthService.signIn(provider);
+      if (!mounted) return;
+
+      if (user == null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              SocialAuthService.lastError ?? '${provider.label} Sign-In was cancelled.',
+            ),
+            duration: const Duration(seconds: 8),
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        _loginType = provider.name;
+        _hasSelectedLoginMethod = true;
+      });
+
+      try {
+        await _checkDailyLoginBonus();
+      } catch (error) {
+        debugPrint('Daily bonus failed after ${provider.label} login: $error');
+      }
+      if (!mounted) return;
+
+      final l10n = AppLocalizations.of(context)!;
+      final displayName = user.displayName?.trim();
+      final firstName = (displayName == null || displayName.isEmpty)
+          ? l10n.accountWelcomeUser
+          : displayName.split(' ').first;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.accountWelcomeUserToast(firstName))),
+      );
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const CategoryScreen()),
+      );
+    } finally {
+      if (mounted) setState(() => _pendingProvider = null);
+    }
+  }
+
   Future<void> _continueWithGoogle() async {
-    if (_googleSignInLoading) {
+    if (_signInBusy) {
       return;
     }
 
@@ -288,9 +351,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              AppLocalizations.of(
-                context,
-              )!.accountWelcomeGoogleNoUserReturned,
+              AppLocalizations.of(context)!.accountWelcomeGoogleNoUserReturned,
             ),
             duration: const Duration(seconds: 8),
           ),
@@ -535,7 +596,8 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   Widget _buildGreeting(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     String? greeting;
-    if (_loginType == 'google' && UserProfileService.isGoogleUser) {
+    if (_socialSession &&
+        UserProfileService.currentUser != null) {
       greeting = l10n.hiUser(UserProfileService.firstName);
     } else if (_loginType == 'guest') {
       greeting = l10n.accountWelcomeGreetingGuest;
@@ -558,85 +620,30 @@ class _WelcomeScreenState extends State<WelcomeScreen>
       constraints: const BoxConstraints(maxWidth: 380),
       child: Column(
         children: [
-          // =================================================
-          // GOOGLE
-          // =================================================
-          SizedBox(
-            width: double.infinity,
-            height: 56,
-            child: OutlinedButton(
-              onPressed: _googleSignInLoading ? null : _continueWithGoogle,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: colorScheme.surface,
-                foregroundColor: colorScheme.onSurface,
-                side: BorderSide(color: colorScheme.outlineVariant),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final (label, logo, loading, action) in [
+                (l10n.accountWelcomeContinueWithGoogle, SvgPicture.asset('assets/images/auth_google.svg', width: 24, height: 24), _googleSignInLoading, _continueWithGoogle),
+                for (final method in WelcomeOAuthProvider.offeredProviders)
+                  (method == WelcomeOAuthProvider.github ? l10n.accountWelcomeContinueGitHub : 'Continue with ${method.label}', switch (method) {
+                    WelcomeOAuthProvider.apple => const Icon(Icons.apple, size: 28),
+                    WelcomeOAuthProvider.github => SvgPicture.asset('assets/images/auth_github.svg', width: 24, height: 24),
+                    WelcomeOAuthProvider.microsoft => SizedBox.square(dimension: 23, child: Wrap(spacing: 1, runSpacing: 1, children: [
+                      for (final color in const [Color(0xfff25022), Color(0xff7fba00), Color(0xff00a4ef), Color(0xffffb900)])
+                        SizedBox.square(dimension: 11, child: ColoredBox(color: color)),
+                    ], textDirection: TextDirection.ltr)),
+                  }, _pendingProvider == method, () => _continueWithProvider(method)),
+              ])
+                IconButton.outlined(
+                  tooltip: label,
+                  onPressed: _signInBusy ? null : action,
+                  style: IconButton.styleFrom(fixedSize: const Size(54, 48), backgroundColor: Colors.white, foregroundColor: Colors.black, side: BorderSide(color: colorScheme.outlineVariant), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8))),
+                  icon: loading ? const SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2)) : logo,
                 ),
-              ),
-              child: _googleSignInLoading
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        const SizedBox(width: 14),
-                        Flexible(
-                          child: Text(
-                            l10n.accountWelcomeSigningIn,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          width: 30,
-                          height: 30,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(50),
-                            boxShadow: const [
-                              BoxShadow(color: Colors.black12, blurRadius: 3),
-                            ],
-                          ),
-                          child: const Text(
-                            'G',
-                            style: TextStyle(
-                              color: Colors.blue,
-                              fontSize: 19,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(width: 14),
-
-                        Flexible(
-                          child: Text(
-                            l10n.accountWelcomeContinueWithGoogle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-            ),
+            ],
           ),
 
           const SizedBox(height: 20),
@@ -673,7 +680,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             width: double.infinity,
             height: 56,
             child: ElevatedButton.icon(
-              onPressed: _googleSignInLoading ? null : _continueAsGuest,
+              onPressed: _signInBusy ? null : _continueAsGuest,
               icon: const Icon(Icons.person_outline_rounded),
               label: Text(
                 l10n.accountWelcomeContinueAsGuest,
@@ -710,20 +717,25 @@ class _WelcomeScreenState extends State<WelcomeScreen>
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
 
-    final bool googleUser =
-        _loginType == 'google' && UserProfileService.isGoogleUser;
+    final bool socialUser =
+        _socialSession &&
+        UserProfileService.currentUser != null;
 
     return Column(
       children: [
         // ===================================================
         // GOOGLE PROFILE PHOTO
         // ===================================================
-        if (googleUser && (_ganapatiActive || UserProfileService.photoUrl != null)) ...[
-          if (_ganapatiActive) const GanapatiBadge(diameter: 64) else CircleAvatar(
-            radius: 32,
-            backgroundColor: colorScheme.surfaceContainerHighest,
-            backgroundImage: NetworkImage(UserProfileService.photoUrl!),
-          ),
+        if (socialUser &&
+            (_ganapatiActive || UserProfileService.photoUrl != null)) ...[
+          if (_ganapatiActive)
+            const GanapatiBadge(diameter: 64)
+          else
+            CircleAvatar(
+              radius: 32,
+              backgroundColor: colorScheme.surfaceContainerHighest,
+              backgroundImage: NetworkImage(UserProfileService.photoUrl!),
+            ),
 
           const SizedBox(height: 16),
         ],
@@ -757,9 +769,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         ],
 
         // ===================================================
-        // GOOGLE EMAIL
+        // SOCIAL ACCOUNT EMAIL
         // ===================================================
-        if (googleUser && UserProfileService.email.isNotEmpty) ...[
+        if (socialUser && UserProfileService.email.isNotEmpty) ...[
           const SizedBox(height: 12),
 
           Text(
@@ -804,19 +816,19 @@ class _WelcomeScreenState extends State<WelcomeScreen>
         children: [
           for (final festival in widget.previewFestivals ?? _activeFestivals)
             if (festival.kind != FestivalKind.ganapati)
-            Positioned.fill(
-              child: SafeArea(
-                top: false,
-                left: false,
-                right: false,
-                child: FestivalCelebration(
-                  key: ValueKey(
-                    '${festival.kind}-${festival.label}-${festival.countryCode}',
+              Positioned.fill(
+                child: SafeArea(
+                  top: false,
+                  left: false,
+                  right: false,
+                  child: FestivalCelebration(
+                    key: ValueKey(
+                      '${festival.kind}-${festival.label}-${festival.countryCode}',
+                    ),
+                    window: festival,
                   ),
-                  window: festival,
                 ),
               ),
-            ),
           LayoutBuilder(
             builder: (context, constraints) {
               // Only show side panels on Web when window is wide enough
@@ -865,8 +877,9 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   // CENTER COLUMN (Your original content)
   // =========================================================
 
-  bool get _ganapatiActive => (widget.previewFestivals ?? _activeFestivals)
-      .any((window) => window.kind == FestivalKind.ganapati);
+  bool get _ganapatiActive => (widget.previewFestivals ?? _activeFestivals).any(
+    (window) => window.kind == FestivalKind.ganapati,
+  );
 
   Widget _buildCenterColumn(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
@@ -888,11 +901,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           // =============================================
           // LOGO
           // =============================================
-            AnimatedDevOpsLogo(width: logoWidth, showSpectacleArms:
-              (widget.previewFestivals ?? _activeFestivals).any((festival) =>
-                festival.kind == FestivalKind.peace && festival.label == 'Gandhi Jayanti')),
+          AnimatedDevOpsLogo(
+            width: logoWidth,
+            showSpectacleArms: (widget.previewFestivals ?? _activeFestivals)
+                .any(
+                  (festival) =>
+                      festival.kind == FestivalKind.peace &&
+                      festival.label == 'Gandhi Jayanti',
+                ),
+          ),
 
-                  if (_ganapatiActive) GanapatiBadge(diameter: (logoWidth * .24).clamp(64.0, 116.0).toDouble()),
+          if (_ganapatiActive)
+            GanapatiBadge(
+              diameter: (logoWidth * .24).clamp(64.0, 116.0).toDouble(),
+            ),
 
           const SizedBox(height: 25),
 

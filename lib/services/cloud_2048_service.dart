@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 import 'point_service.dart';
 
@@ -175,12 +175,12 @@ class Cloud2048Service {
   }
 
   static Future<int> loadBestScore() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return prefs.getInt(_bestScoreKey) ?? 0;
   }
 
   static Future<void> saveBestScore(int score) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final current = prefs.getInt(_bestScoreKey) ?? 0;
     if (score > current) {
       await prefs.setInt(_bestScoreKey, score);
@@ -188,7 +188,7 @@ class Cloud2048Service {
   }
 
   static Future<int> claimMilestones(Iterable<int> mergedValues) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final awarded = <int>{
       for (final s in prefs.getStringList(_milestonesKey) ?? const [])
         if (int.tryParse(s) case final int v) v,

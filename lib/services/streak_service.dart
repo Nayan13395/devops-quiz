@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 import '../models/streak_result.dart';
 import 'point_service.dart';
 
@@ -8,13 +8,13 @@ class StreakService {
   static const String _longestKey = 'longest_streak';
 
   static Future<({int current, int longest})> getStats() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final current = prefs.getInt(_streakKey) ?? 0;
     final longest = await _recordBest(prefs, current);
     return (current: current, longest: longest);
   }
 
-  static Future<int> _recordBest(SharedPreferences prefs, int days) async {
+  static Future<int> _recordBest(AccountPreferences prefs, int days) async {
     final saved = prefs.getInt(_longestKey) ?? 0;
     if (days <= saved) return saved;
     await prefs.setInt(_longestKey, days);
@@ -22,7 +22,7 @@ class StreakService {
   }
 
   static Future<StreakResult> checkDailyReward() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final today = DateTime.now();
     final todayDate = DateTime(today.year, today.month, today.day);
@@ -85,12 +85,12 @@ class StreakService {
   }
 
   static Future<int> getCurrentStreak() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return prefs.getInt(_streakKey) ?? 0;
   }
 
   static Future<bool> hasStreakToSave({DateTime? date}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     if ((prefs.getInt(_streakKey) ?? 0) <= 0) return false;
 
     final lastOpenString = prefs.getString(_lastOpenKey);

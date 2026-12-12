@@ -4,7 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/point_service.dart';
@@ -39,7 +39,7 @@ class _HigherLowerScreenState extends State<HigherLowerScreen> {
   }
 
   Future<void> _checkDailyPlay() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final String? lastPlayedStr = prefs.getString(_lastPlayedKey);
 
     if (lastPlayedStr != null) {
@@ -68,7 +68,7 @@ class _HigherLowerScreenState extends State<HigherLowerScreen> {
   }
 
   Future<void> _markAsPlayed() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final now = DateTime.now();
     await prefs.setString(_lastPlayedKey, now.toIso8601String());
   }

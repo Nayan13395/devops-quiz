@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 import '../l10n/notification_localizations.dart';
 import '../models/app_notification.dart';
@@ -25,7 +25,7 @@ class InAppNotificationService {
     String? languageCode,
   }) async {
     if (!NotificationService.isSupported) return const [];
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final l10n = await NotificationLocalizations.loadSelected(
       languageCode: languageCode,
     );
@@ -73,7 +73,7 @@ class InAppNotificationService {
 
   static Future<void> markAsRead(String notificationId) async {
     if (!NotificationService.isSupported) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final List<String> readIds = List<String>.from(
       prefs.getStringList(_readIdsKey) ?? [],
@@ -92,7 +92,7 @@ class InAppNotificationService {
 
   static Future<void> markAllAsRead() async {
     if (!NotificationService.isSupported) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final l10n = await NotificationLocalizations.loadSelected();
     final notifications = await _buildNotifications(l10n);
@@ -111,7 +111,7 @@ class InAppNotificationService {
 
   static Future<bool> isRead(String notificationId) async {
     if (!NotificationService.isSupported) return false;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final List<String> readIds = prefs.getStringList(_readIdsKey) ?? [];
 
@@ -124,7 +124,7 @@ class InAppNotificationService {
 
   static Future<void> resetReadStatus() async {
     if (!NotificationService.isSupported) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.remove(_readIdsKey);
   }
 
@@ -136,7 +136,9 @@ class InAppNotificationService {
     NotificationLocalizations l10n,
   ) async {
     final List<AppNotification> notifications = _defaultNotifications(l10n);
-    notifications.add(await _buildDailyRewardNotification(l10n));
+    if (DailyLoginBonusService.isSignedIn) {
+      notifications.add(await _buildDailyRewardNotification(l10n));
+    }
     notifications.addAll(await _buildDynamicNotifications(l10n));
     return notifications;
   }
@@ -274,13 +276,6 @@ class InAppNotificationService {
       ),
       _staticNotification(
         l10n,
-        'whats_new_v1102',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 10, 16, 12, 0),
-        actionRoute: 'categories',
-      ),
-      _staticNotification(
-        l10n,
         'spot_difference_v1',
         type: AppNotificationType.newGame,
         createdAt: DateTime(2026, 11, 6, 12, 0),
@@ -288,30 +283,10 @@ class InAppNotificationService {
       ),
       _staticNotification(
         l10n,
-        'whats_new_v1106',
+        'whats_new_v1107',
         type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 11, 27, 12),
+        createdAt: DateTime(2026, 12, 12, 12, 0),
         actionRoute: 'whats_new',
-      ),
-      _staticNotification(
-        l10n,
-        'auto_themes_v1',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 11, 6, 11, 50),
-        actionRoute: 'themes',
-      ),
-      _staticNotification(
-        l10n,
-        'game_sounds_v1',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 11, 6, 11, 40),
-        actionRoute: 'settings',
-      ),
-      _staticNotification(
-        l10n,
-        'regional_festivals_v1',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 11, 6, 11, 30),
       ),
       _staticNotification(
         l10n,
@@ -322,45 +297,10 @@ class InAppNotificationService {
       ),
       _staticNotification(
         l10n,
-        'certificates_v1',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 10, 3, 11, 50),
-        actionRoute: 'certificates',
-      ),
-      _staticNotification(
-        l10n,
-        'new_sets_v1',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 10, 3, 11, 40),
-        actionRoute: 'categories',
-      ),
-      _staticNotification(
-        l10n,
         'board_games_v1',
         type: AppNotificationType.newGame,
         createdAt: DateTime(2026, 10, 16, 12, 0),
         actionRoute: 'games',
-      ),
-      _staticNotification(
-        l10n,
-        'daily_quiz_all_v1',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 10, 3, 11, 20),
-        actionRoute: 'daily_quiz',
-      ),
-      _staticNotification(
-        l10n,
-        'themes_v2',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 10, 3, 11, 10),
-        actionRoute: 'themes',
-      ),
-      _staticNotification(
-        l10n,
-        'languages_v1',
-        type: AppNotificationType.newFeature,
-        createdAt: DateTime(2026, 10, 3, 11, 0),
-        actionRoute: 'settings',
       ),
       _staticNotification(
         l10n,

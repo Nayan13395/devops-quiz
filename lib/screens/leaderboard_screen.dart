@@ -78,15 +78,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text('🏆 ${l10n.leaderboard}'),
-          bottom: const TabBar(
+          bottom: TabBar(
             tabs: [
-              Tab(text: 'My Progress'),
-              if (_universalEnabled) Tab(text: 'Universal'),
+              Tab(text: l10n.leaderboardMyProgress),
+              if (_universalEnabled) Tab(text: l10n.leaderboardUniversal),
             ],
           ),
           actions: [
             IconButton(
-              tooltip: 'Refresh progress',
+              tooltip: l10n.leaderboardRefresh,
               onPressed: () => setState(() {
                 _personalProgress = _loadPersonalProgress();
                 unawaited(_syncReferralRewards());
@@ -97,7 +97,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
         ),
         body: TabBarView(
           children: [
-            _buildPersonalProgress(),
+            _buildPersonalProgress(l10n),
             if (_universalEnabled) _buildUniversalLeaderboard(l10n),
           ],
         ),
@@ -105,7 +105,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
     );
   }
 
-  Widget _buildPersonalProgress() {
+  Widget _buildPersonalProgress(AppLocalizations l10n) {
     return FutureBuilder<Map<String, int>>(
       future: _personalProgress,
       builder: (context, snapshot) {
@@ -119,7 +119,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             Text(
-              'Your progress',
+              l10n.leaderboardYourProgress,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 16),
@@ -127,7 +127,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               children: [
                 Expanded(
                   child: _ProgressMetric(
-                    label: 'Lifetime points',
+                    label: l10n.leaderboardLifetimePoints,
                     value: progress['total']!,
                     icon: Icons.stars_outlined,
                   ),
@@ -135,7 +135,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _ProgressMetric(
-                    label: 'Earned today',
+                    label: l10n.leaderboardEarnedToday,
                     value: progress['today']!,
                     icon: Icons.today_outlined,
                   ),
@@ -147,7 +147,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
               children: [
                 Expanded(
                   child: _ProgressMetric(
-                    label: 'Quiz points',
+                    label: l10n.leaderboardQuizPoints,
                     value: progress['quiz'] ?? 0,
                     icon: Icons.quiz_outlined,
                   ),
@@ -155,7 +155,7 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _ProgressMetric(
-                    label: 'Game points',
+                    label: l10n.leaderboardGamePoints,
                     value: progress['game'] ?? 0,
                     icon: Icons.sports_esports_outlined,
                   ),
@@ -170,10 +170,10 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Widget _buildUniversalLeaderboard(AppLocalizations l10n) {
     if (!LeaderboardService.isAuthenticated) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
-          child: Text('Sign in with Google to join the universal leaderboard.'),
+          padding: const EdgeInsets.all(24),
+          child: Text(l10n.leaderboardSignIn),
         ),
       );
     }
@@ -182,8 +182,8 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
       stream: _dailyLeaderboard,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return const Center(
-            child: Text('Universal leaderboard unavailable.'),
+          return Center(
+            child: Text(l10n.leaderboardUnavailable),
           );
         }
         if (!snapshot.hasData) {
@@ -208,19 +208,23 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
             return ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-              leading: FestivalProfilePhoto(diameter: 40,
-                enabled: UserProfileService.isGoogleUser && score['uid'] == UserProfileService.currentUser?.uid,
+              leading: FestivalProfilePhoto(
+                diameter: 40,
+                enabled:
+                    UserProfileService.isGoogleUser &&
+                    score['uid'] == UserProfileService.currentUser?.uid,
                 child: CircleAvatar(
-                backgroundImage: photoUrl == null || photoUrl.isEmpty
-                    ? null
-                    : NetworkImage(photoUrl),
-                child: photoUrl == null || photoUrl.isEmpty
-                    ? Text('$rank')
-                    : null,
-              )),
-              title: Text(name == null || name.isEmpty ? 'Player' : name),
+                  backgroundImage: photoUrl == null || photoUrl.isEmpty
+                      ? null
+                      : NetworkImage(photoUrl),
+                  child: photoUrl == null || photoUrl.isEmpty
+                      ? Text('$rank')
+                      : null,
+                ),
+              ),
+              title: Text(name == null || name.isEmpty ? l10n.leaderboardPlayer : name),
               trailing: Text(
-                '$points ${l10n.pointsShort}',
+                '${formatPointValue(points)} ${l10n.pointsShort}',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             );
@@ -264,7 +268,10 @@ class _ProgressMetric extends StatelessWidget {
         children: [
           Icon(icon),
           const SizedBox(height: 16),
-          Text('$value', style: Theme.of(context).textTheme.headlineSmall),
+          Text(
+            formatPointValue(value),
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
           Text(label, style: Theme.of(context).textTheme.bodySmall),
         ],
       ),

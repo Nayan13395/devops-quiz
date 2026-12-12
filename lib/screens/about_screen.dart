@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:share_plus/share_plus.dart';
 import '../l10n/app_localizations.dart';
+import '../services/app_contact.dart';
 import '../services/developer_celebration_service.dart';
 
 class AboutScreen extends StatefulWidget {
@@ -88,7 +89,7 @@ class _AboutScreenState extends State<AboutScreen> {
               ListTile(
                 leading: const Icon(Icons.email_outlined),
                 title: Text(AppLocalizations.of(context)!.contact),
-                subtitle: const Text("chaudhari.nayan41@gmail.com"),
+                subtitle: const Text(supportEmail),
                 trailing: const Icon(Icons.open_in_new),
                 onTap: _contactDeveloper,
               ),
@@ -132,10 +133,9 @@ class _AboutScreenState extends State<AboutScreen> {
   }
 
   Future<void> _contactDeveloper() async {
-    const email = 'chaudhari.nayan41@gmail.com';
     final uri = Uri(
       scheme: 'mailto',
-      path: email,
+      path: supportEmail,
       queryParameters: {'subject': 'DevOps Quiz feedback'},
     );
 
@@ -144,7 +144,7 @@ class _AboutScreenState extends State<AboutScreen> {
       return;
     }
 
-    await Clipboard.setData(const ClipboardData(text: email));
+    await Clipboard.setData(const ClipboardData(text: supportEmail));
 
     if (!mounted) return;
 

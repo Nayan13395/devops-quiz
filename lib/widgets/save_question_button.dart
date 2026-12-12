@@ -101,7 +101,7 @@ class _SaveQuestionButtonState extends State<SaveQuestionButton> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final label = _saved ? l10n.removeSavedItem : l10n.saveQuestion;
+    final label = _saved ? l10n.removeSavedItem : l10n.quizTimerSave;
     return Tooltip(
       message: label,
       child: TextButton.icon(

@@ -21,6 +21,121 @@ class AppLocalizationsMai extends AppLocalizations {
   String get gameUiMazeGoal => 'ऐपक चिह्न धरि पहुँचबाक बाट खोजू।';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHub मे साइन-इन रद्द कयल गेल।';
+
+  @override
+  String get menuBadgeNew => 'नव';
+
+  @override
+  String get cloudComputing => 'क्लाउड कम्प्यूटिंग';
+
+  @override
+  String get scripting => 'स्क्रिप्ट लेखन';
+
+  @override
+  String get bashScripting => 'Bash स्क्रिप्ट लेखन';
+
+  @override
+  String get settingsRecoverProgress => 'पहिने के प्रगति फेर सँ प्राप्त करू';
+
+  @override
+  String get settingsRecoverProgressTitle => 'पहिने के प्रगति फेर सँ प्राप्त करी?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'पुरान संस्करणसभ एहि उपकरण पर खाता ID बिना प्रगति सहेजैत छल। आगू तखने बढ़ू जखन ई प्रगति $email केर हो। अहाँक मूल डेटा सुरक्षित रहत। एहि उपकरणक बैकअप पर केवल एकहि खाता दावा क\' सकैत अछि।';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'प्रगति फेर सँ प्राप्त भ\' गेल। अपन स्कोर ताजा करबाक लेल क्विज फेर खोलू।';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'एहि खाताक लेल दावा नहि कएल गेल कोनो प्रगति नहि भेटल।';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'प्रगति फेर सँ प्राप्त करबाक प्रक्रिया पूरा नहि भेल। अहाँक मूल डेटा एखनो एहि उपकरण पर सुरक्षित अछि।';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider एहि खाता सँ जोड़ल गेल।';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'ई साइन-इन पहिने सँ दोसर खाता सँ जुड़ल अछि। कोनो प्रगति एकमे नहि मिलाओल गेल।';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return '$provider द्वारा साइन-इन सक्षम नहि अछि।';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return '$provider केँ जोड़ल नहि जा सकल। अहाँक पहिनेसँ रहल प्रगति अपरिवर्तित अछि।';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'दोसर प्रदाता केँ जोड़बाक पहिने अपन मौजूदा खाता मे साइन-इन करू।';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return '$provider जोड़ू';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'GitHub खाता सँ जुड़बा मे असमर्थ: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'प्रमाणपत्र पर नाम';
+
+  @override
+  String get certificateEnterFullName => 'अपन पूरा नाम लिखू';
+
+  @override
+  String get certificateView => 'प्रमाणपत्र देखू';
+
+  @override
+  String get certificateDownloadPDF => 'PDF डाउनलोड करू';
+
+  @override
+  String get certificateShare => 'प्रमाणपत्र साझा करू';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'प्रमाणपत्र $filename नाम सँ सहेजल गेल';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'PDF बनयबा मे असमर्थ: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'प्रश्नोत्तरीक टाइमर';
+
+  @override
+  String get quizTimerOff => 'बन्द';
+
+  @override
+  String get quizTimerLoading => 'लोड भऽ रहल अछि';
+
+  @override
+  String get quizTimerSave => 'सहेजू';
+
+  @override
+  String get quizTimerSaveFailed => 'टाइमर सहेजल नहि गेल। फेर प्रयास करू।';
+
+  @override
   String get notificationSettingTitle => 'सूचनासभ';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsMai extends AppLocalizations {
   String get achievementUnlocked => 'उपलब्धि अनलॉक भेल!';
 
   @override
+  String get couponCode => 'कूपन कोड';
+
+  @override
+  String get couponCodeHint => 'कूपन कोड दर्ज करू';
+
+  @override
+  String get couponRedeemed => 'कूपन स्थायी रूप सँ भुना लेल गेल।';
+
+  @override
+  String get couponInvalid => 'अमान्य कूपन कोड।';
+
+  @override
+  String get couponAlreadyRedeemed => 'ई कूपन कोड पहिने सँ भुना लेल गेल अछि।';
+
+  @override
+  String get couponThrottled => 'कृपया फेर प्रयास करबाक पहिने प्रतीक्षा करू।';
+
+  @override
   String get themeUnlocked => 'नव थीम उपलब्ध अछि!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsMai extends AppLocalizations {
 
   @override
   String get savedDataError => 'सहेजल डेटा लोड वा अपडेट नहि भऽ सकल। फेर प्रयास करू।';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'ई सहेजल वस्तु आब उपलब्ध नहि अछि।';
@@ -188,6 +342,39 @@ class AppLocalizationsMai extends AppLocalizations {
 
   @override
   String get leaderboard => 'अग्रसूची';
+
+  @override
+  String get leaderboardMyProgress => 'हमर प्रगति';
+
+  @override
+  String get leaderboardUniversal => 'विश्वव्यापी';
+
+  @override
+  String get leaderboardRefresh => 'प्रगति ताजा करू';
+
+  @override
+  String get leaderboardYourProgress => 'अहाँक प्रगति';
+
+  @override
+  String get leaderboardLifetimePoints => 'एखन धरि कुल अंक';
+
+  @override
+  String get leaderboardEarnedToday => 'आइ अर्जित अंक';
+
+  @override
+  String get leaderboardQuizPoints => 'प्रश्नोत्तरीक अंक';
+
+  @override
+  String get leaderboardGamePoints => 'खेलक अंक';
+
+  @override
+  String get leaderboardSignIn => 'विश्वव्यापी अग्रसूचीमे सम्मिलित होएबाक लेल Google सँ साइन इन करू।';
+
+  @override
+  String get leaderboardUnavailable => 'विश्वव्यापी अग्रसूची उपलब्ध नहि अछि।';
+
+  @override
+  String get leaderboardPlayer => 'खिलाड़ी';
 
   @override
   String get shareApp => 'एप साझा करू';
@@ -2386,7 +2573,15 @@ class AppLocalizationsMai extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'प्रत्येक वर्ष Feb 7-14 केँ निःशुल्क';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '$date ??? ??? ??? ????????';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'प्रत्येक वर्ष Mar 8-15 केँ निःशुल्क';
+
+  @override
+  String get achLocThemeCategorySpecial => 'विशेष';
 
   @override
   String get achLocThemeLight => 'लाइट';
@@ -2417,6 +2612,9 @@ class AppLocalizationsMai extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'ऑरोरा';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'मैट्रिक्स';
@@ -4246,4 +4444,33 @@ class AppLocalizationsMai extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'छिड़ियाएल टुकड़ी सजाउ';
+
+  @override
+  String get vibration => 'कम्पन';
+
+  @override
+  String get vibrationDescription => 'सही उत्तर देला पर फोन कम्पित होइत अछि।';
+
+  @override
+  String get vibrationSettingBusy => 'प्रतीक्षा करू…';
+
+  @override
+  String get vibrationSettingError => 'कम्पन सेटिंग लोड वा सहेजल नहि गेल। फेर प्रयास करू।';
+
+  @override
+  String get gameUiPlinko => 'प्लिंको';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'आइक मौका: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'खूँटीक बीच सँ गोटी खसा कऽ बेसी अंक बला घर धरि पहुँचाउ।';
+
+  @override
+  String get gameUiDropChip => 'गोटी खसाउ';
+
+  @override
+  String get gameUiScore => 'Score';
 }

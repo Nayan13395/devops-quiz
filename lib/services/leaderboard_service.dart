@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 class LeaderboardService {
   static const String key = "leaderboard";
@@ -21,7 +21,7 @@ class LeaderboardService {
       DateTime.now().toUtc().toIso8601String().substring(0, 10);
 
   Future<List<Map<String, dynamic>>> getLeaderboard() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final data = prefs.getString(key);
 
@@ -33,7 +33,7 @@ class LeaderboardService {
   }
 
   Future<void> saveScore(int points) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final now = DateTime.now();
 

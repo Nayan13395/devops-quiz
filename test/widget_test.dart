@@ -542,6 +542,8 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
+    DailyLoginBonusService.setSignedInOverride(true);
+    addTearDown(() => DailyLoginBonusService.setSignedInOverride(null));
     await tester.pumpWidget(const MaterialApp(home: NotificationScreen()));
     await tester.pumpAndSettle();
 
@@ -552,14 +554,14 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Claim Reward'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 1200));
 
     expect(find.text('Daily Login Bonus'), findsOneWidget);
     expect(await DailyLoginBonusService.hasClaimedToday(), isTrue);
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.text('Awesome!'));
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Daily Reward Available!'), findsNothing);
   });
 

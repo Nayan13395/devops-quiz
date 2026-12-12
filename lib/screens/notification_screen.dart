@@ -122,10 +122,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
       switch (route) {
         case 'claim_daily_reward':
           final bonus = await DailyLoginBonusService.claimDailyBonus();
-          await _markAsRead(notification);
           if (!mounted) return;
 
           if (bonus == null) {
+            await _markAsRead(notification);
+            if (!mounted) return;
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(_l10n!.text('screen.rewardAlreadyClaimed')),

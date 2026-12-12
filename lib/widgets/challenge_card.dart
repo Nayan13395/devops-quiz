@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/challenge.dart';
+import '../services/point_service.dart';
 
 class ChallengeCard extends StatelessWidget {
   final Challenge challenge;
@@ -50,7 +51,7 @@ class ChallengeCard extends StatelessWidget {
                       children: [
                         const Icon(Icons.stars, size: 18, color: Colors.amber),
                         const SizedBox(width: 4),
-                        Text("${challenge.reward}"),
+                        Text(formatPointValue(challenge.reward)),
                       ],
                     ),
                   ],

@@ -24,12 +24,16 @@ class QuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-
     final ColorScheme colorScheme = theme.colorScheme;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = screenWidth < 400 ? 16.0 : 22.0;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 22),
+      padding: EdgeInsets.symmetric(
+        horizontal: horizontalPadding,
+        vertical: 22,
+      ),
       decoration: BoxDecoration(
         // Uses the currently selected theme.
         color: colorScheme.surfaceContainer,
@@ -59,10 +63,20 @@ class QuestionCard extends StatelessWidget {
     final ThemeData theme = Theme.of(context);
 
     final ColorScheme colorScheme = theme.colorScheme;
+    final length =
+        question.question.length +
+        ((category == 'DevOps' || category == 'DailyQuiz')
+            ? question.category.length + 5
+            : 0);
+    final fontSize = length > 200
+        ? 16.0
+        : length > 120
+        ? 18.0
+        : 20.0;
 
     final TextStyle questionStyle =
         theme.textTheme.titleLarge?.copyWith(
-          fontSize: 20,
+          fontSize: fontSize,
           fontWeight: FontWeight.bold,
 
           // IMPORTANT:
@@ -72,7 +86,7 @@ class QuestionCard extends StatelessWidget {
           height: 1.35,
         ) ??
         TextStyle(
-          fontSize: 20,
+          fontSize: fontSize,
           fontWeight: FontWeight.bold,
           color: colorScheme.onSurface,
           height: 1.35,
@@ -84,7 +98,9 @@ class QuestionCard extends StatelessWidget {
 
     if (category == 'DevOps' || category == 'DailyQuiz') {
       return RichText(
-        textAlign: TextAlign.center,
+        textScaler: MediaQuery.textScalerOf(context),
+        textAlign: TextAlign.start,
+        textDirection: Directionality.of(context),
         text: TextSpan(
           style: questionStyle,
           children: [
@@ -117,7 +133,8 @@ class QuestionCard extends StatelessWidget {
 
     return Text(
       question.question,
-      textAlign: TextAlign.center,
+      textAlign: TextAlign.start,
+      textDirection: Directionality.of(context),
       style: questionStyle,
     );
   }

@@ -1,6 +1,8 @@
 import 'dart:math';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+import 'account_preferences.dart';
 
 import 'point_service.dart';
 
@@ -10,6 +12,27 @@ class DailyLoginBonusService {
   static const String _lastBonusDateKey = 'daily_login_bonus_last_date';
 
   static const String _lastBonusAmountKey = 'daily_login_bonus_last_amount';
+
+  static bool? _signedInOverride;
+
+  /// True only when Firebase has a real, non-anonymous authenticated user.
+  static bool get isSignedIn {
+    if (_signedInOverride != null) {
+      return _signedInOverride!;
+    }
+
+    try {
+      final User? user = FirebaseAuth.instance.currentUser;
+      return user != null && !user.isAnonymous;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  @visibleForTesting
+  static void setSignedInOverride(bool? signedIn) {
+    _signedInOverride = signedIn;
+  }
 
   // =========================================================
   // CLAIM DAILY BONUS
@@ -21,7 +44,11 @@ class DailyLoginBonusService {
   /// - 10, 20, 30 ... 1000 when awarded
   /// - null when already claimed today
   static Future<int?> claimDailyBonus() async {
-    final prefs = await SharedPreferences.getInstance();
+    if (!isSignedIn) {
+      return null;
+    }
+
+    final prefs = await AccountPreferences.getInstance();
 
     final String today = _dateKey(DateTime.now());
 
@@ -65,6 +92,10 @@ class DailyLoginBonusService {
   /// this method without accidentally claiming
   /// the user's reward.
   static Future<bool> isBonusAvailableToday() async {
+    if (!isSignedIn) {
+      return false;
+    }
+
     final bool claimed = await hasClaimedToday();
 
     return !claimed;
@@ -77,7 +108,11 @@ class DailyLoginBonusService {
   /// Returns true when today's bonus
   /// has already been awarded.
   static Future<bool> hasClaimedToday() async {
-    final prefs = await SharedPreferences.getInstance();
+    if (!isSignedIn) {
+      return false;
+    }
+
+    final prefs = await AccountPreferences.getInstance();
 
     final String? lastBonusDate = prefs.getString(_lastBonusDateKey);
 
@@ -91,7 +126,11 @@ class DailyLoginBonusService {
   /// Returns the most recently awarded
   /// bonus amount.
   static Future<int?> getLastBonusAmount() async {
-    final prefs = await SharedPreferences.getInstance();
+    if (!isSignedIn) {
+      return null;
+    }
+
+    final prefs = await AccountPreferences.getInstance();
 
     return prefs.getInt(_lastBonusAmountKey);
   }
@@ -101,7 +140,11 @@ class DailyLoginBonusService {
   // =========================================================
 
   static Future<String?> getLastBonusDate() async {
-    final prefs = await SharedPreferences.getInstance();
+    if (!isSignedIn) {
+      return null;
+    }
+
+    final prefs = await AccountPreferences.getInstance();
 
     return prefs.getString(_lastBonusDateKey);
   }

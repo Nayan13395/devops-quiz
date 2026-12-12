@@ -83,6 +83,7 @@ String themeDisplayName(BuildContext context, AppThemeInfo theme) {
     AppThemeType.solarFlare => l10n.achLocThemeSolarFlare,
     AppThemeType.forest => l10n.achLocThemeForest,
     AppThemeType.aurora => l10n.achLocThemeAurora,
+    AppThemeType.skyOrange => l10n.achLocThemeSkyOrange,
     AppThemeType.matrix => l10n.achLocThemeMatrix,
     AppThemeType.cyberPurple => l10n.achLocThemeCyberPurple,
     AppThemeType.inferno => l10n.achLocThemeInferno,
@@ -106,6 +107,19 @@ String themeDisplayName(BuildContext context, AppThemeInfo theme) {
     AppThemeType.antMan => l10n.achLocThemeAntMan,
     AppThemeType.captainMarvel => l10n.achLocThemeCaptainMarvel,
     AppThemeType.doctorStrange => l10n.achLocThemeDoctorStrange,
+    AppThemeType.avengersDoomsday => 'Avengers Doomsday',
+    AppThemeType.king => 'King',
+    AppThemeType.dunePartThree => 'Dune: Part Three',
+    AppThemeType.golmaalFive => 'Golmaal 5',
+    AppThemeType.loveAndWar => 'Love and War',
+    AppThemeType.prideOfBharat => 'Pride of Bharat',
+    AppThemeType.naagzilla => 'Naagzilla',
+    AppThemeType.lagJaGale => 'Lag Ja Gale',
+    AppThemeType.tumbbadTwo => 'Tumbbad 2',
+    AppThemeType.spiderManBeyondTheSpiderVerse => 'Beyond the Spider-Verse',
+    AppThemeType.supermanManOfTomorrow => 'Man of Tomorrow',
+    AppThemeType.frozenThree => 'Frozen 3',
+    AppThemeType.avengersSecretWars => 'Avengers: Secret Wars',
     AppThemeType.avengers => l10n.achLocThemeAvengers,
     AppThemeType.batman => l10n.achLocThemeBatman,
     AppThemeType.superman => l10n.achLocThemeSuperman,
@@ -124,10 +138,19 @@ String themeDisplayName(BuildContext context, AppThemeInfo theme) {
 
 String? themeFreePeriodText(BuildContext context, AppThemeInfo theme) {
   final period = theme.annualFreePeriod;
-  if (period == null) return null;
+  if (period == null) return AppThemes.freePeriodLabel(theme);
   final l10n = gameL10n(context);
   return switch (period) {
     AnnualThemeFreePeriod.valentinesWeek => l10n.achLocThemeFreeValentinesWeek,
     AnnualThemeFreePeriod.dqSpecialWeek => l10n.achLocThemeFreeDqSpecialWeek,
+    AnnualThemeFreePeriod.avengersDoomsday => 'Free Dec 16-31, 2026',
+  };
+}
+
+String themeCategoryLabel(BuildContext context, ThemeCategory category) {
+  final l10n = gameL10n(context);
+  return switch (category) {
+    ThemeCategory.points => l10n.points,
+    ThemeCategory.special => l10n.achLocThemeCategorySpecial,
   };
 }

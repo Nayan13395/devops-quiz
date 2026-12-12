@@ -21,6 +21,121 @@ class AppLocalizationsGom extends AppLocalizations {
   String get gameUiMazeGoal => 'अॅपाच्या चिन्नामेरेन वचपाची वाट सोदात.';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHub प्रवेश रद्द केलें.';
+
+  @override
+  String get menuBadgeNew => 'नवें';
+
+  @override
+  String get cloudComputing => 'मेघ संगणन';
+
+  @override
+  String get scripting => 'लिपीलेखन';
+
+  @override
+  String get bashScripting => 'Bash लिपीलेखन';
+
+  @override
+  String get settingsRecoverProgress => 'मागली प्रगती परत मेळयात';
+
+  @override
+  String get settingsRecoverProgressTitle => 'मागली प्रगती परत मेळोवपाची?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'जुन्या आवृत्त्यांनी खात्याच्या ID शिवाय ह्या उपकरणाचेर प्रगती जतन केली. ती प्रगती $email ह्या खात्याची आसल्यारच फुडें वचात. तुमची मूळ माहिती तशीच उरतली. ह्या उपकरणाचो बॅकअप फकत एका खात्यानाच आपलो म्हणूं शकता.';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'प्रगती परत मेळ्ळी. तुमचे गुण ताजे करपाखातीर प्रश्नमाळ परत उगडात.';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'ह्या खात्याखातीर कोणतीच दावा न केल्ली प्रगती मेळ्ळी ना.';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'परत मेळोवपाची प्रक्रिया पुराय जाली ना. तुमची मूळ माहिती अजून ह्या उपकरणाचेर आसा.';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider ह्या खात्याशी जोडलां.';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'हो प्रवेश दुसऱ्या खात्याचो आसा. खंयचीच प्रगती एकत्र केली ना.';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return '$provider वरवीं प्रवेश सक्षम ना.';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return '$provider जोडपाक शकले ना. तुमची सद्याची प्रगती बदलना.';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'हेर सेवा जोडचे पयलीं तुमच्या सद्याच्या खात्यांत प्रवेश करात.';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return '$provider जोडात';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'GitHub खात्याशी जोडपाक शकले ना: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'प्रमाणपत्राचेरलें नांव';
+
+  @override
+  String get certificateEnterFullName => 'तुमचें पुराय नांव घालात';
+
+  @override
+  String get certificateView => 'प्रमाणपत्र पळयात';
+
+  @override
+  String get certificateDownloadPDF => 'PDF उतरयात';
+
+  @override
+  String get certificateShare => 'प्रमाणपत्र वांटात';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'प्रमाणपत्र $filename ह्या नावान जतन केलां';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'PDF तयार करपाक शकले ना: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'प्रश्नमंजुशेचो टायमर';
+
+  @override
+  String get quizTimerOff => 'बंद';
+
+  @override
+  String get quizTimerLoading => 'लोड जाता';
+
+  @override
+  String get quizTimerSave => 'जतन करात';
+
+  @override
+  String get quizTimerSaveFailed => 'टायमर जतन जावंक ना. परत यत्न करात.';
+
+  @override
   String get notificationSettingTitle => 'सुचोवण्यो';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsGom extends AppLocalizations {
   String get achievementUnlocked => 'उपलब्धी अनलॉक जाली!';
 
   @override
+  String get couponCode => 'कूपन कोड';
+
+  @override
+  String get couponCodeHint => 'कूपन कोड दाखल करात';
+
+  @override
+  String get couponRedeemed => 'कूपनाचो वापर कायमस्वरूपी जाला.';
+
+  @override
+  String get couponInvalid => 'अवैध कूपन कोड.';
+
+  @override
+  String get couponAlreadyRedeemed => 'ह्या कूपन कोडाचो आदींच वापर जाला.';
+
+  @override
+  String get couponThrottled => 'परत प्रयत्न करचे पयलीं थोडें थांबात.';
+
+  @override
   String get themeUnlocked => 'नवी थीम उपलब्ध आसा!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsGom extends AppLocalizations {
 
   @override
   String get savedDataError => 'जतन केल्लो डेटा लोड वा अपडेट करपाक मेळ्ळो ना. परत यत्न करात.';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'ही जतन केल्ली वस्त आतां उपलब्ध ना.';
@@ -188,6 +342,39 @@ class AppLocalizationsGom extends AppLocalizations {
 
   @override
   String get leaderboard => 'लीडरबोर्ड';
+
+  @override
+  String get leaderboardMyProgress => 'म्हजी प्रगती';
+
+  @override
+  String get leaderboardUniversal => 'संवसारभर';
+
+  @override
+  String get leaderboardRefresh => 'प्रगती ताजी करात';
+
+  @override
+  String get leaderboardYourProgress => 'तुमची प्रगती';
+
+  @override
+  String get leaderboardLifetimePoints => 'आतां मेरेनचे गुण';
+
+  @override
+  String get leaderboardEarnedToday => 'आयज मेळयल्ले गुण';
+
+  @override
+  String get leaderboardQuizPoints => 'प्रश्नमंजुशेचे गुण';
+
+  @override
+  String get leaderboardGamePoints => 'खेळाचे गुण';
+
+  @override
+  String get leaderboardSignIn => 'संवसारभराच्या गुणफलकांत वांटो घेवपाक Google वरवीं साइन इन करात.';
+
+  @override
+  String get leaderboardUnavailable => 'संवसारभराचो गुणफलक उपलब्ध ना.';
+
+  @override
+  String get leaderboardPlayer => 'खेळगडो';
 
   @override
   String get shareApp => 'ॲप वांटात';
@@ -2386,7 +2573,15 @@ class AppLocalizationsGom extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'दर वर्सा फेब्रुवारी 7-14 फुकट';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '$date ????? ???????? ????';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'दर वर्सा मार्च 8-15 फुकट';
+
+  @override
+  String get achLocThemeCategorySpecial => 'विशेश';
 
   @override
   String get achLocThemeLight => 'उजवाड';
@@ -2417,6 +2612,9 @@ class AppLocalizationsGom extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'ऑरोरा';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'मॅट्रिक्स';
@@ -4246,4 +4444,33 @@ class AppLocalizationsGom extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'विखुरल्ले तुकडे सजयात';
+
+  @override
+  String get vibration => 'कंपन';
+
+  @override
+  String get vibrationDescription => 'बरोबर जाप दिल्यार फोन कांपता.';
+
+  @override
+  String get vibrationSettingBusy => 'वाट पळयात…';
+
+  @override
+  String get vibrationSettingError => 'कंपनाची मांडणी लोड वा जतन जावंक ना. परत यत्न करात.';
+
+  @override
+  String get gameUiPlinko => 'प्लिंको';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'आयचे डाव: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'खुंट्यांमदल्यान सोंगटी सोडून चड गुणांच्या खणांत पाडात.';
+
+  @override
+  String get gameUiDropChip => 'सोंगटी सोडात';
+
+  @override
+  String get gameUiScore => 'Score';
 }

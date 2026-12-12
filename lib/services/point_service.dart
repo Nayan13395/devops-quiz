@@ -2,12 +2,47 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 import 'leaderboard_service.dart';
 
 enum PointSource { quiz, game, other }
 
+String formatPointValue(int points) {
+  if (points < 0) {
+    final formatted = formatPointValue(-points);
+    return '-$formatted';
+  }
+  if (points > 10000000) {
+    if (points >= 1000000000000) {
+      return _formatCompactPoint(points / 1000000000000, 'T');
+    }
+    if (points >= 1000000000) {
+      return _formatCompactPoint(points / 1000000000, 'B');
+    }
+    return _formatCompactPoint(points / 1000000, 'M');
+  }
+
+  final text = points.toString();
+  final buffer = StringBuffer();
+  for (var i = 0; i < text.length; i++) {
+    if (i > 0 && (text.length - i) % 3 == 0) {
+      buffer.write(',');
+    }
+    buffer.write(text[i]);
+  }
+  return buffer.toString();
+}
+
+String _formatCompactPoint(double value, String suffix) {
+  final rounded = (value * 10).round() / 10;
+  final text = rounded == rounded.roundToDouble()
+      ? rounded.toInt().toString()
+      : rounded.toStringAsFixed(1);
+  return '$text$suffix';
+}
+
 class PointService {
+  static String formatPoints(int points) => formatPointValue(points);
   static final changes = ValueNotifier<int>(0);
   static const String _pointsKey = "total_points";
   static const String _quizPointsKey = 'quiz_points_earned';
@@ -16,29 +51,30 @@ class PointService {
   static final Map<String, Future<void>> _pendingReferralRewards = {};
   static Future<void>? _balanceOperation;
 
-  static Future<T> _mutateBalance<T>(Future<T> Function() action) {
-    final next =
-        _balanceOperation?.then((_) => action()) ?? Future<T>.sync(action);
-    late final Future<void> tail;
-    tail = next.then<void>(
-      (_) {
-        if (identical(_balanceOperation, tail)) _balanceOperation = null;
-      },
-      onError: (Object error, StackTrace stack) {
-        debugPrint('Point balance update failed: $error\n$stack');
-        if (identical(_balanceOperation, tail)) _balanceOperation = null;
-      },
-    );
-    _balanceOperation = tail;
-    return next;
-  }
+  static Future<T> _mutateBalance<T>(Future<T> Function() action) =>
+      AccountPreferences.forCurrentAccount(() {
+        final next =
+            _balanceOperation?.then((_) => action()) ?? Future<T>.sync(action);
+        late final Future<void> tail;
+        tail = next.then<void>(
+          (_) {
+            if (identical(_balanceOperation, tail)) _balanceOperation = null;
+          },
+          onError: (Object error, StackTrace stack) {
+            debugPrint('Point balance update failed: $error\n$stack');
+            if (identical(_balanceOperation, tail)) _balanceOperation = null;
+          },
+        );
+        _balanceOperation = tail;
+        return next;
+      });
 
   static Future<bool> spendPoints(int points) {
     if (points <= 0) {
       throw ArgumentError.value(points, 'points', 'Must be positive');
     }
     return _mutateBalance(() async {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AccountPreferences.getInstance();
       if (await getTotalPoints() < points) return false;
       // Leaderboard rewards remain in their receipt ledger; debit the wallet.
       final balance = (prefs.getInt(_pointsKey) ?? 0) - points;
@@ -56,7 +92,7 @@ class PointService {
   }
 
   static Future<int> getTotalPoints() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final points = prefs.getInt(_pointsKey) ?? 0;
     final rawRewards = prefs.getString(_leaderboardRewardsKey);
     if (rawRewards == null) return points;
@@ -70,7 +106,7 @@ class PointService {
   }
 
   static Future<Map<PointSource, int>> getEarnedPoints() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     return {
       PointSource.quiz: prefs.getInt(_quizPointsKey) ?? 0,
       PointSource.game: prefs.getInt(_gamePointsKey) ?? 0,
@@ -78,7 +114,7 @@ class PointService {
   }
 
   static Future<void> _recordSource(
-    SharedPreferences prefs,
+    AccountPreferences prefs,
     int points,
     PointSource source,
   ) async {
@@ -91,7 +127,7 @@ class PointService {
     int points, {
     PointSource source = PointSource.other,
   }) => _mutateBalance(() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final total = (prefs.getInt(_pointsKey) ?? 0) + points;
 
@@ -101,6 +137,7 @@ class PointService {
 
     final leaderboard = LeaderboardService();
     await leaderboard.saveScore(points);
+    if (!prefs.belongsToActiveAccount) return;
     unawaited(
       leaderboard.submitDailyPoints(points).catchError((Object error) {
         debugPrint('Universal leaderboard update failed: $error');
@@ -114,7 +151,7 @@ class PointService {
   }) => _mutateBalance(() async {
     if (points <= 0) return;
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final total = (prefs.getInt(_pointsKey) ?? 0) + points;
     await prefs.setInt(_pointsKey, total);
     await _recordSource(prefs, points, source);
@@ -123,13 +160,19 @@ class PointService {
   });
 
   static Future<void> applyReferralReward(String uid, int cumulativePoints) {
+    if (AccountPreferences.currentUid != null &&
+        AccountPreferences.currentUid!() != uid) {
+      return Future.value();
+    }
     if (uid.isEmpty || cumulativePoints < 0) return Future.value();
     final pending = _pendingReferralRewards[uid];
     if (pending != null) {
       return pending.then((_) => applyReferralReward(uid, cumulativePoints));
     }
-    final operation = _creditReferralDifference(uid, cumulativePoints)
-        .whenComplete(() {
+    final operation =
+        AccountPreferences.forCurrentAccount(
+          () => _creditReferralDifference(uid, cumulativePoints),
+        ).whenComplete(() {
           _pendingReferralRewards.remove(uid);
         });
     _pendingReferralRewards[uid] = operation;
@@ -140,7 +183,7 @@ class PointService {
     String uid,
     int cumulativePoints,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final receiptKey = 'referral_reward_applied_$uid';
     final applied = prefs.getInt(receiptKey) ?? 0;
     if (cumulativePoints <= applied) return;
@@ -151,7 +194,7 @@ class PointService {
   static Future<void> applyLeaderboardReward(String date, int points) async {
     if (date.isEmpty || points <= 0) return;
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final rawRewards = prefs.getString(_leaderboardRewardsKey);
     final rewards = rawRewards == null
         ? <String, dynamic>{}
@@ -165,7 +208,7 @@ class PointService {
   }
 
   static Future<void> resetPoints() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.remove(_pointsKey);
     await prefs.remove(_quizPointsKey);
     await prefs.remove(_gamePointsKey);

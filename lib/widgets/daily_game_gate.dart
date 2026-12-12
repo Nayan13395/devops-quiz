@@ -1,6 +1,6 @@
 import '../l10n/game_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 /// Lets a game be completed once per day, like the other reward games.
 class DailyGameGate extends StatefulWidget {
@@ -14,13 +14,13 @@ class DailyGameGate extends StatefulWidget {
   static String _today() => DateTime.now().toIso8601String().substring(0, 10);
 
   static Future<bool> hasPlayedToday(String gameKey) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     return prefs.getString(_prefsKey(gameKey)) == _today();
   }
 
   static Future<void> markPlayed(String gameKey) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(_prefsKey(gameKey), _today());
   }

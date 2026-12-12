@@ -179,6 +179,204 @@ abstract class AppLocalizations {
   /// **'Find a path to the app icon.'**
   String get gameUiMazeGoal;
 
+  /// No description provided for @settingsGitHubSignInCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Sign-In was cancelled.'**
+  String get settingsGitHubSignInCancelled;
+
+  /// No description provided for @menuBadgeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'NEW'**
+  String get menuBadgeNew;
+
+  /// No description provided for @cloudComputing.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud Computing'**
+  String get cloudComputing;
+
+  /// No description provided for @scripting.
+  ///
+  /// In en, this message translates to:
+  /// **'Scripting'**
+  String get scripting;
+
+  /// No description provided for @bashScripting.
+  ///
+  /// In en, this message translates to:
+  /// **'Bash Scripting'**
+  String get bashScripting;
+
+  /// No description provided for @settingsRecoverProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover previous progress'**
+  String get settingsRecoverProgress;
+
+  /// No description provided for @settingsRecoverProgressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover previous progress?'**
+  String get settingsRecoverProgressTitle;
+
+  /// No description provided for @settingsRecoverProgressMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Older versions saved progress on this device without an account ID. Only continue if that progress belongs to {email}. Your original data will be kept. This device backup can be claimed by one account only.'**
+  String settingsRecoverProgressMessage(String email);
+
+  /// No description provided for @settingsProgressRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress recovered. Reopen the quiz to refresh your scores.'**
+  String get settingsProgressRecovered;
+
+  /// No description provided for @settingsNoUnclaimedProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'No unclaimed progress found for this account.'**
+  String get settingsNoUnclaimedProgress;
+
+  /// No description provided for @settingsRecoveryDidNotFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery did not finish. Your original data is still on this device.'**
+  String get settingsRecoveryDidNotFinish;
+
+  /// No description provided for @settingsProviderLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} linked to this account.'**
+  String settingsProviderLinked(String provider);
+
+  /// No description provided for @settingsProviderAlreadyUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in already belongs to another account. No progress was merged.'**
+  String get settingsProviderAlreadyUsed;
+
+  /// No description provided for @settingsProviderNotEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'{provider} sign-in is not enabled.'**
+  String settingsProviderNotEnabled(String provider);
+
+  /// No description provided for @settingsCouldNotLinkProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not link {provider}. Your existing progress is unchanged.'**
+  String settingsCouldNotLinkProvider(String provider);
+
+  /// No description provided for @settingsSignInBeforeLinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your existing account before linking another provider.'**
+  String get settingsSignInBeforeLinking;
+
+  /// No description provided for @settingsLinkProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Link {provider}'**
+  String settingsLinkProvider(String provider);
+
+  /// No description provided for @settingsUnableGitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to connect GitHub account: {error}'**
+  String settingsUnableGitHub(String error);
+
+  /// No description provided for @certificateNameOnCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on certificate'**
+  String get certificateNameOnCertificate;
+
+  /// No description provided for @certificateEnterFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get certificateEnterFullName;
+
+  /// No description provided for @certificateView.
+  ///
+  /// In en, this message translates to:
+  /// **'View certificate'**
+  String get certificateView;
+
+  /// No description provided for @certificateDownloadPDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Download PDF'**
+  String get certificateDownloadPDF;
+
+  /// No description provided for @certificateShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share certificate'**
+  String get certificateShare;
+
+  /// No description provided for @certificateSavedAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate saved as {filename}'**
+  String certificateSavedAs(String filename);
+
+  /// No description provided for @certificateUnableCreatePDF.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to create PDF: {error}'**
+  String certificateUnableCreatePDF(String error);
+
+  /// No description provided for @accountWelcomeContinueGitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with GitHub'**
+  String get accountWelcomeContinueGitHub;
+
+  /// No description provided for @accountWelcomeConnectGitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect GitHub Account'**
+  String get accountWelcomeConnectGitHub;
+
+  /// No description provided for @accountWelcomeGitHubConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub account connected successfully!'**
+  String get accountWelcomeGitHubConnected;
+
+  /// No description provided for @quizTimerSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz timer'**
+  String get quizTimerSetting;
+
+  /// No description provided for @quizTimerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get quizTimerOff;
+
+  /// No description provided for @quizTimerLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get quizTimerLoading;
+
+  /// No description provided for @quizTimerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get quizTimerSave;
+
+  /// No description provided for @quizTimerSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to save quiz timer. Please try again.'**
+  String get quizTimerSaveFailed;
+
   /// No description provided for @notificationSettingTitle.
   ///
   /// In en, this message translates to:
@@ -299,6 +497,42 @@ abstract class AppLocalizations {
   /// **'Achievement unlocked!'**
   String get achievementUnlocked;
 
+  /// No description provided for @couponCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon code'**
+  String get couponCode;
+
+  /// No description provided for @couponCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter coupon code'**
+  String get couponCodeHint;
+
+  /// No description provided for @couponRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon redeemed permanently.'**
+  String get couponRedeemed;
+
+  /// No description provided for @couponInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid coupon code.'**
+  String get couponInvalid;
+
+  /// No description provided for @couponAlreadyRedeemed.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon code was already redeemed.'**
+  String get couponAlreadyRedeemed;
+
+  /// No description provided for @couponThrottled.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait before trying again.'**
+  String get couponThrottled;
+
   /// No description provided for @themeUnlocked.
   ///
   /// In en, this message translates to:
@@ -388,6 +622,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not load or update saved data. Please try again.'**
   String get savedDataError;
+
+  /// No description provided for @reportQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportQuestion;
+
+  /// No description provided for @reportInaccurateAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Inaccurate answer'**
+  String get reportInaccurateAnswer;
+
+  /// No description provided for @reportUnclearQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Unclear question'**
+  String get reportUnclearQuestion;
+
+  /// No description provided for @reportIncorrectOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect options'**
+  String get reportIncorrectOptions;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other issue'**
+  String get reportOther;
+
+  /// No description provided for @reportQuestionSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Report submitted for review.'**
+  String get reportQuestionSubmitted;
+
+  /// No description provided for @reportQuestionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not submit the report. Please try again.'**
+  String get reportQuestionError;
 
   /// No description provided for @savedItemUnavailable.
   ///
@@ -508,6 +784,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Leaderboard'**
   String get leaderboard;
+
+  /// No description provided for @leaderboardMyProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'My Progress'**
+  String get leaderboardMyProgress;
+
+  /// No description provided for @leaderboardUniversal.
+  ///
+  /// In en, this message translates to:
+  /// **'Universal'**
+  String get leaderboardUniversal;
+
+  /// No description provided for @leaderboardRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh progress'**
+  String get leaderboardRefresh;
+
+  /// No description provided for @leaderboardYourProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress'**
+  String get leaderboardYourProgress;
+
+  /// No description provided for @leaderboardLifetimePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifetime points'**
+  String get leaderboardLifetimePoints;
+
+  /// No description provided for @leaderboardEarnedToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned today'**
+  String get leaderboardEarnedToday;
+
+  /// No description provided for @leaderboardQuizPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiz points'**
+  String get leaderboardQuizPoints;
+
+  /// No description provided for @leaderboardGamePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Game points'**
+  String get leaderboardGamePoints;
+
+  /// No description provided for @leaderboardSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Google to join the universal leaderboard.'**
+  String get leaderboardSignIn;
+
+  /// No description provided for @leaderboardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Universal leaderboard unavailable.'**
+  String get leaderboardUnavailable;
+
+  /// No description provided for @leaderboardPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Player'**
+  String get leaderboardPlayer;
 
   /// No description provided for @shareApp.
   ///
@@ -4493,11 +4835,23 @@ abstract class AppLocalizations {
   /// **'Free Feb 7-14 each year'**
   String get achLocThemeFreeValentinesWeek;
 
+  /// No description provided for @themeFreeForEveryoneUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Free for everyone until {date}'**
+  String themeFreeForEveryoneUntil(String date);
+
   /// No description provided for @achLocThemeFreeDqSpecialWeek.
   ///
   /// In en, this message translates to:
   /// **'Free Mar 8-15 each year'**
   String get achLocThemeFreeDqSpecialWeek;
+
+  /// No description provided for @achLocThemeCategorySpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'Special'**
+  String get achLocThemeCategorySpecial;
 
   /// No description provided for @achLocThemeLight.
   ///
@@ -4558,6 +4912,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Aurora'**
   String get achLocThemeAurora;
+
+  /// No description provided for @achLocThemeSkyOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky Orange'**
+  String get achLocThemeSkyOrange;
 
   /// No description provided for @achLocThemeMatrix.
   ///
@@ -8212,6 +8572,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Arrange loose pieces'**
   String get gameUiJigsawArrange;
+
+  /// No description provided for @vibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get vibration;
+
+  /// No description provided for @vibrationDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback for correct quiz answers.'**
+  String get vibrationDescription;
+
+  /// No description provided for @vibrationSettingBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait...'**
+  String get vibrationSettingBusy;
+
+  /// No description provided for @vibrationSettingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load or save the vibration setting. Please try again.'**
+  String get vibrationSettingError;
+
+  /// No description provided for @gameUiPlinko.
+  ///
+  /// In en, this message translates to:
+  /// **'Plinko'**
+  String get gameUiPlinko;
+
+  /// No description provided for @plinkoDailyDrops.
+  ///
+  /// In en, this message translates to:
+  /// **'Drops today: {count}'**
+  String plinkoDailyDrops(String count);
+
+  /// No description provided for @gameUiPlinkoDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop chips through the pegs and land in the highest scoring slots.'**
+  String get gameUiPlinkoDesc;
+
+  /// No description provided for @gameUiDropChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop Chip'**
+  String get gameUiDropChip;
+
+  /// No description provided for @gameUiScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get gameUiScore;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

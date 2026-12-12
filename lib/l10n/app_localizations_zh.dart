@@ -21,6 +21,121 @@ class AppLocalizationsZh extends AppLocalizations {
   String get gameUiMazeGoal => '找到通往应用图标的路线。';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHub 登录已取消。';
+
+  @override
+  String get menuBadgeNew => '新';
+
+  @override
+  String get cloudComputing => '云计算';
+
+  @override
+  String get scripting => '脚本编写';
+
+  @override
+  String get bashScripting => 'Bash 脚本编写';
+
+  @override
+  String get settingsRecoverProgress => '恢复之前的进度';
+
+  @override
+  String get settingsRecoverProgressTitle => '恢复之前的进度？';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return '旧版本会在此设备上保存进度，但不会关联账号 ID。只有当该进度属于 $email 时才继续。您的原始数据会保留。此设备上的备份只能由一个账号认领。';
+  }
+
+  @override
+  String get settingsProgressRecovered => '进度已恢复。重新打开测验以刷新您的分数。';
+
+  @override
+  String get settingsNoUnclaimedProgress => '未找到此账号可认领的进度。';
+
+  @override
+  String get settingsRecoveryDidNotFinish => '恢复未能完成。您的原始数据仍保存在此设备上。';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider 已关联到此账号。';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => '此登录方式已属于另一个账号。未合并任何进度。';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return '未启用 $provider 登录。';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return '无法关联 $provider。您现有的进度未发生变化。';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => '请先登录您现有的账号，再关联其他服务提供商。';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return '关联 $provider';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return '无法连接 GitHub 账号：$error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => '证书上的姓名';
+
+  @override
+  String get certificateEnterFullName => '请输入您的全名';
+
+  @override
+  String get certificateView => '查看证书';
+
+  @override
+  String get certificateDownloadPDF => '下载 PDF';
+
+  @override
+  String get certificateShare => '分享证书';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return '证书已保存为 $filename';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return '无法创建 PDF：$error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => '答题计时器';
+
+  @override
+  String get quizTimerOff => '关闭';
+
+  @override
+  String get quizTimerLoading => '加载中';
+
+  @override
+  String get quizTimerSave => '保存';
+
+  @override
+  String get quizTimerSaveFailed => '无法保存计时设置，请重试。';
+
+  @override
   String get notificationSettingTitle => '通知';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String get achievementUnlocked => '成就已解锁！';
 
   @override
+  String get couponCode => '优惠码';
+
+  @override
+  String get couponCodeHint => '输入优惠码';
+
+  @override
+  String get couponRedeemed => '优惠码已永久兑换。';
+
+  @override
+  String get couponInvalid => '优惠码无效。';
+
+  @override
+  String get couponAlreadyRedeemed => '此优惠码已兑换。';
+
+  @override
+  String get couponThrottled => '请稍后再试。';
+
+  @override
   String get themeUnlocked => '新主题可用！';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get savedDataError => '无法加载或更新已保存的数据。请重试。';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => '此保存的项目已不可用。';
@@ -188,6 +342,39 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get leaderboard => '排行榜';
+
+  @override
+  String get leaderboardMyProgress => '我的进度';
+
+  @override
+  String get leaderboardUniversal => '全球';
+
+  @override
+  String get leaderboardRefresh => '刷新进度';
+
+  @override
+  String get leaderboardYourProgress => '你的进度';
+
+  @override
+  String get leaderboardLifetimePoints => '累计积分';
+
+  @override
+  String get leaderboardEarnedToday => '今日获得的积分';
+
+  @override
+  String get leaderboardQuizPoints => '答题积分';
+
+  @override
+  String get leaderboardGamePoints => '游戏积分';
+
+  @override
+  String get leaderboardSignIn => '使用 Google 登录即可加入全球排行榜。';
+
+  @override
+  String get leaderboardUnavailable => '全球排行榜暂不可用。';
+
+  @override
+  String get leaderboardPlayer => '玩家';
 
   @override
   String get shareApp => '分享应用';
@@ -2386,7 +2573,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => '每年 2 月 7 日至 14 日免费';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '$date ??????';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => '每年 3 月 8 日至 15 日免费';
+
+  @override
+  String get achLocThemeCategorySpecial => '特别';
 
   @override
   String get achLocThemeLight => '浅色';
@@ -2417,6 +2612,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => '极光';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => '黑客帝国';
@@ -4246,4 +4444,33 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => '整理散落的拼图块';
+
+  @override
+  String get vibration => '振动';
+
+  @override
+  String get vibrationDescription => '回答测验正确时提供触觉反馈。';
+
+  @override
+  String get vibrationSettingBusy => '请稍候...';
+
+  @override
+  String get vibrationSettingError => '无法加载或保存振动设置，请重试。';
+
+  @override
+  String get gameUiPlinko => '弹珠落盘';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return '今日剩余次数：$count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => '让筹码穿过钉阵，瞄准得分最高的格子。';
+
+  @override
+  String get gameUiDropChip => '投放筹码';
+
+  @override
+  String get gameUiScore => 'Score';
 }

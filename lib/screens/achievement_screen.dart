@@ -7,6 +7,7 @@ import '../l10n/achievement_localizations.dart';
 import '../l10n/app_localizations.dart';
 import '../models/achievement.dart';
 import '../services/achievement_service.dart';
+import '../services/point_service.dart';
 import '../widgets/flag_ribbon_track.dart';
 
 class AchievementScreen extends StatefulWidget {
@@ -35,8 +36,9 @@ class _AchievementScreenState extends State<AchievementScreen> {
         child: FutureBuilder(
           future: achievements,
           builder: (context, snapshot) {
-            if (!snapshot.hasData)
+            if (!snapshot.hasData) {
               return const Center(child: CircularProgressIndicator());
+            }
             final groups = <String, List<Achievement>>{};
             for (final item in snapshot.requireData) {
               (groups[AchievementService.metricFor(item.id) ?? item.id] ??= [])
@@ -188,8 +190,8 @@ class _PathScreenState extends State<_PathScreen> {
                     builder: (context, box) {
                       final length = widget.items.length;
                       const origin = width / 2;
-                        final trackWidth = math.max(box.maxWidth, length * width);
-                        final spacing = length > 1
+                      final trackWidth = math.max(box.maxWidth, length * width);
+                      final spacing = length > 1
                           ? (trackWidth - width) / (length - 1)
                           : width;
                       double altitude(int slot) =>
@@ -208,10 +210,7 @@ class _PathScreenState extends State<_PathScreen> {
                           altitude(slot),
                         );
                       }
-                      route.lineTo(
-                        trackWidth,
-                        altitude(length - 1),
-                      );
+                      route.lineTo(trackWidth, altitude(length - 1));
                       return SingleChildScrollView(
                         controller: controller,
                         scrollDirection: Axis.horizontal,
@@ -322,7 +321,7 @@ class _PathScreenState extends State<_PathScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              '$count/${item.target}   ·   ${text.reward}: ${item.reward} ${text.points}',
+              '$count/${item.target}   ·   ${text.reward}: ${formatPointValue(item.reward)} ${text.points}',
             ),
           ],
         ),

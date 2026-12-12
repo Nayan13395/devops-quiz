@@ -1,8 +1,9 @@
 import 'dart:convert';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 import 'question_service.dart';
+import 'entitlement_service.dart';
 
 class CertificateInfo {
   final String category;
@@ -125,15 +126,39 @@ class CertificateService {
   // =========================================================
 
   static Future<CertificateInfo?> getCertificate(String category) async {
-    return (await _loadCertificates())[category];
+    final earned = await _loadCertificates();
+    if (earned.containsKey(category)) return earned[category];
+    if (EntitlementService.certificateUnlocked(category)) {
+      return CertificateInfo(
+        category: category,
+        certificateId: 'coupon-$category',
+        issuedOn: DateTime.now(),
+        averagePercent: 100,
+      );
+    }
+    return null;
   }
 
-  static Future<Map<String, CertificateInfo>> earnedCertificates() {
-    return _loadCertificates();
+  static Future<Map<String, CertificateInfo>> earnedCertificates() async {
+    final earned = await _loadCertificates();
+    if (EntitlementService.allCertificatesUnlocked) {
+      for (final category in QuestionService.categories) {
+        earned.putIfAbsent(
+          category,
+          () => CertificateInfo(
+            category: category,
+            certificateId: 'coupon-$category',
+            issuedOn: DateTime.now(),
+            averagePercent: 100,
+          ),
+        );
+      }
+    }
+    return earned;
   }
 
   static Future<int> certificateCount() async {
-    return (await _loadCertificates()).length;
+    return (await earnedCertificates()).length;
   }
 
   // =========================================================
@@ -141,14 +166,14 @@ class CertificateService {
   // =========================================================
 
   static Future<String?> savedName() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final name = prefs.getString(_nameKey)?.trim();
 
     return (name == null || name.isEmpty) ? null : name;
   }
 
   static Future<void> saveName(String name) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(_nameKey, name.trim());
   }
@@ -158,7 +183,7 @@ class CertificateService {
   // =========================================================
 
   static Future<Map<String, Map<int, int>>> _loadProgress() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final raw = prefs.getString(_progressKey);
 
     if (raw == null) return {};
@@ -187,7 +212,7 @@ class CertificateService {
   }
 
   static Future<void> _saveProgress(Map<String, Map<int, int>> all) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final encoded = all.map(
       (category, sets) =>
@@ -198,7 +223,7 @@ class CertificateService {
   }
 
   static Future<Map<String, CertificateInfo>> _loadCertificates() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final raw = prefs.getString(_certificatesKey);
 
     if (raw == null) return {};
@@ -236,7 +261,7 @@ class CertificateService {
   static Future<void> _saveCertificates(
     Map<String, CertificateInfo> certificates,
   ) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(
       _certificatesKey,

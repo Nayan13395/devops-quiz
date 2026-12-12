@@ -178,7 +178,7 @@ class _MatchGameState extends State<_MatchGame> {
       message: gameL10n(context)
           .gameUiMistakesYouEarnedPointsComeBackTomorrowForNew(
             (_mistakes).toString(),
-            (_points).toString(),
+            formatPointValue(_points),
           ),
     );
   }
@@ -205,7 +205,7 @@ class _MatchGameState extends State<_MatchGame> {
                     ),
                   ),
                 ),
-                Chip(label: Text('⭐ $_points')),
+                Chip(label: Text('⭐ ${formatPointValue(_points)}')),
                 Chip(label: Text('❌ $_mistakes')),
               ],
             ),

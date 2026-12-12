@@ -6,6 +6,7 @@ import 'package:chess/chess.dart' as chess;
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 import '../widgets/game_board_layout.dart';
+import '../widgets/game_auto_controls.dart';
 
 import '../services/chess_save_service.dart';
 import '../services/game_sound_service.dart';
@@ -33,6 +34,9 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
   bool _rewarded = false;
   bool _busy = false;
   bool _appActive = true;
+  final _autoSeats = <int>{};
+  bool _isAuto(int seat) => _autoSeats.contains(seat) || (_againstComputer && seat == 1);
+  bool get _autoTurn => _isAuto(_game.turn == _userColor ? 0 : 1);
 
   @override
   void initState() {
@@ -51,6 +55,7 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
         _userIsWhite = saved.userIsWhite;
         _botStartsNext = saved.botStartsNext;
         _rewarded = saved.rewarded;
+        _autoSeats.addAll(saved.autoSeats);
       }
       _loading = false;
     });
@@ -66,6 +71,7 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
           userIsWhite: _userIsWhite,
           botStartsNext: _botStartsNext,
           rewarded: _rewarded,
+          autoSeats: _autoSeats,
         ),
       );
     } catch (error) {
@@ -140,7 +146,7 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
     if (_loading ||
         _busy ||
         _game.game_over ||
-        (_againstComputer && _game.turn != _userColor)) {
+        _autoTurn) {
       return;
     }
 
@@ -178,10 +184,9 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
 
   void _playComputerMove() {
     if (!_appActive ||
-        !_againstComputer ||
+        !_autoTurn ||
         _loading ||
-        _game.game_over ||
-        _game.turn == _userColor) {
+        _game.game_over || _busy) {
       return;
     }
 
@@ -191,9 +196,7 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
       _botMoveTimer = null;
       if (!mounted ||
           generation != _gameGeneration ||
-          !_againstComputer ||
-          _game.game_over ||
-          _game.turn == _userColor) {
+          !_autoTurn || _busy || _game.game_over) {
         return;
       }
 
@@ -208,13 +211,13 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
         }
         _selectedSquare = null;
       });
-      unawaited(_afterMove());
+      unawaited(_afterMove(automatic: true));
     });
   }
 
-  Future<void> _afterMove() async {
+  Future<void> _afterMove({bool automatic = false}) async {
     setState(() => _busy = true);
-    final humanWin = !_againstComputer || _game.turn != _userColor;
+    final humanWin = !automatic;
     unawaited(
       GameSoundService.play(
         _game.game_over
@@ -279,6 +282,7 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
     }
     setState(() {
       _againstComputer = againstComputer;
+      _autoSeats.clear();
       _game = chess.Chess();
       _userIsWhite = true;
       _selectedSquare = null;
@@ -302,7 +306,7 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
     });
 
     unawaited(_save());
-    if (botStarts) _playComputerMove();
+    _playComputerMove();
   }
 
   @override
@@ -393,6 +397,19 @@ class _ChessScreenState extends State<ChessScreen> with WidgetsBindingObserver {
                               ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                         const SizedBox(height: 16),
+                        GameAutoControls(names: [
+                          _userIsWhite ? gameL10n(context).gameUiWhite : gameL10n(context).gameUiBlack,
+                          _userIsWhite ? gameL10n(context).gameUiBlack : gameL10n(context).gameUiWhite,
+                        ], isAuto: _isAuto, fixedSeat: _againstComputer ? 1 : null,
+                          disabled: _busy || _game.game_over, onChanged: (seat, enabled) {
+                            _botMoveTimer?.cancel();
+                            setState(() {
+                              enabled ? _autoSeats.add(seat) : _autoSeats.remove(seat);
+                              _selectedSquare = null;
+                            });
+                            unawaited(_save());
+                            _playComputerMove();
+                          }),
                       ],
                       boardBuilder: (width) => AspectRatio(
                           aspectRatio: 1,

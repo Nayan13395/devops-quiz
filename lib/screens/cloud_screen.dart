@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/category_button.dart';
+import '../l10n/app_localizations.dart';
 import 'set_screen.dart';
 
 class CloudScreen extends StatelessWidget {
@@ -9,7 +10,7 @@ class CloudScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Cloud Computing")),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.cloudComputing)),
 
       body: SafeArea(
         top: false,

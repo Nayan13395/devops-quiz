@@ -423,3 +423,34 @@ nested gRPC dependency. Review upstream patches before using this test toolchain
 outside a local environment. The existing Functions runtime targets Node 22;
 the local verification machine currently runs Node 24. The referral feature
 does not deploy or run these JavaScript test packages in the Flutter app.
+
+## Question report email setup
+
+Question reports use [Google Apps Script](https://script.google.com/), not Firebase billing or SMTP. Deploy [the receiver](tools/question_reports/Code.gs) as a **Web app**: execute as the owner, allow **Anyone** (including signed-out users), and authorize Sheets and sending email. Keep the spreadsheet private. The public deployment URL is not a credential and must end in `/exec`, not `/dev`.
+
+For automatic reporting, set the GitHub Actions repository variable `QUESTION_REPORT_URL` to the deployed web app's `/exec` URL. For local builds, pass `--dart-define=QUESTION_REPORT_URL=https://script.google.com/macros/s/DEPLOYMENT_ID/exec`. If the endpoint is missing or does not confirm acceptance, the app offers a prefilled email draft or a copyable report. Opening a draft does not send it; the player must press Send in their email app. After script updates, edit the existing deployment and select a new version to retain the URL.
+
+The receiver records each accepted report in the owner's private `DevOps Quiz - private question reports` spreadsheet. It accepts at most 50 distinct reports in a rolling 24-hour window and suppresses repeated question/language/reason combinations in that window. Mail is sent to the fixed recipient in the script. `Pending` rows remain available for manual review if the mail quota is exhausted or delivery fails. A `Sent` row means Google accepted the send, not that it reached the inbox.
+
+## GitHub authentication setup
+
+GitHub sign-in uses Firebase Authentication and does not embed GitHub OAuth
+secrets in the app. Configure the provider outside the app:
+
+1. In Firebase Console, open Authentication > Sign-in method and enable GitHub.
+2. Create or select a GitHub OAuth App. Its authorization callback URL must use
+   the callback URL shown by Firebase Console for this project's GitHub provider.
+3. Enter only the GitHub OAuth App Client ID and Client Secret in Firebase
+   Console. Do not copy those credentials into the repository or Flutter source.
+4. Add each deployed app's package/bundle identifier and its authorized domains
+   as required by Firebase. Web builds also need the Firebase authorized domain
+   and GitHub callback URL to match the provider configuration.
+
+Anonymous Firebase users are linked to GitHub when an account is connected from
+a guest session. Existing linked credentials are handled by Firebase's
+`account-exists-with-different-credential` result. Sign-in cancellation and
+provider errors are shown locally and never reported as successful authentication.
+
+Genuine GitHub sign-in cannot be verified in local automation unless Firebase
+provider setup, GitHub OAuth credentials, and an interactive account are
+available. Local checks cover the UI and source integration only.

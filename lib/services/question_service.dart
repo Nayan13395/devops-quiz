@@ -75,6 +75,19 @@ class QuestionService {
     "Ruby": {"folder": "Ruby", "file": "ruby"},
   };
 
+  static const Set<String> scriptingCategories = {
+    'Bash',
+    'Python',
+    'Perl',
+    'PowerShell',
+    'JavaScript',
+    'Ruby',
+  };
+
+  static Set<String> get devOpsCategories => categoryFiles.keys
+      .where((category) => !scriptingCategories.contains(category))
+      .toSet();
+
   static List<String> get categories => categoryFiles.keys.toList();
 
   /// Resolve the question-bank locale independently of UI copy. A translated
@@ -116,10 +129,12 @@ class QuestionService {
   Future<List<Question>> loadQuestions(Locale locale, String category) async {
     final String language = questionLanguage(locale);
 
-    if (category == dailyQuizCategory ||
-        category == 'DevOps' ||
-        category == 'RewardGame') {
+    if (category == dailyQuizCategory || category == 'RewardGame') {
       return _loadAllCategories(language);
+    }
+
+    if (category == 'DevOps') {
+      return _loadCategories(language, devOpsCategories);
     }
 
     final config = categoryFiles[category];
@@ -136,12 +151,19 @@ class QuestionService {
   }
 
   Future<List<Question>> _loadAllCategories(String language) async {
+    return _loadCategories(language, categoryFiles.keys);
+  }
+
+  Future<List<Question>> _loadCategories(
+    String language,
+    Iterable<String> categories,
+  ) async {
     final categoryQuestions = await Future.wait(
-      categoryFiles.entries.map(
-        (entry) => _loadCategory(entry.key, entry.value, language),
+      categories.map(
+        (category) =>
+            _loadCategory(category, categoryFiles[category]!, language),
       ),
     );
-
     return categoryQuestions.expand((questions) => questions).toList();
   }
 

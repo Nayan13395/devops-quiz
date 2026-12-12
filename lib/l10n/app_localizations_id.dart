@@ -21,6 +21,121 @@ class AppLocalizationsId extends AppLocalizations {
   String get gameUiMazeGoal => 'Temukan jalan menuju ikon aplikasi.';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHub Sign-In dibatalkan.';
+
+  @override
+  String get menuBadgeNew => 'BARU';
+
+  @override
+  String get cloudComputing => 'Komputasi Awan';
+
+  @override
+  String get scripting => 'Penulisan Skrip';
+
+  @override
+  String get bashScripting => 'Penulisan Skrip Bash';
+
+  @override
+  String get settingsRecoverProgress => 'Pulihkan kemajuan sebelumnya';
+
+  @override
+  String get settingsRecoverProgressTitle => 'Pulihkan kemajuan sebelumnya?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'Versi lama menyimpan kemajuan di perangkat ini tanpa ID akun. Lanjutkan hanya jika kemajuan tersebut milik $email. Data asli Anda akan disimpan. Cadangan perangkat ini hanya dapat diklaim oleh satu akun.';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'Kemajuan dipulihkan. Buka kembali kuis untuk memperbarui skor Anda.';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'Tidak ada kemajuan yang belum diklaim untuk akun ini.';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'Pemulihan tidak selesai. Data asli Anda masih ada di perangkat ini.';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider ditautkan ke akun ini.';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'Login ini sudah dimiliki oleh akun lain. Tidak ada kemajuan yang digabungkan.';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return 'Login $provider tidak diaktifkan.';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return 'Tidak dapat menautkan $provider. Kemajuan Anda yang ada tidak berubah.';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'Masuk ke akun Anda yang ada sebelum menautkan penyedia lain.';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return 'Tautkan $provider';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'Tidak dapat menghubungkan akun GitHub: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'Nama pada sertifikat';
+
+  @override
+  String get certificateEnterFullName => 'Masukkan nama lengkap Anda';
+
+  @override
+  String get certificateView => 'Lihat sertifikat';
+
+  @override
+  String get certificateDownloadPDF => 'Unduh PDF';
+
+  @override
+  String get certificateShare => 'Bagikan sertifikat';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'Sertifikat disimpan sebagai $filename';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'Tidak dapat membuat PDF: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'Pewaktu kuis';
+
+  @override
+  String get quizTimerOff => 'Nonaktif';
+
+  @override
+  String get quizTimerLoading => 'Memuat';
+
+  @override
+  String get quizTimerSave => 'Simpan';
+
+  @override
+  String get quizTimerSaveFailed => 'Pewaktu tidak dapat disimpan. Coba lagi.';
+
+  @override
   String get notificationSettingTitle => 'Notifikasi';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get achievementUnlocked => 'Pencapaian terbuka!';
 
   @override
+  String get couponCode => 'Kode kupon';
+
+  @override
+  String get couponCodeHint => 'Masukkan kode kupon';
+
+  @override
+  String get couponRedeemed => 'Kupon berhasil ditukarkan secara permanen.';
+
+  @override
+  String get couponInvalid => 'Kode kupon tidak valid.';
+
+  @override
+  String get couponAlreadyRedeemed => 'Kode kupon ini sudah ditukarkan.';
+
+  @override
+  String get couponThrottled => 'Harap tunggu sebelum mencoba lagi.';
+
+  @override
   String get themeUnlocked => 'Tema baru tersedia!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get savedDataError => 'Tidak dapat memuat atau memperbarui data tersimpan. Coba lagi.';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'Item tersimpan ini tidak lagi tersedia.';
@@ -188,6 +342,39 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get leaderboard => 'Papan peringkat';
+
+  @override
+  String get leaderboardMyProgress => 'Kemajuan saya';
+
+  @override
+  String get leaderboardUniversal => 'Global';
+
+  @override
+  String get leaderboardRefresh => 'Muat ulang kemajuan';
+
+  @override
+  String get leaderboardYourProgress => 'Kemajuan Anda';
+
+  @override
+  String get leaderboardLifetimePoints => 'Total poin keseluruhan';
+
+  @override
+  String get leaderboardEarnedToday => 'Poin hari ini';
+
+  @override
+  String get leaderboardQuizPoints => 'Poin kuis';
+
+  @override
+  String get leaderboardGamePoints => 'Poin permainan';
+
+  @override
+  String get leaderboardSignIn => 'Masuk dengan Google untuk bergabung di papan peringkat global.';
+
+  @override
+  String get leaderboardUnavailable => 'Papan peringkat global tidak tersedia.';
+
+  @override
+  String get leaderboardPlayer => 'Pemain';
 
   @override
   String get shareApp => 'Bagikan aplikasi';
@@ -2386,7 +2573,15 @@ class AppLocalizationsId extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'Gratis 7-14 Feb setiap tahun';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return 'Gratis untuk semua hingga $date';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'Gratis 8-15 Mar setiap tahun';
+
+  @override
+  String get achLocThemeCategorySpecial => 'Spesial';
 
   @override
   String get achLocThemeLight => 'Terang';
@@ -2417,6 +2612,9 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'Aurora';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'Matrix';
@@ -4246,4 +4444,33 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'Susun kepingan yang lepas';
+
+  @override
+  String get vibration => 'Getaran';
+
+  @override
+  String get vibrationDescription => 'Ponsel bergetar saat jawaban benar.';
+
+  @override
+  String get vibrationSettingBusy => 'Harap tunggu…';
+
+  @override
+  String get vibrationSettingError => 'Pengaturan getaran tidak dapat dimuat atau disimpan. Coba lagi.';
+
+  @override
+  String get gameUiPlinko => 'Plinko';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'Kesempatan hari ini: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'Jatuhkan keping di antara pasak dan bidik kotak dengan poin tertinggi.';
+
+  @override
+  String get gameUiDropChip => 'Jatuhkan keping';
+
+  @override
+  String get gameUiScore => 'Score';
 }

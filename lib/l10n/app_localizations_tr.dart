@@ -21,6 +21,121 @@ class AppLocalizationsTr extends AppLocalizations {
   String get gameUiMazeGoal => 'Uygulama simgesine giden yolu bul.';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHub oturum açma işlemi iptal edildi.';
+
+  @override
+  String get menuBadgeNew => 'YENİ';
+
+  @override
+  String get cloudComputing => 'Bulut Bilişim';
+
+  @override
+  String get scripting => 'Betikleme';
+
+  @override
+  String get bashScripting => 'Bash Betikleme';
+
+  @override
+  String get settingsRecoverProgress => 'Önceki ilerlemeyi kurtar';
+
+  @override
+  String get settingsRecoverProgressTitle => 'Önceki ilerleme kurtarılsın mı?';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return 'Eski sürümler, hesap kimliği olmadan bu cihazda ilerlemeyi kaydetti. Yalnızca bu ilerleme $email adresine aitse devam edin. Orijinal verileriniz saklanacak. Bu cihazdaki yedek yalnızca bir hesap tarafından talep edilebilir.';
+  }
+
+  @override
+  String get settingsProgressRecovered => 'İlerleme kurtarıldı. Puanlarınızı yenilemek için sınavı yeniden açın.';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'Bu hesap için talep edilmemiş ilerleme bulunamadı.';
+
+  @override
+  String get settingsRecoveryDidNotFinish => 'Kurtarma işlemi tamamlanmadı. Orijinal verileriniz hala bu cihazda.';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$provider bu hesaba bağlandı.';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'Bu oturum açma yöntemi zaten başka bir hesaba ait. Hiçbir ilerleme birleştirilmedi.';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return '$provider oturum açma yöntemi etkin değil.';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return '$provider bağlanamadı. Mevcut ilerlemeniz değişmedi.';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => 'Başka bir sağlayıcıyı bağlamadan önce mevcut hesabınızda oturum açın.';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return '$provider sağlayıcısını bağla';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'GitHub hesabına bağlanılamadı: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => 'Sertifikada yazacak ad';
+
+  @override
+  String get certificateEnterFullName => 'Tam adınızı girin';
+
+  @override
+  String get certificateView => 'Sertifikayı görüntüle';
+
+  @override
+  String get certificateDownloadPDF => 'PDF olarak indir';
+
+  @override
+  String get certificateShare => 'Sertifikayı paylaş';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return 'Sertifika $filename olarak kaydedildi';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'PDF oluşturulamadı: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'Test zamanlayıcısı';
+
+  @override
+  String get quizTimerOff => 'Kapalı';
+
+  @override
+  String get quizTimerLoading => 'Yükleniyor';
+
+  @override
+  String get quizTimerSave => 'Kaydet';
+
+  @override
+  String get quizTimerSaveFailed => 'Zamanlayıcı kaydedilemedi. Tekrar deneyin.';
+
+  @override
   String get notificationSettingTitle => 'Bildirimler';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achievementUnlocked => 'Başarım kazanıldı!';
 
   @override
+  String get couponCode => 'Kupon kodu';
+
+  @override
+  String get couponCodeHint => 'Kupon kodunu girin';
+
+  @override
+  String get couponRedeemed => 'Kupon kalıcı olarak kullanıldı.';
+
+  @override
+  String get couponInvalid => 'Geçersiz kupon kodu.';
+
+  @override
+  String get couponAlreadyRedeemed => 'Bu kupon kodu zaten kullanılmış.';
+
+  @override
+  String get couponThrottled => 'Lütfen tekrar denemeden önce bekleyin.';
+
+  @override
   String get themeUnlocked => 'Yeni tema kullanılabilir!';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get savedDataError => 'Kaydedilen veriler yüklenemedi veya güncellenemedi. Tekrar deneyin.';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'Bu kaydedilen öğe artık kullanılamıyor.';
@@ -188,6 +342,39 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get leaderboard => 'Liderlik tablosu';
+
+  @override
+  String get leaderboardMyProgress => 'İlerlemem';
+
+  @override
+  String get leaderboardUniversal => 'Dünya geneli';
+
+  @override
+  String get leaderboardRefresh => 'İlerlemeyi yenile';
+
+  @override
+  String get leaderboardYourProgress => 'İlerlemeniz';
+
+  @override
+  String get leaderboardLifetimePoints => 'Tüm zamanların puanı';
+
+  @override
+  String get leaderboardEarnedToday => 'Bugün kazanılan puan';
+
+  @override
+  String get leaderboardQuizPoints => 'Test puanları';
+
+  @override
+  String get leaderboardGamePoints => 'Oyun puanları';
+
+  @override
+  String get leaderboardSignIn => 'Dünya sıralamasına katılmak için Google ile oturum açın.';
+
+  @override
+  String get leaderboardUnavailable => 'Dünya sıralamasına erişilemiyor.';
+
+  @override
+  String get leaderboardPlayer => 'Oyuncu';
 
   @override
   String get shareApp => 'Uygulamayı paylaş';
@@ -2386,7 +2573,15 @@ class AppLocalizationsTr extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => 'Her yıl 7-14 Şubat arası ücretsiz';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '$date tarihine kadar herkese ?cretsiz';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => 'Her yıl 8-15 Mart arası ücretsiz';
+
+  @override
+  String get achLocThemeCategorySpecial => 'Özel';
 
   @override
   String get achLocThemeLight => 'Açık';
@@ -2417,6 +2612,9 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'Aurora';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'Matrix';
@@ -4246,4 +4444,33 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'Dağınık parçaları düzenle';
+
+  @override
+  String get vibration => 'Titreşim';
+
+  @override
+  String get vibrationDescription => 'Doğru cevap verdiğinizde telefon titrer.';
+
+  @override
+  String get vibrationSettingBusy => 'Lütfen bekleyin…';
+
+  @override
+  String get vibrationSettingError => 'Titreşim ayarı yüklenemedi veya kaydedilemedi. Tekrar deneyin.';
+
+  @override
+  String get gameUiPlinko => 'Plinko';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return 'Bugünkü haklar: $count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'Pulu çivilerin arasından bırakıp en çok puan veren bölmeleri hedefleyin.';
+
+  @override
+  String get gameUiDropChip => 'Pulu bırak';
+
+  @override
+  String get gameUiScore => 'Score';
 }

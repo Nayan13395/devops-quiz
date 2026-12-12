@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../models/question.dart';
+import 'point_service.dart';
 
 class QuizPdfService {
   static Future<String?> generateQuizReport({
@@ -175,7 +176,7 @@ class QuizPdfService {
           _summaryRow('Correct', '$score'),
           _summaryRow('Wrong', '$wrong'),
           _summaryRow('Not Answered', '$unanswered'),
-          _summaryRow('Points', '$points'),
+          _summaryRow('Points', formatPointValue(points)),
           _summaryRow(
             'Date',
             '${_two(now.day)}/'

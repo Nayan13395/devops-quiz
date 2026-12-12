@@ -26,6 +26,7 @@ class _CategoryButtonState extends State<CategoryButton> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final category = widget.category ?? widget.title;
+    final textDirection = Directionality.of(context);
 
     return AnimatedScale(
       scale: _pressed
@@ -51,41 +52,71 @@ class _CategoryButtonState extends State<CategoryButton> {
           onHighlightChanged: (value) => setState(() => _pressed = value),
           onHover: (value) => setState(() => _hovered = value),
           borderRadius: BorderRadius.circular(14),
-          child: SizedBox(
-            height: 76,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(13),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final bool compact = constraints.maxWidth < 220;
+              final icon = Container(
+                width: compact ? 44 : 48,
+                height: compact ? 44 : 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: AnimatedCategoryIcon(category: category),
+              );
+
+              final title = Text(
+                widget.title,
+                softWrap: true,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              );
+
+              if (compact) {
+                return ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 76),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icon,
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.topCenter,
+                            child: title,
+                          ),
+                        ),
+                      ],
                     ),
-                    child: AnimatedCategoryIcon(category: category),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
+                );
+              }
+
+              return ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 76),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      icon,
+                      const SizedBox(width: 14),
+                      Expanded(child: title),
+                      const SizedBox(width: 8),
+                      Icon(
+                        textDirection == TextDirection.rtl
+                            ? Icons.chevron_left_rounded
+                            : Icons.chevron_right_rounded,
+                        color: colors.onSurfaceVariant,
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    color: colors.onSurfaceVariant,
-                  ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
         ),
       ),

@@ -129,7 +129,7 @@ void main() {
     },
   );
 
-  testWidgets('sound setting and preview work in all 32 languages', (
+  testWidgets('sound setting works and test sound is absent in all languages', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(320, 568);
@@ -142,18 +142,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.gameSounds), findsOneWidget);
       expect(find.text(l10n.gameSoundsDescription), findsOneWidget);
-      final preview = find.byKey(const ValueKey('settings-test-sound'));
-      final before = player.sources.length;
-      await tester.ensureVisible(preview);
-      await tester.tap(preview);
-      await tester.pumpAndSettle();
-      expect(player.sources.length, before + 1);
+      expect(find.byKey(const ValueKey('settings-test-sound')), findsNothing);
+      expect(find.text(l10n.testSound), findsNothing);
       final toggle = find.byKey(const ValueKey('settings-game-sounds'));
       await tester.ensureVisible(toggle);
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(await GameSoundService.isEnabled(), isFalse);
-      expect(tester.widget<TextButton>(preview).onPressed, isNull);
+      expect(
+        tester
+            .widget<SwitchListTile>(
+              find.byKey(const ValueKey('settings-game-sounds')),
+            )
+            .value,
+        isFalse,
+      );
       await tester.tap(toggle);
       await tester.pumpAndSettle();
       expect(await GameSoundService.isEnabled(), isTrue);
@@ -177,16 +180,6 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.volume_off_outlined), findsOneWidget);
-  });
-
-  testWidgets('preview failure displays localized feedback', (tester) async {
-    player.failPlayback = true;
-    await tester.pumpWidget(_app(language: 'hi'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('settings-test-sound')));
-    await tester.pumpAndSettle();
-    final l10n = await AppLocalizations.delegate.load(const Locale('hi'));
-    expect(find.text(l10n.soundPlaybackError), findsOneWidget);
   });
 
   testWidgets('failed preference writes restore the switch and allow retry', (

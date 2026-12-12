@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../l10n/game_localizations.dart';
 import '../services/game_rewards.dart';
@@ -21,7 +21,7 @@ class MazeScreen extends StatefulWidget {
 class _MazeScreenState extends State<MazeScreen> {
   late MazeLevel maze;
   late int player;
-  SharedPreferences? prefs;
+  AccountPreferences? prefs;
   int completed = 0;
   bool finishing = false;
   Offset drag = Offset.zero;
@@ -33,7 +33,7 @@ class _MazeScreenState extends State<MazeScreen> {
   }
 
   Future<void> _load() async {
-    final store = await SharedPreferences.getInstance();
+    final store = await AccountPreferences.getInstance();
     if (!mounted) return;
     prefs = store;
     completed = (store.getInt('maze_completed_v1') ?? 0).clamp(

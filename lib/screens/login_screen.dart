@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
+import '../services/github_auth_service.dart';
+import '../services/google_auth_service.dart';
 import 'welcome_screen.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -33,19 +36,48 @@ class LoginScreen extends StatelessWidget {
   // GOOGLE
   // =========================================================
 
-  void _continueWithGoogle(BuildContext context) {
-    // Google Authentication will be connected
-    // in the next step.
+  Future<void> _continueWithGoogle(BuildContext context) async {
+    final user = await GoogleAuthService.signInWithGoogle();
+    if (!context.mounted) return;
+    await _finishProviderSignIn(context, user, 'Google');
+  }
 
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          l10n?.accountWelcomeGoogleSignInSoon ??
-              'Google Sign-In will be available soon.',
+  Future<void> _continueWithGitHub(BuildContext context) async {
+    final user = await GitHubAuthService.signInWithGitHub();
+    if (!context.mounted) return;
+    await _finishProviderSignIn(context, user, 'GitHub');
+  }
+
+  Future<void> _finishProviderSignIn(
+    BuildContext context,
+    User? user,
+    String providerName,
+  ) async {
+    if (!context.mounted) return;
+
+    if (user == null) {
+      final googleError = providerName == 'Google'
+          ? GoogleAuthService.lastError
+          : GitHubAuthService.lastError;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(googleError ?? '$providerName Sign-In was cancelled.'),
         ),
-      ),
+      );
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('initial_login_completed', true);
+    await prefs.setString(
+      'login_type',
+      providerName == 'Google' ? 'google' : 'github',
     );
+
+    if (!context.mounted) return;
+    Navigator.of(
+      context,
+    ).pushReplacement(MaterialPageRoute(builder: (_) => const WelcomeScreen()));
   }
 
   // =========================================================
@@ -164,6 +196,45 @@ class LoginScreen extends StatelessWidget {
                                 fontWeight: FontWeight.w600,
                                 color: colorScheme.onSurface,
                               ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // =========================================
+                  // GITHUB LOGIN
+                  // =========================================
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: OutlinedButton(
+                      onPressed: () {
+                        _continueWithGitHub(context);
+                      },
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(color: colorScheme.outlineVariant),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.code_rounded, size: 28),
+                          const SizedBox(width: 14),
+                          Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.accountWelcomeContinueGitHub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ],

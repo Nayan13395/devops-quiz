@@ -4,9 +4,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../services/game_sound_service.dart';
+import '../services/point_service.dart';
 import 'reward_question_screen.dart';
 
 class ScratchCardScreen extends StatefulWidget {
@@ -47,7 +48,7 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
   // =========================================================
 
   Future<void> _checkDailyScratch() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     final String? lastScratch = prefs.getString(_lastScratchKey);
 
@@ -114,7 +115,7 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
     // CONSUME TODAY'S SCRATCH
     // =======================================================
 
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(_lastScratchKey, _dateKey(DateTime.now()));
 
@@ -168,7 +169,7 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
               const SizedBox(height: 10),
 
               Text(
-                '⭐ $reward',
+                '⭐ ${formatPointValue(reward)}',
                 style: TextStyle(
                   fontSize: 36,
                   fontWeight: FontWeight.bold,
@@ -330,9 +331,9 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
                                 borderRadius: BorderRadius.circular(14),
                               ),
                               child: Text(
-                                gameL10n(
-                                  context,
-                                ).gameUiTodaySRewardPoints((reward).toString()),
+                                gameL10n(context).gameUiTodaySRewardPoints(
+                                  formatPointValue(reward),
+                                ),
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   fontSize: 17,
@@ -450,7 +451,7 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(
-                '⭐ $reward',
+                '⭐ ${formatPointValue(reward)}',
                 style: TextStyle(
                   fontSize: 38,
                   fontWeight: FontWeight.bold,
@@ -502,7 +503,7 @@ class _ScratchCardScreenState extends State<ScratchCardScreen> {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: Text(
-                          '⭐ $reward',
+                          '⭐ ${formatPointValue(reward)}',
                           style: TextStyle(
                             fontSize: 38,
                             fontWeight: FontWeight.bold,

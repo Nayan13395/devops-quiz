@@ -4,7 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/game_rewards.dart';
@@ -60,7 +60,7 @@ class _WordGuessLevelsScreenState extends State<WordGuessLevelsScreen> {
   }
 
   Future<void> _loadProgress() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final progress = (prefs.getInt(_progressKey) ?? 0).clamp(
       0,
       WordGuessLevelService.levels.length,
@@ -271,7 +271,7 @@ class _WordGuessLevelsScreenState extends State<WordGuessLevelsScreen> {
 
     if (didWin) {
       await PointService.addPoints(points, source: PointSource.game);
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AccountPreferences.getInstance();
       await prefs.setInt(_progressKey, completedNumber);
       if (!mounted) return;
       setState(() {
@@ -306,21 +306,21 @@ class _WordGuessLevelsScreenState extends State<WordGuessLevelsScreen> {
               ? hintsUsed == 0
                     ? gameL10n(context).gameUiTheWordWasYouEarnedPoints(
                         (completedWord).toString(),
-                        (points).toString(),
+                        formatPointValue(points),
                       )
                     : hintsUsed == 1
                     ? gameL10n(
                         context,
                       ).gameUiTheWordWasYouEarnedPointsAfterHint(
                         (completedWord).toString(),
-                        (points).toString(),
+                        formatPointValue(points),
                         (hintsUsed).toString(),
                       )
                     : gameL10n(
                         context,
                       ).gameUiTheWordWasYouEarnedPointsAfterHints(
                         (completedWord).toString(),
-                        (points).toString(),
+                        formatPointValue(points),
                         (hintsUsed).toString(),
                       )
               : gameL10n(context).gameUiTheWordWasLevelIsStillWaitingForYou(

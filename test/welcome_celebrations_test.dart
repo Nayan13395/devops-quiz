@@ -18,6 +18,30 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  testWidgets('all seasonal welcome screens offer only Google and GitHub sign-in', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    final date = DateTime.utc(2026);
+    for (final kind in FestivalKind.values) {
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        home: WelcomeScreen.preview(festivals: [FestivalWindow(kind: kind, startsOn: date, endsOn: date, countryCode: 'IN')]),
+      ));
+      expect(find.byTooltip('Continue with Apple'), findsNothing);
+      expect(find.byTooltip('Continue with Microsoft'), findsNothing);
+      for (final brand in ['Google', 'GitHub']) {
+        final button = find.byTooltip('Continue with $brand');
+        await tester.ensureVisible(button);
+        await tester.pump();
+        expect(button.hitTestable(), findsOneWidget, reason: '$kind: $brand');
+      }
+      expect(tester.takeException(), isNull, reason: kind.name);
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('all country flag textures match the bundled artwork and fit a compact screen', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 568);

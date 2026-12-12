@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/achievement_localizations.dart';
 import '../models/achievement.dart';
+import '../services/point_service.dart';
 
 Future<void> showAchievementDialog(
   BuildContext context,
@@ -80,7 +81,7 @@ Future<void> showAchievementDialog(
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text(
-                    "+${achievement.reward} Points ⭐",
+                    "+${formatPointValue(achievement.reward)} Points ⭐",
                     style: TextStyle(
                       color: Colors.green,
                       fontWeight: FontWeight.bold,

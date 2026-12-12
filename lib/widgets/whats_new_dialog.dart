@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../screens/games_screen.dart';
 import '../services/whats_new_service.dart';
 
@@ -23,30 +24,33 @@ class _Highlight {
 
 final List<_Highlight> _highlights = [
   _Highlight(
-    '🎨',
-    'Festival welcome screens',
-    'See seasonal artwork on festival days, from the raised Gudi on Gudi Padwa to the Ganapati sketch.',
+    '🏆',
+    'Your account, your progress',
+    'Switch accounts without mixing points, saved questions, or game progress on this device. Sign back in to pick up where you left off.',
   ),
   _Highlight(
     '📱',
-    'Seasonal Android icons',
-    'Your Android launcher icon changes on eligible celebration dates and returns to the regular icon afterward.',
+    'Sign in by logo',
+    'Choose your sign-in method by its logo, even on festival and sports-day welcome screens. Guest play is still available.',
   ),
   _Highlight(
-    '🌍',
-    'National-day flags',
-    'Choose your country or region on the welcome screen to see its flag on national days. All 249 flags work offline.',
+    '🎨',
+    'Light and dark on a schedule',
+    'Set your theme to switch to light at 6 AM and dark at 6 PM, using your local time.',
   ),
   _Highlight(
     '🎮',
-    'More puzzle levels',
-    'Explore 100 Maze levels and 200 Arrow Puzzle levels. Maze levels now progress from shorter routes to longer ones.',
+    'Auto turns for board games',
+    'Turn on Auto for individual players in Chess, Connect Four, Snakes and Ladders, and Tic-Tac-Toe.',
     actionLabel: 'Play games',
     featureId: WhatsNewService.games,
     destination: (_) => const GamesScreen(),
   ),
-  _Highlight('🏆', 'Achievement milestones',
-    'Browse achievements by category and scroll through the flags to see each milestone.'),
+  _Highlight(
+    '🧩',
+    'Jigsaw pieces stay on the board',
+    'Joining two groups of pieces no longer makes the puzzle board go blank.',
+  ),
 ];
 
 /// Shows the release highlights once per release.
@@ -62,6 +66,7 @@ Future<void> showWhatsNewIfNeeded(BuildContext context) async {
 }
 
 Future<void> showWhatsNew(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
   return showDialog<void>(
     context: context,
     builder: (dialogContext) {
@@ -81,7 +86,7 @@ Future<void> showWhatsNew(BuildContext context) {
                     const Text('🆕', style: TextStyle(fontSize: 40)),
                     const SizedBox(height: 6),
                     Text(
-                      'What\'s New',
+                      l10n?.whatsNew ?? 'What\'s New',
                       style: Theme.of(dialogContext).textTheme.headlineSmall
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
@@ -170,7 +175,7 @@ Future<void> showWhatsNew(BuildContext context) {
                 padding: const EdgeInsets.all(12),
                 child: FilledButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Got it'),
+                  child: Text(l10n?.gameUiGotIt ?? 'Got it'),
                 ),
               ),
             ],

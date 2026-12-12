@@ -6,7 +6,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 import '../widgets/game_board_layout.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../widgets/game_auto_controls.dart';
+import '../services/account_preferences.dart';
 
 import '../services/point_service.dart';
 import '../services/game_player_names.dart';
@@ -35,6 +36,11 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
   int _oWins = 0;
   int _draws = 0;
   bool _loading = true;
+  final _autoSeats = <int>{};
+  Timer? _autoTimer;
+  bool _active = true;
+  bool _isAuto(int seat) => _autoSeats.contains(seat) || (_mode == _TicTacToeMode.computer && seat == 1);
+  bool get _autoTurn => _isAuto(_turn == 'X' ? 0 : 1);
 
   @override
   void initState() {
@@ -45,7 +51,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
 
   Future<void> _loadProgress() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AccountPreferences.getInstance();
       final raw = prefs.getString(_saveKey);
       if (!mounted) return;
       if (raw != null) {
@@ -67,6 +73,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
         }
         _board = board;
         _mode = mode;
+        _autoSeats.addAll((data['autoSeats'] as List? ?? const []).whereType<int>());
         _turn = turn;
         _computerStartsNext = computerStartsNext;
         _xWins = xWins;
@@ -80,15 +87,14 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
     }
     if (!mounted) return;
     setState(() => _loading = false);
-    if (_mode == _TicTacToeMode.computer && _turn == 'O') {
-      _playComputerTurn();
-    }
+    _scheduleAuto();
   }
 
   Future<void> _saveProgress() async {
     final snapshot = jsonEncode({
       'board': _board,
       'mode': _mode.name,
+      'autoSeats': _autoSeats.toList(),
       'turn': _turn,
       'computerStartsNext': _computerStartsNext,
       'xWins': _xWins,
@@ -96,7 +102,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
       'draws': _draws,
     });
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = await AccountPreferences.getInstance();
       await prefs.setString(_saveKey, snapshot);
     } catch (error) {
       debugPrint('Tic-Tac-Toe save failed: $error');
@@ -105,6 +111,8 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    _active = state == AppLifecycleState.resumed;
+    _scheduleAuto();
     if (!_loading && state != AppLifecycleState.resumed) {
       unawaited(_saveProgress());
     }
@@ -112,6 +120,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
 
   @override
   void dispose() {
+    _autoTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     if (!_loading) unawaited(_saveProgress());
     super.dispose();
@@ -128,12 +137,12 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
     [2, 4, 6],
   ];
 
-  void _play(int index) {
+  void _play(int index, {bool automatic = false}) {
     if (_loading) return;
     if (_board[index] != null || _winner != null || _draw) return;
-    if (_mode == _TicTacToeMode.computer && _turn != 'X') return;
+    if (automatic != _autoTurn) return;
 
-    final marker = _mode == _TicTacToeMode.computer ? 'X' : _turn;
+    final marker = _turn;
     setState(() {
       _board[index] = marker;
       _resolveMove(marker);
@@ -145,26 +154,25 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
     );
     unawaited(_saveProgress());
 
-    if (_winner == 'X' && _mode == _TicTacToeMode.computer) {
+    if (!automatic && _winner == 'X' && _mode == _TicTacToeMode.computer) {
       unawaited(_awardWin());
     }
 
-    if (_mode == _TicTacToeMode.computer && _turn == 'O') {
-      _playComputerTurn();
-    }
+    _scheduleAuto();
   }
 
-  void _playComputerTurn() {
-    if (_winner != null || _draw || _turn != 'O') return;
-
-    final computerMove = _chooseComputerMove();
-    if (computerMove == null) return;
-
-    setState(() {
-      _board[computerMove] = 'O';
-      _resolveMove('O');
-    });
-    unawaited(_saveProgress());
+  void _scheduleAuto() {
+    _autoTimer?.cancel();
+    if (!_active || _loading || _winner != null || _draw || !_autoTurn) return;
+    void move() {
+      final index = _chooseComputerMove();
+      if (index != null) _play(index, automatic: true);
+    }
+    if (_mode == _TicTacToeMode.computer && _turn == 'O' && !_isAuto(0)) {
+      move();
+    } else {
+      _autoTimer = Timer(const Duration(milliseconds: 450), move);
+    }
   }
 
   void _resolveMove(String marker) {
@@ -204,7 +212,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
     ];
     if (available.isEmpty) return null;
 
-    for (final marker in ['O', 'X']) {
+    for (final marker in [_turn, _turn == 'X' ? 'O' : 'X']) {
       for (final index in available) {
         final candidate = List<String?>.from(_board)..[index] = marker;
         if (_findWinner(candidate) == marker) return index;
@@ -245,7 +253,7 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
     });
     unawaited(_saveProgress());
 
-    if (computerStarts) _playComputerTurn();
+    _scheduleAuto();
   }
 
   String get _status {
@@ -319,6 +327,8 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
                     ],
                     selected: {_mode},
                     onSelectionChanged: (selection) {
+                      if (selection.first == _mode) return;
+                      _autoSeats.clear();
                       setState(() => _mode = selection.first);
                       _resetBoard();
                     },
@@ -421,6 +431,13 @@ class _TicTacToeScreenState extends State<TicTacToeScreen>
                   ),
                 ),
                 controls: [
+                  GameAutoControls(names: const ['X', 'O'], isAuto: _isAuto,
+                    fixedSeat: _mode == _TicTacToeMode.computer ? 1 : null,
+                    disabled: finished, onChanged: (seat, enabled) {
+                      setState(() => enabled ? _autoSeats.add(seat) : _autoSeats.remove(seat));
+                      unawaited(_saveProgress());
+                      _scheduleAuto();
+                    }),
                   const SizedBox(height: 20),
                   FilledButton.icon(
                     onPressed: _resetBoard,

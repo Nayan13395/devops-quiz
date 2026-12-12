@@ -8,6 +8,8 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
+import '../l10n/app_localizations.dart';
+
 import '../services/certificate_service.dart';
 import '../services/question_service.dart';
 import '../services/referral_service.dart';
@@ -44,22 +46,31 @@ Future<String?> askHolderName(
   final String? name = await showDialog<String>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: const Text('Name on certificate'),
+      title: Text(
+        AppLocalizations.of(context)?.certificateNameOnCertificate ??
+            'Name on certificate',
+      ),
       content: TextField(
         controller: controller,
         autofocus: true,
         maxLength: 40,
         textCapitalization: TextCapitalization.words,
-        decoration: const InputDecoration(hintText: 'Enter your full name'),
+        decoration: InputDecoration(
+          hintText:
+              AppLocalizations.of(context)?.certificateEnterFullName ??
+              'Enter your full name',
+        ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Cancel'),
+          child: Text(
+            AppLocalizations.of(context)?.accountWelcomeCancel ?? 'Cancel',
+          ),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(dialogContext, controller.text.trim()),
-          child: const Text('Save'),
+          child: Text(AppLocalizations.of(context)?.quizTimerSave ?? 'Save'),
         ),
       ],
     ),
@@ -133,7 +144,11 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
     final int total = QuestionService.categories.length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('🎓 Certificates')),
+      appBar: AppBar(
+        title: Text(
+          '🎓 ${AppLocalizations.of(context)?.certificates ?? 'Certificates'}',
+        ),
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
@@ -237,7 +252,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
               FilledButton.icon(
                 onPressed: () => _open(info),
                 icon: const Icon(Icons.workspace_premium),
-                label: const Text('View certificate'),
+                label: Text(
+                  AppLocalizations.of(context)?.certificateView ??
+                      'View certificate',
+                ),
               )
             else
               Text(
@@ -340,14 +358,26 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
       if (savedPath == null || !mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Certificate saved as $_filename.pdf')),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(
+                  context,
+                )?.certificateSavedAs('$_filename.pdf') ??
+                'Certificate saved as $_filename.pdf',
+          ),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Unable to create PDF: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)?.certificateUnableCreatePDF('$e') ??
+                'Unable to create PDF: $e',
+          ),
+        ),
+      );
     } finally {
       if (mounted) setState(() => _action = null);
     }
@@ -443,7 +473,12 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                                 ),
                               )
                             : const Icon(Icons.download_rounded),
-                        label: const Text('Download PDF'),
+                        label: Text(
+                          AppLocalizations.of(
+                                context,
+                              )?.certificateDownloadPDF ??
+                              'Download PDF',
+                        ),
                       ),
                       Builder(
                         builder: (buttonContext) => FilledButton.tonalIcon(
@@ -458,7 +493,10 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
                                   ),
                                 )
                               : const Icon(Icons.share_rounded),
-                          label: const Text('Share certificate'),
+                          label: Text(
+                            AppLocalizations.of(context)?.certificateShare ??
+                                'Share certificate',
+                          ),
                         ),
                       ),
                     ],

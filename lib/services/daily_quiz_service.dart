@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 class DailyQuizService {
   static const String key = "daily_quiz_completed";
@@ -6,13 +6,13 @@ class DailyQuizService {
 
   /// How many Daily Quizzes the user has finished in total.
   static Future<int> totalCompleted() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     return prefs.getInt(_totalKey) ?? 0;
   }
 
   static Future<bool> isCompletedToday() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final savedDate = prefs.getString(key);
 
@@ -22,7 +22,7 @@ class DailyQuizService {
   }
 
   static Future<void> markCompleted() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     final today = DateTime.now().toIso8601String().substring(0, 10);
 

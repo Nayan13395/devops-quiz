@@ -15,6 +15,19 @@ class _FailingPointStore extends InMemorySharedPreferencesStore {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('point formatting keeps values through one crore unchanged', () {
+    expect(formatPointValue(999), '999');
+    expect(formatPointValue(1000000), '1,000,000');
+    expect(formatPointValue(10000000), '10,000,000');
+  });
+
+  test('point formatting uses M B and T suffixes above one crore', () {
+    expect(formatPointValue(10000001), '10M');
+    expect(formatPointValue(12500000), '12.5M');
+    expect(formatPointValue(3200000000), '3.2B');
+    expect(formatPointValue(1100000000000), '1.1T');
+  });
+
   test(
     'failed hint debits report failure and restore the stored balance',
     () async {

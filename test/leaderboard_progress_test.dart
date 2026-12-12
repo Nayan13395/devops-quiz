@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Widget progressApp({double textScale = 1}) => MaterialApp(
+Widget progressApp({double textScale = 1, Locale? locale}) => MaterialApp(
+  locale: locale,
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   builder: (context, child) => MediaQuery(
@@ -46,7 +47,7 @@ void main() {
         'Earned today',
         'Quiz points',
         'Game points',
-        '1100',
+        '1,100',
         '300',
         '30',
         '50',
@@ -56,7 +57,7 @@ void main() {
       await PointService.addPoints(20, source: PointSource.game);
       await tester.tap(find.byTooltip('Refresh progress'));
       await tester.pumpAndSettle();
-      expect(find.text('1120'), findsOneWidget);
+      expect(find.text('1,120'), findsOneWidget);
       expect(find.text('320'), findsOneWidget);
       expect(find.text('70'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -71,10 +72,12 @@ void main() {
     tester.view.physicalSize = const Size(320, 568);
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
-    await tester.pumpWidget(progressApp(textScale: 1.6));
+    await tester.pumpWidget(progressApp(textScale: 1.6, locale: const Locale('mr')));
     await tester.pumpAndSettle();
-    expect(find.text('Quiz points'), findsOneWidget);
-    expect(find.text('Game points'), findsOneWidget);
+    for (final label in ['माझी प्रगती', 'तुमची प्रगती', 'आजवरचे गुण', 'आज मिळवलेले गुण', 'प्रश्नमंजुषेतील गुण', 'खेळातील गुण']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.byTooltip('प्रगती अद्ययावत करा'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

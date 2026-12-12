@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import '../l10n/app_localizations.dart';
 import '../models/question.dart';
 import '../services/certificate_service.dart';
+import '../services/point_service.dart';
 import '../services/question_service.dart';
 import '../services/quiz_pdf_service.dart';
 import '../services/rate_prompt_service.dart';
@@ -451,7 +452,7 @@ class ResultScreen extends StatelessWidget {
                                 child: _StatItem(
                                   icon: Icons.workspace_premium_outlined,
                                   title: AppLocalizations.of(context)!.points,
-                                  value: '$earnedPoints',
+                                  value: formatPointValue(earnedPoints),
                                 ),
                               ),
                             ],
@@ -474,8 +475,8 @@ class ResultScreen extends StatelessWidget {
                               ),
                               child: Text(
                                 score == totalQuestions
-                                    ? '🎖 ${AppLocalizations.of(context)!.perfectScoreBonus} +500'
-                                    : '🎖 ${AppLocalizations.of(context)!.bonus} +$bonus',
+                                    ? '🎖 ${AppLocalizations.of(context)!.perfectScoreBonus} +${formatPointValue(500)}'
+                                    : '🎖 ${AppLocalizations.of(context)!.bonus} +${formatPointValue(bonus)}',
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
@@ -747,7 +748,7 @@ class _ResultEffectsState extends State<_ResultEffects> {
             ),
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('View certificate'),
+              child: Text(AppLocalizations.of(context)!.certificateView),
             ),
           ],
         ),
@@ -820,7 +821,7 @@ class _CertificateBanner extends StatelessWidget {
               );
             },
             icon: const Icon(Icons.workspace_premium),
-            label: const Text('View certificate'),
+            label: Text(AppLocalizations.of(context)!.certificateView),
           ),
         ],
       ),

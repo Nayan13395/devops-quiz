@@ -1,4 +1,5 @@
 import 'services/user_profile_service.dart';
+import 'services/account_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,7 @@ import 'widgets/unlock_notifications.dart';
 import 'services/update_service.dart';
 import 'package:devops_quiz/l10n/app_localizations.dart';
 import 'firebase_options.dart';
+import 'services/entitlement_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,8 +28,10 @@ Future<void> main() async {
   // ============================================
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  AccountPreferences.currentUid = () => UserProfileService.uid;
   try {
     await UserProfileService.loadNames();
+    await EntitlementService.load();
   } catch (error) {
     debugPrint('Could not load cached profile names: $error');
   }

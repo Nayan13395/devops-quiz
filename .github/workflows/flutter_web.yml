@@ -29,7 +29,9 @@ jobs:
         run: |
           find assets -type f
 
-      - run: flutter build web --release --base-href /devops-quiz/
+      - run: flutter build web --release --base-href /devops-quiz/ --dart-define="QUESTION_REPORT_URL=$QUESTION_REPORT_URL"
+        env:
+          QUESTION_REPORT_URL: ${{ vars.QUESTION_REPORT_URL }}
 
       - name: Show generated assets
         run: |

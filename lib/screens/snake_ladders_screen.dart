@@ -2,6 +2,7 @@ import '../l10n/game_localizations.dart';
 import 'dart:async';
 import 'dart:math';
 import '../widgets/game_board_layout.dart';
+import '../widgets/game_auto_controls.dart';
 
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
@@ -39,10 +40,11 @@ class SnakeLaddersScreen extends StatefulWidget {
   State<SnakeLaddersScreen> createState() => _SnakeLaddersScreenState();
 }
 
-class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
+class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> with WidgetsBindingObserver {
   final Random _random = Random();
   SnakeLaddersGame _game = SnakeLaddersGame.create();
   Timer? _botTimer;
+  bool _active = true;
   bool _loading = true;
   bool _busy = false;
 
@@ -52,6 +54,7 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
   int get _currentPlayer => _game.currentPlayer;
   int? get _lastRoll => _game.lastRoll;
   bool get _finished => _game.finished;
+  bool _isAuto(int seat) => _game.autoSeats.contains(seat) || (_game.mode == SnakeLaddersMode.bot && seat == 1);
   String _playerName(int player) => gamePlayerName(
     context,
     player == 0 ? GamePlayerNames.playerOne() : _game.playerName(player),
@@ -72,6 +75,7 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadGame();
   }
 
@@ -88,22 +92,29 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
   @override
   void dispose() {
     _botTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _active = state == AppLifecycleState.resumed;
+    _scheduleBot();
   }
 
   void _scheduleBot() {
     _botTimer?.cancel();
-    if (!_finished && _game.botTurn) {
+    if (_active && !_loading && ModalRoute.of(context)?.isCurrent != false && !_finished && !_busy && _isAuto(_currentPlayer)) {
       _botTimer = Timer(const Duration(milliseconds: 800), () {
-        if (mounted) unawaited(_rollDice());
+        if (mounted) unawaited(_rollDice(automatic: true));
       });
     }
   }
 
   int _roll() => widget.diceRoller?.call() ?? _random.nextInt(6) + 1;
 
-  Future<void> _rollDice() async {
-    if (_loading || _busy || _finished) return;
+  Future<void> _rollDice({bool automatic = false}) async {
+    if (_loading || _busy || _finished || automatic != _isAuto(_currentPlayer)) return;
     final roll = _roll();
     if (roll < 1 || roll > 6) {
       throw RangeError.range(roll, 1, 6, 'diceRoller result');
@@ -116,7 +127,7 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
     });
     try {
       await SnakeLaddersService.save(_game);
-      if (_finished && !_game.botTurn) await _awardWin();
+      if (_finished && !automatic) await _awardWin();
     } finally {
       if (mounted) {
         setState(() => _busy = false);
@@ -146,15 +157,17 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
   Future<void> _reset() async {
     _botTimer?.cancel();
     setState(() {
-      _game = SnakeLaddersGame.create(mode: _game.mode, level: _game.level);
+      _game = SnakeLaddersGame.create(mode: _game.mode, level: _game.level)..autoSeats.addAll(_game.autoSeats);
       _busy = true;
     });
     await SnakeLaddersService.save(_game);
     if (mounted) setState(() => _busy = false);
+    if (mounted) _scheduleBot();
   }
 
   Future<void> _chooseMode(SnakeLaddersMode? mode) async {
     if (mode == null || mode == _game.mode || _busy) return;
+    _botTimer?.cancel();
     if (_positions.any((position) => position != 0) && !_finished) {
       final restart = await showDialog<bool>(
         context: context,
@@ -175,7 +188,8 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
           ],
         ),
       );
-      if (restart != true || !mounted) return;
+      if (!mounted) return;
+      if (restart != true) { _scheduleBot(); return; }
     }
     _botTimer?.cancel();
     setState(() {
@@ -188,6 +202,7 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
 
   Future<void> _chooseLevel(int? level) async {
     if (level == null || level == _game.level || _busy) return;
+    _botTimer?.cancel();
     if (_positions.any((position) => position != 0) && !_finished) {
       final restart = await showDialog<bool>(
         context: context,
@@ -208,15 +223,17 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
           ],
         ),
       );
-      if (restart != true || !mounted) return;
+      if (!mounted) return;
+      if (restart != true) { _scheduleBot(); return; }
     }
     _botTimer?.cancel();
     setState(() {
-      _game = SnakeLaddersGame.create(mode: _game.mode, level: level);
+      _game = SnakeLaddersGame.create(mode: _game.mode, level: level)..autoSeats.addAll(_game.autoSeats);
       _busy = true;
     });
     await SnakeLaddersService.save(_game);
     if (mounted) setState(() => _busy = false);
+    if (mounted) _scheduleBot();
   }
 
   int _squareAt(int row, int column) {
@@ -430,6 +447,13 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
                   ),
                 ),
                 controls: [
+                  GameAutoControls(names: List.generate(_positions.length, _playerName), isAuto: _isAuto,
+                    fixedSeat: _game.mode == SnakeLaddersMode.bot ? 1 : null, disabled: _busy || _finished,
+                    onChanged: (seat, enabled) {
+                      setState(() => enabled ? _game.autoSeats.add(seat) : _game.autoSeats.remove(seat));
+                      unawaited(SnakeLaddersService.save(_game));
+                      _scheduleBot();
+                    }),
                   const SizedBox(height: 12),
                   Wrap(
                     alignment: WrapAlignment.center,
@@ -470,7 +494,7 @@ class _SnakeLaddersScreenState extends State<SnakeLaddersScreen> {
                       Expanded(
                         child: FilledButton.icon(
                           key: const ValueKey('snake-ladder-roll'),
-                          onPressed: _finished || _busy || _game.botTurn
+                          onPressed: _finished || _busy || _isAuto(_currentPlayer)
                               ? null
                               : _rollDice,
                           icon: const Icon(Icons.casino_rounded),

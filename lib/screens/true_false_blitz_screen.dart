@@ -177,7 +177,7 @@ class _BlitzGameState extends State<_BlitzGame> {
             (_best).toString(),
             (_best >= 5 ? gameL10n(context).gameUiStreakBonus20 : '')
                 .toString(),
-            (points).toString(),
+            formatPointValue(points),
           ),
     );
   }

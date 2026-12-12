@@ -21,6 +21,121 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gameUiMazeGoal => 'アプリのアイコンまでの道を見つけよう。';
 
   @override
+  String get settingsGitHubSignInCancelled => 'GitHubへのサインインがキャンセルされました。';
+
+  @override
+  String get menuBadgeNew => '新着';
+
+  @override
+  String get cloudComputing => 'クラウドコンピューティング';
+
+  @override
+  String get scripting => 'スクリプト';
+
+  @override
+  String get bashScripting => 'Bashスクリプト';
+
+  @override
+  String get settingsRecoverProgress => '以前の進捗を復元';
+
+  @override
+  String get settingsRecoverProgressTitle => '以前の進捗を復元しますか？';
+
+  @override
+  String settingsRecoverProgressMessage(String email) {
+    return '以前のバージョンでは、アカウントIDなしでこのデバイスに進捗が保存されていました。その進捗が$emailのものである場合にのみ続行してください。元のデータはそのまま保持されます。このデバイスのバックアップを引き継げるのは1つのアカウントのみです。';
+  }
+
+  @override
+  String get settingsProgressRecovered => '進捗を復元しました。スコアを更新するには、クイズを再度開いてください。';
+
+  @override
+  String get settingsNoUnclaimedProgress => 'このアカウントに引き継げる進捗は見つかりませんでした。';
+
+  @override
+  String get settingsRecoveryDidNotFinish => '復元が完了しませんでした。元のデータは引き続きこのデバイスに保存されています。';
+
+  @override
+  String settingsProviderLinked(String provider) {
+    return '$providerをこのアカウントに連携しました。';
+  }
+
+  @override
+  String get settingsProviderAlreadyUsed => 'このサインインはすでに別のアカウントに登録されています。進捗は統合されませんでした。';
+
+  @override
+  String settingsProviderNotEnabled(String provider) {
+    return '$providerでのサインインは有効になっていません。';
+  }
+
+  @override
+  String settingsCouldNotLinkProvider(String provider) {
+    return '$providerを連携できませんでした。既存の進捗に変更はありません。';
+  }
+
+  @override
+  String get settingsSignInBeforeLinking => '別のプロバイダーを連携する前に、既存のアカウントにサインインしてください。';
+
+  @override
+  String settingsLinkProvider(String provider) {
+    return '$providerを連携';
+  }
+
+  @override
+  String settingsUnableGitHub(String error) {
+    return 'GitHubアカウントに接続できません: $error';
+  }
+
+  @override
+  String get certificateNameOnCertificate => '証明書に記載する名前';
+
+  @override
+  String get certificateEnterFullName => '氏名を入力してください';
+
+  @override
+  String get certificateView => '証明書を表示';
+
+  @override
+  String get certificateDownloadPDF => 'PDFをダウンロード';
+
+  @override
+  String get certificateShare => '証明書を共有';
+
+  @override
+  String certificateSavedAs(String filename) {
+    return '証明書を$filenameとして保存しました';
+  }
+
+  @override
+  String certificateUnableCreatePDF(String error) {
+    return 'PDFを作成できません: $error';
+  }
+
+  @override
+  String get accountWelcomeContinueGitHub => 'Continue with GitHub';
+
+  @override
+  String get accountWelcomeConnectGitHub => 'Connect GitHub Account';
+
+  @override
+  String get accountWelcomeGitHubConnected => 'GitHub account connected successfully!';
+
+  @override
+  String get quizTimerSetting => 'クイズのタイマー';
+
+  @override
+  String get quizTimerOff => 'オフ';
+
+  @override
+  String get quizTimerLoading => '読み込み中';
+
+  @override
+  String get quizTimerSave => '保存';
+
+  @override
+  String get quizTimerSaveFailed => 'タイマーを保存できませんでした。もう一度お試しください。';
+
+  @override
   String get notificationSettingTitle => '通知';
 
   @override
@@ -83,6 +198,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String get achievementUnlocked => '実績を解除しました！';
 
   @override
+  String get couponCode => 'クーポンコード';
+
+  @override
+  String get couponCodeHint => 'クーポンコードを入力';
+
+  @override
+  String get couponRedeemed => 'クーポンは永久に引き換えられました。';
+
+  @override
+  String get couponInvalid => 'クーポンコードが無効です。';
+
+  @override
+  String get couponAlreadyRedeemed => 'このクーポンコードはすでに引き換え済みです。';
+
+  @override
+  String get couponThrottled => '再試行する前にしばらくお待ちください。';
+
+  @override
   String get themeUnlocked => '新しいテーマが利用可能です！';
 
   @override
@@ -128,6 +261,27 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get savedDataError => '保存したデータを読み込むか更新することができませんでした。もう一度お試しください。';
+
+  @override
+  String get reportQuestion => 'Report';
+
+  @override
+  String get reportInaccurateAnswer => 'Inaccurate answer';
+
+  @override
+  String get reportUnclearQuestion => 'Unclear question';
+
+  @override
+  String get reportIncorrectOptions => 'Incorrect options';
+
+  @override
+  String get reportOther => 'Other issue';
+
+  @override
+  String get reportQuestionSubmitted => 'Report submitted for review.';
+
+  @override
+  String get reportQuestionError => 'Could not submit the report. Please try again.';
 
   @override
   String get savedItemUnavailable => 'この保存項目は利用できなくなりました。';
@@ -188,6 +342,39 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get leaderboard => 'ランキング';
+
+  @override
+  String get leaderboardMyProgress => '自分の進捗';
+
+  @override
+  String get leaderboardUniversal => '世界';
+
+  @override
+  String get leaderboardRefresh => '進捗を更新';
+
+  @override
+  String get leaderboardYourProgress => 'あなたの進捗';
+
+  @override
+  String get leaderboardLifetimePoints => '累計ポイント';
+
+  @override
+  String get leaderboardEarnedToday => '今日獲得したポイント';
+
+  @override
+  String get leaderboardQuizPoints => 'クイズのポイント';
+
+  @override
+  String get leaderboardGamePoints => 'ゲームのポイント';
+
+  @override
+  String get leaderboardSignIn => '世界ランキングに参加するには Google でログインしてください。';
+
+  @override
+  String get leaderboardUnavailable => '世界ランキングを利用できません。';
+
+  @override
+  String get leaderboardPlayer => 'プレイヤー';
 
   @override
   String get shareApp => 'アプリを共有';
@@ -2386,7 +2573,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get achLocThemeFreeValentinesWeek => '毎年2月7日〜14日は無料';
 
   @override
+  String themeFreeForEveryoneUntil(String date) {
+    return '$date??????';
+  }
+
+  @override
   String get achLocThemeFreeDqSpecialWeek => '毎年3月8日〜15日は無料';
+
+  @override
+  String get achLocThemeCategorySpecial => 'スペシャル';
 
   @override
   String get achLocThemeLight => 'ライト';
@@ -2417,6 +2612,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get achLocThemeAurora => 'オーロラ';
+
+  @override
+  String get achLocThemeSkyOrange => 'Sky Orange';
 
   @override
   String get achLocThemeMatrix => 'マトリックス';
@@ -4246,4 +4444,33 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gameUiJigsawArrange => 'ばらばらのピースを整列';
+
+  @override
+  String get vibration => 'バイブレーション';
+
+  @override
+  String get vibrationDescription => '正解時の触覚フィードバック。';
+
+  @override
+  String get vibrationSettingBusy => 'お待ちください...';
+
+  @override
+  String get vibrationSettingError => 'バイブレーション設定を読み込むか保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get gameUiPlinko => 'プリンコ';
+
+  @override
+  String plinkoDailyDrops(String count) {
+    return '今日の残り回数：$count';
+  }
+
+  @override
+  String get gameUiPlinkoDesc => 'ピンの間にチップを落として、高得点の枠を狙いましょう。';
+
+  @override
+  String get gameUiDropChip => 'チップを落とす';
+
+  @override
+  String get gameUiScore => 'Score';
 }

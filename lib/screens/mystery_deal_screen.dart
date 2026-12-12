@@ -7,6 +7,7 @@ import '../widgets/game_background.dart';
 
 import '../services/game_sound_service.dart';
 import '../services/mystery_deal_service.dart';
+import '../services/point_service.dart';
 import 'reward_question_screen.dart';
 
 class MysteryDealScreen extends StatefulWidget {
@@ -695,7 +696,7 @@ class _MysteryBox extends StatelessWidget {
                 else
                   FittedBox(
                     child: Text(
-                      '$reward',
+                      formatPointValue(reward ?? 0),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

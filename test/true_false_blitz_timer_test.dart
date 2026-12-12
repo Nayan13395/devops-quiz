@@ -62,8 +62,8 @@ void main() {
         .widget<SaveQuestionButton>(find.byType(SaveQuestionButton))
         .question;
     await tester.pump();
-    await tester.ensureVisible(find.text('Save question'));
-    await tester.tap(find.text('Save question'));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
     await tester.pump();
     await tester.pump();
     expect(await SavedDataService.questionIds(), {question.id});

@@ -5,9 +5,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 import '../widgets/game_board_layout.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../services/game_sound_service.dart';
+import '../services/point_service.dart';
 import 'reward_question_screen.dart';
 
 class LuckySlotScreen extends StatefulWidget {
@@ -57,7 +58,7 @@ class _LuckySlotScreenState extends State<LuckySlotScreen> {
   // =========================================================
 
   Future<void> _checkDailyPlay() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     final String? lastPlay = prefs.getString(_lastPlayKey);
 
@@ -236,7 +237,7 @@ class _LuckySlotScreenState extends State<LuckySlotScreen> {
     // SAVE DAILY PLAY
     // =======================================================
 
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(_lastPlayKey, _dateKey(DateTime.now()));
 
@@ -362,7 +363,7 @@ class _LuckySlotScreenState extends State<LuckySlotScreen> {
                   const SizedBox(height: 8),
 
                   Text(
-                    '⭐ $reward',
+                    '⭐ ${formatPointValue(reward)}',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 38,

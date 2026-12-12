@@ -332,8 +332,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text(l10n.saveQuestion), findsOneWidget);
-      await tester.tap(find.text(l10n.saveQuestion));
+      expect(find.text(l10n.quizTimerSave), findsOneWidget);
+      await tester.tap(find.text(l10n.quizTimerSave));
       await tester.pumpAndSettle();
       expect(await SavedDataService.questionIds(), {question.id});
       expect(find.text(l10n.removeSavedItem), findsOneWidget);
@@ -356,8 +356,8 @@ void main() {
           .widget<SaveQuestionButton>(find.byType(SaveQuestionButton))
           .question;
       expect(question.options, hasLength(4));
-      await tester.ensureVisible(find.text('Save question'));
-      await tester.tap(find.text('Save question'));
+      await tester.ensureVisible(find.text('Save'));
+      await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(await SavedDataService.questionIds(), {question.id});
       expect(tester.takeException(), isNull);
@@ -387,7 +387,7 @@ void main() {
       app(Scaffold(body: SaveQuestionButton(question: questions.first))),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Save question'));
+    await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(await SavedDataService.questionIds(), {questions.first.id});
     expect(find.byTooltip('Remove from saved'), findsOneWidget);
@@ -400,7 +400,7 @@ void main() {
     await SavedDataService.saveQuestion(questions.first.id!, false);
     await tester.pumpAndSettle();
     expect(await SavedDataService.questionIds(), isEmpty);
-    expect(find.byTooltip('Save question'), findsOneWidget);
+    expect(find.byTooltip('Save'), findsOneWidget);
   });
 
   testWidgets('saved questions use each locale and mark the correct option', (

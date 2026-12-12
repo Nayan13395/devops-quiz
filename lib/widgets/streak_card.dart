@@ -90,7 +90,7 @@ class _StreakCardState extends State<StreakCard> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          totalPoints.toString(),
+                          formatPointValue(totalPoints),
                           style: const TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
@@ -104,7 +104,7 @@ class _StreakCardState extends State<StreakCard> {
             ),
             const Divider(height: 28),
             Text(
-              '${text.tomorrowsReward}: $nextReward ${text.points}',
+              '${text.tomorrowsReward}: ${formatPointValue(nextReward)} ${text.points}',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ],

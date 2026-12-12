@@ -1,7 +1,8 @@
 import 'dart:collection';
 import 'dart:math';
 
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
+import 'entitlement_service.dart';
 
 import 'game_rewards.dart';
 import 'point_service.dart';
@@ -349,7 +350,7 @@ class PipelineConnectService {
   }
 
   static Future<Set<int>> loadCompletedLevels() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final completed = <int>{};
     for (final value in prefs.getStringList(_completedKey) ?? const []) {
       final level = int.tryParse(value);
@@ -361,23 +362,25 @@ class PipelineConnectService {
   }
 
   static Future<int> loadSelectedLevel() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final level = prefs.getInt(_selectedKey) ?? 1;
     return level.clamp(1, levelCount);
   }
 
   static Future<void> saveSelectedLevel(int level) async {
     if (level < 1 || level > levelCount) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     await prefs.setInt(_selectedKey, level);
   }
 
   static bool isUnlocked(int level, Set<int> completed) =>
-      level == 1 || completed.contains(level - 1);
+      EntitlementService.gameLevelUnlocked('pipeline', level) ||
+      level == 1 ||
+      completed.contains(level - 1);
 
   static Future<bool> completeLevel(PipelineLevel level) async {
     if (!isSolved(level)) return false;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
     final completed = <int>{
       for (final value in prefs.getStringList(_completedKey) ?? const [])
         if (int.tryParse(value) case final int parsed)

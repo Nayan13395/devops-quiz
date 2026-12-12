@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../widgets/ganapati_badge.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import '../services/account_preferences.dart';
 
 import '../language_provider.dart';
 import '../theme_provider.dart';
@@ -10,12 +10,16 @@ import '../font_provider.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/achievement_localizations.dart';
 import '../widgets/sound_settings.dart';
+import '../widgets/vibration_settings.dart';
 import '../widgets/notification_settings.dart';
 import '../services/font_service.dart';
+import '../services/github_auth_service.dart';
 import '../services/google_auth_service.dart';
 import '../services/notification_service.dart';
+import '../services/quiz_timer_service.dart';
 import '../services/user_profile_service.dart';
 import '../services/user_session_service.dart';
+import '../services/entitlement_service.dart';
 import 'font_screen.dart';
 import 'theme_screen.dart';
 import 'saved_data_screen.dart';
@@ -35,6 +39,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _userName = 'User';
   String _userEmail = '';
   String? _userPhoto;
+  int _quizTimerSeconds = QuizTimerService.defaultSeconds;
+  bool _loadingQuizTimer = true;
+  Set<String> _linkedProviders = {};
+  bool _canRecover = false;
 
   @override
   void initState() {
@@ -45,30 +53,52 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _loadUserData() async {
     try {
       final type = await UserSessionService.getLoginType();
+      final quizTimerSeconds = await QuizTimerService.getSeconds();
+      final progress = await AccountPreferences.getInstance();
+      if (!mounted) return;
       _loginType = type;
 
       setState(() {
+        if (type == 'google' || WelcomeOAuthProvider.supportsSession(type)) {
+          _linkedProviders =
+              UserProfileService.currentUser?.providerData
+                  .map((info) => info.providerId)
+                  .toSet() ??
+              {};
+          _canRecover =
+              _linkedProviders.contains('google.com') &&
+              progress.hasLegacyProgress(UserProfileService.uid ?? '');
+        }
         _userName =
-            type == 'google' &&
-                UserProfileService.isGoogleUser &&
+            (type == 'google' || WelcomeOAuthProvider.supportsSession(type)) &&
+                UserProfileService.currentUser != null &&
                 UserProfileService.firstName.isNotEmpty
             ? UserProfileService.firstName
             : '';
-        _userEmail = type == 'google' && UserProfileService.email.isNotEmpty
+        _userEmail =
+            (type == 'google' || WelcomeOAuthProvider.supportsSession(type)) &&
+                UserProfileService.email.isNotEmpty
             ? UserProfileService.email
             : '';
 
         // Safely load photo URL, ensuring it's not an empty string
         _userPhoto =
-            type == 'google' && UserProfileService.photoUrl?.isNotEmpty == true
+            (type == 'google' || WelcomeOAuthProvider.supportsSession(type)) &&
+                UserProfileService.photoUrl?.isNotEmpty == true
             ? UserProfileService.photoUrl
             : null;
 
         _isLoading = false;
+        _quizTimerSeconds = quizTimerSeconds;
+        _loadingQuizTimer = false;
       });
     } catch (e) {
       debugPrint('Error loading user data: $e');
-      setState(() => _isLoading = false);
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadingQuizTimer = false;
+      });
     }
   }
 
@@ -138,8 +168,107 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // =========================================================
+  // CONNECT GITHUB ACCOUNT (For Guests)
+  // =========================================================
+
+  Future<void> _connectGitHubAccount() async {
+    setState(() => _isLoading = true);
+
+    try {
+      final User? user = await GitHubAuthService.signInWithGitHub();
+      if (!mounted) return;
+
+      if (user != null) {
+        setState(() {
+          _loginType = 'github';
+          _userName =
+              user.displayName?.split(' ').first ??
+              UserProfileService.firstName;
+          _userEmail = user.email ?? '';
+          _userPhoto = user.photoURL;
+          _isLoading = false;
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.accountWelcomeGitHubConnected,
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } else {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              GitHubAuthService.lastError ??
+                  AppLocalizations.of(context)!.settingsGitHubSignInCancelled,
+            ),
+          ),
+        );
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.settingsUnableGitHub('$error'),
+          ),
+        ),
+      );
+    }
+  }
+
+  // =========================================================
   // SIGN OUT (For Google Users)
   // =========================================================
+
+  Future<void> _recoverProgress() async {
+    final user = UserProfileService.currentUser;
+    if (user == null ||
+        !user.providerData.any((info) => info.providerId == 'google.com')) {
+      return;
+    }
+    final confirmed = await _showConfirmDialog(
+      title: AppLocalizations.of(context)!.settingsRecoverProgressTitle,
+      message: AppLocalizations.of(
+        context,
+      )!.settingsRecoverProgressMessage(user.email ?? 'your Google account'),
+      confirmText: AppLocalizations.of(context)!.settingsRecoverProgress,
+      isDestructive: false,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _isLoading = true);
+    try {
+      final restored = await (await AccountPreferences.getInstance())
+          .recoverLegacy(user.uid);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              restored
+                  ? AppLocalizations.of(context)!.settingsProgressRecovered
+                  : AppLocalizations.of(context)!.settingsNoUnclaimedProgress,
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.settingsRecoveryDidNotFinish,
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) await _loadUserData();
+    }
+  }
 
   Future<void> _signOut() async {
     final localizations = AppLocalizations.of(context)!;
@@ -155,7 +284,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await GoogleAuthService.signOut();
+      if (WelcomeOAuthProvider.supportsSession(_loginType)) {
+        await SocialAuthService.signOut();
+      } else {
+        await GoogleAuthService.signOut();
+      }
       await UserSessionService.clearSession();
 
       if (!mounted) return;
@@ -178,6 +311,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _linkProvider(AuthProvider provider, String label) async {
+    setState(() => _isLoading = true);
+    try {
+      await SocialAuthService.linkToCurrentAccount(provider);
+      if (!mounted) return;
+      setState(() => _linkedProviders.add(provider.providerId));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.settingsProviderLinked(label),
+          ),
+        ),
+      );
+    } on FirebaseAuthException catch (error) {
+      if (!mounted) return;
+      final message = switch (error.code) {
+        'credential-already-in-use' || 'email-already-in-use' =>
+          AppLocalizations.of(context)!.settingsProviderAlreadyUsed,
+        'operation-not-allowed' => AppLocalizations.of(
+          context,
+        )!.settingsProviderNotEnabled(label),
+        _ => AppLocalizations.of(context)!.settingsCouldNotLinkProvider(label),
+      };
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.settingsSignInBeforeLinking,
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
   // =========================================================
   // RESET APP DATA
   // =========================================================
@@ -196,12 +370,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // 1. Clear ALL local SharedPreferences data
-      final prefs = await SharedPreferences.getInstance();
+      // 1. Clear ALL local AccountPreferences data
+      final prefs = await AccountPreferences.getInstance();
       await prefs.clear();
 
       // 2. Sign out from Firebase/Google
-      await GoogleAuthService.signOut();
+      if (WelcomeOAuthProvider.supportsSession(_loginType)) {
+        await SocialAuthService.signOut();
+      } else {
+        await GoogleAuthService.signOut();
+      }
 
       // 3. Clear local session
       await UserSessionService.clearSession();
@@ -269,6 +447,49 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return result ?? false;
   }
 
+  Future<void> _showCouponDialog() async {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.couponCode),
+        content: TextField(
+          key: const ValueKey('coupon-code-input'),
+          controller: controller,
+          textCapitalization: TextCapitalization.characters,
+          autocorrect: false,
+          decoration: InputDecoration(labelText: l10n.couponCodeHint),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.accountWelcomeCancel),
+          ),
+          FilledButton(
+            key: const ValueKey('coupon-redeem-button'),
+            onPressed: () => Navigator.pop(dialogContext, controller.text),
+            child: Text(l10n.couponCode),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (code == null || !mounted) return;
+
+    final result = await EntitlementService.redeem(code);
+    if (!mounted) return;
+    final message = switch (result) {
+      CouponRedeemResult.success => l10n.couponRedeemed,
+      CouponRedeemResult.invalid => l10n.couponInvalid,
+      CouponRedeemResult.alreadyRedeemed => l10n.couponAlreadyRedeemed,
+      CouponRedeemResult.throttled => l10n.couponThrottled,
+    };
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   // =========================================================
   // BUILD
   // =========================================================
@@ -283,7 +504,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
 
     final bool isGuest = _loginType == 'guest';
-    final bool isGoogle = _loginType == 'google';
+    final bool isConnectedAccount =
+        _loginType == 'google' ||
+        WelcomeOAuthProvider.supportsSession(_loginType);
 
     return Scaffold(
       appBar: AppBar(title: Text(localizations.settings)),
@@ -303,26 +526,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  FestivalProfilePhoto(enabled: isGoogle, diameter: 80, child: CircleAvatar(
-                    radius: 40,
-                    backgroundColor: colorScheme.primaryContainer,
-                    // Strict check: must be Google user AND have a non-null, non-empty photo URL
-                    backgroundImage:
-                        (isGoogle &&
-                            _userPhoto != null &&
-                            _userPhoto!.isNotEmpty)
-                        ? NetworkImage(_userPhoto!)
-                        : null,
-                    // Show default icon if Guest, or if photo is null/empty
-                    child:
-                        (isGuest || _userPhoto == null || _userPhoto!.isEmpty)
-                        ? Icon(
-                            Icons.person_rounded,
-                            size: 40,
-                            color: colorScheme.primary,
-                          )
-                        : null,
-                  )),
+                  FestivalProfilePhoto(
+                    enabled: isConnectedAccount,
+                    diameter: 80,
+                    child: CircleAvatar(
+                      radius: 40,
+                      backgroundColor: colorScheme.primaryContainer,
+                      // Strict check: must be Google user AND have a non-null, non-empty photo URL
+                      backgroundImage:
+                          (isConnectedAccount &&
+                              _userPhoto != null &&
+                              _userPhoto!.isNotEmpty)
+                          ? NetworkImage(_userPhoto!)
+                          : null,
+                      // Show default icon if Guest, or if photo is null/empty
+                      child:
+                          (isGuest || _userPhoto == null || _userPhoto!.isEmpty)
+                          ? Icon(
+                              Icons.person_rounded,
+                              size: 40,
+                              color: colorScheme.primary,
+                            )
+                          : null,
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     isGuest
@@ -349,23 +576,62 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                   // Dynamic Button based on login type
                   if (isGuest)
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _connectGoogleAccount,
-                        icon: const Text(
-                          'G',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
+                    Column(
+                      children: [
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: _connectGoogleAccount,
+                            icon: const Text(
+                              'G',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            label: Text(
+                              localizations.accountWelcomeConnectGoogleAccount,
+                            ),
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _connectGitHubAccount,
+                            icon: const Icon(Icons.code_rounded),
+                            label: Text(
+                              localizations.accountWelcomeConnectGitHub,
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  else if (isConnectedAccount) ...[
+                    if (_canRecover)
+                      OutlinedButton.icon(
+                        onPressed: _recoverProgress,
+                        icon: const Icon(Icons.restore),
                         label: Text(
-                          localizations.accountWelcomeConnectGoogleAccount,
+                          AppLocalizations.of(context)!.settingsRecoverProgress,
                         ),
                       ),
-                    )
-                  else if (isGoogle)
+                    for (final (label, provider) in [
+                      ('Google', GoogleAuthProvider()),
+                      for (final method
+                          in WelcomeOAuthProvider.offeredProviders)
+                        (method.label, method.create()),
+                    ])
+                      if (!_linkedProviders.contains(provider.providerId))
+                        TextButton.icon(
+                          icon: const Icon(Icons.link),
+                          label: Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.settingsLinkProvider(label),
+                          ),
+                          onPressed: () => _linkProvider(provider, label),
+                        ),
                     SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
@@ -378,6 +644,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                       ),
                     ),
+                  ],
                 ],
               ),
             ),
@@ -451,6 +718,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
                 const Divider(height: 1),
+                ListTile(
+                  key: const ValueKey('settings-coupon-code'),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 6,
+                  ),
+                  leading: const Icon(Icons.local_offer_outlined, size: 28),
+                  title: Text(
+                    localizations.couponCode,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+                  onTap: _showCouponDialog,
+                ),
+                const Divider(height: 1),
                 Builder(
                   builder: (context) {
                     final fontProvider = Provider.of<FontProvider?>(context);
@@ -486,7 +771,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   },
                 ),
                 const Divider(height: 1),
+                ListTile(
+                  key: const ValueKey('settings-quiz-timer'),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 6,
+                  ),
+                  leading: const Icon(Icons.timer_outlined, size: 28),
+                  title: Text(
+                    localizations.quizTimerSetting,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    _loadingQuizTimer
+                        ? localizations.quizTimerLoading
+                        : _quizTimerSeconds == QuizTimerService.disabled
+                        ? localizations.quizTimerOff
+                        : localizations.gameUiSeconds(
+                            _quizTimerSeconds.toString(),
+                          ),
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+                  enabled: !_loadingQuizTimer,
+                  onTap: _showQuizTimerDialog,
+                ),
+                const Divider(height: 1),
                 const SoundSettings(),
+                const Divider(height: 1),
+                const VibrationSettings(),
                 if (NotificationService.isSupported) ...[
                   const Divider(height: 1),
                   const NotificationSettings(),
@@ -565,10 +880,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
 
           const SizedBox(height: 24),
-
-          // ============================================
-          // FOOTER
-          // ============================================
           Text(
             localizations.accountWelcomeFooter,
             textAlign: TextAlign.center,
@@ -588,6 +899,80 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return LanguageProvider.languageFor(
       provider.locale.languageCode,
     ).nativeName;
+  }
+
+  Future<void> _showQuizTimerDialog() async {
+    int selected = _quizTimerSeconds;
+    final localizations = AppLocalizations.of(context)!;
+
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (dialogContext, setDialogState) {
+            return AlertDialog(
+              title: Text(localizations.quizTimerSetting),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: RadioGroup<int>(
+                  groupValue: selected,
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => selected = value);
+                    }
+                  },
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final seconds in QuizTimerService.choices)
+                        RadioListTile<int>(
+                          value: seconds,
+                          title: Text(
+                            seconds == QuizTimerService.disabled
+                                ? localizations.quizTimerOff
+                                : localizations.gameUiSeconds(
+                                    seconds.toString(),
+                                  ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(localizations.accountWelcomeCancel),
+                ),
+                FilledButton(
+                  onPressed: () async {
+                    try {
+                      await QuizTimerService.setSeconds(selected);
+                      if (!mounted) return;
+                      setState(() => _quizTimerSeconds = selected);
+                      if (dialogContext.mounted) {
+                        Navigator.pop(dialogContext);
+                      }
+                    } catch (error) {
+                      debugPrint(
+                        'Quiz timer setting could not be saved: $error',
+                      );
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(localizations.quizTimerSaveFailed),
+                        ),
+                      );
+                    }
+                  },
+                  child: Text(localizations.quizTimerSave),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   // ================================================

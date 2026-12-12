@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:devops_quiz/services/entitlement_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -75,4 +76,43 @@ void main() {
     );
     expect(language.locale.languageCode, 'hi');
   });
+
+  test('coupon entitlements persist and scope only their unlock', () async {
+    SharedPreferences.setMockInitialValues({
+      'coupon_entitlements_v1': ['all_themes'],
+      'coupon_redeemed_v1': ['redeemed-theme'],
+    });
+    await EntitlementService.load();
+
+    expect(EntitlementService.allThemesUnlocked, isTrue);
+    expect(EntitlementService.allQuizzesUnlocked, isFalse);
+    expect(EntitlementService.allCertificatesUnlocked, isFalse);
+    expect(EntitlementService.allAchievementsUnlocked, isFalse);
+    expect(EntitlementService.allGameLevelsUnlocked, isFalse);
+  });
+
+  test(
+    'master entitlement unlocks every scope and invalid attempts throttle',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'coupon_entitlements_v1': ['master'],
+        'coupon_redeemed_v1': ['master'],
+      });
+      await EntitlementService.load();
+
+      expect(EntitlementService.masterUnlocked, isTrue);
+      expect(EntitlementService.allThemesUnlocked, isTrue);
+      expect(EntitlementService.allQuizzesUnlocked, isTrue);
+      expect(EntitlementService.allCertificatesUnlocked, isTrue);
+      expect(EntitlementService.allAchievementsUnlocked, isTrue);
+      expect(EntitlementService.allGameLevelsUnlocked, isTrue);
+
+      SharedPreferences.setMockInitialValues({});
+      await EntitlementService.load();
+      final invalid = await EntitlementService.redeem('NOT-A-REAL-CODE');
+      expect(invalid, CouponRedeemResult.invalid);
+      final repeated = await EntitlementService.redeem('ANOTHER-BAD-CODE');
+      expect(repeated, CouponRedeemResult.throttled);
+    },
+  );
 }

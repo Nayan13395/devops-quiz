@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/game_localizations.dart';
+import '../services/daily_login_bonus_service.dart';
+import '../services/point_service.dart';
 
 Future<void> showDailyLoginBonusDialog(BuildContext context, int bonus) {
+  if (!DailyLoginBonusService.isSignedIn) {
+    return Future<void>.value();
+  }
+
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -101,7 +107,7 @@ Future<void> showDailyLoginBonusDialog(BuildContext context, int bonus) {
                         curve: Curves.easeOutCubic,
                         builder: (context, value, child) {
                           return Text(
-                            '+${value.round()}',
+                            '+${formatPointValue(value.round())}',
                             style: TextStyle(
                               fontSize: smallScreen ? 32 : 38,
                               fontWeight: FontWeight.bold,

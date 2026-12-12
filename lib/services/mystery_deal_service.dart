@@ -1,4 +1,4 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 class MysteryDealService {
   MysteryDealService._();
@@ -14,7 +14,7 @@ class MysteryDealService {
   // =========================================================
 
   static Future<bool> isCompletedToday() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     final String? completedDate = prefs.getString(_completedDateKey);
 
@@ -31,7 +31,7 @@ class MysteryDealService {
     required int reward,
     required bool won,
   }) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     await prefs.setString(_completedDateKey, _dateKey(DateTime.now()));
 
@@ -45,7 +45,7 @@ class MysteryDealService {
   // =========================================================
 
   static Future<int?> getLastReward() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     return prefs.getInt(_lastRewardKey);
   }
@@ -55,7 +55,7 @@ class MysteryDealService {
   // =========================================================
 
   static Future<bool?> didWinLastAttempt() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     return prefs.getBool(_lastWonKey);
   }
@@ -67,7 +67,7 @@ class MysteryDealService {
   // =========================================================
 
   static Future<void> reset() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final AccountPreferences prefs = await AccountPreferences.getInstance();
 
     await prefs.remove(_completedDateKey);
 

@@ -349,8 +349,15 @@ void main() {
           find.text(l10n.accountWelcomeResetAppDataSubtitle),
           findsOneWidget,
         );
-        expect(find.text(l10n.accountWelcomeFooter), findsOneWidget);
         final settingsTexts = _texts(tester);
+        await tester.scrollUntilVisible(
+          find.text(l10n.accountWelcomeFooter),
+          200,
+          scrollable: find.byType(Scrollable),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text(l10n.accountWelcomeFooter), findsOneWidget);
+        settingsTexts.addAll(_texts(tester));
         result['settings'] = {
           'localized_title': true,
           'english_guest_controls': settingsTexts

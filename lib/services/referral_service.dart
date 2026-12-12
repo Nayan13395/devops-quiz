@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'account_preferences.dart';
 
 import 'point_service.dart';
 
@@ -191,7 +191,7 @@ class ReferralService {
 
   /// Returns a local code candidate; it is valid only after server registration.
   static Future<String> getReferralCode() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     String? existingCode = prefs.getString(_referralCodeKey);
 
@@ -225,7 +225,7 @@ class ReferralService {
 
   /// Only useful during development/testing.
   static Future<void> resetReferralCode() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await AccountPreferences.getInstance();
 
     await prefs.remove(_referralCodeKey);
   }

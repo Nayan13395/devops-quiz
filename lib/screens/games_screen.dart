@@ -23,6 +23,7 @@ import 'pipeline_connect_screen.dart';
 import 'cloud_2048_screen.dart';
 import 'arrow_puzzle_screen.dart';
 import 'maze_screen.dart';
+import 'plinko_screen.dart';
 
 class GamesScreen extends StatefulWidget {
   const GamesScreen({super.key});
@@ -118,6 +119,7 @@ class _GamesScreenState extends State<GamesScreen> {
       gameL10n(context).gameUiArrowPuzzle,
       gameL10n(context).gameUiArrowPuzzleDesc,
     ),
+    (gameL10n(context).gameUiPlinko, gameL10n(context).gameUiPlinkoDesc),
   ];
 
   bool _matchesSearch(String title, String description) {
@@ -673,6 +675,24 @@ class _GamesScreenState extends State<GamesScreen> {
                                   context,
                                   MaterialPageRoute(
                                     builder: (_) => const ArrowPuzzleScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+
+                          if (_matchesSearch(
+                            gameL10n(context).gameUiPlinko,
+                            gameL10n(context).gameUiPlinkoDesc,
+                          ))
+                            _GameTile(
+                              icon: '🎯',
+                              title: gameL10n(context).gameUiPlinko,
+                              description: gameL10n(context).gameUiPlinkoDesc,
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const PlinkoScreen(),
                                   ),
                                 );
                               },

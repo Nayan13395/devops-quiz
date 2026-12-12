@@ -9,9 +9,12 @@ import '../services/achievement_service.dart';
 import '../services/certificate_service.dart';
 import '../services/daily_quiz_service.dart';
 import '../services/game_sound_service.dart';
+import '../services/game_vibration_service.dart';
 import '../services/point_service.dart';
 import '../services/question_service.dart';
+import '../services/quiz_timer_service.dart';
 import '../widgets/app_drawer.dart';
+import '../widgets/report_question_button.dart';
 import '../widgets/save_question_button.dart';
 import '../widgets/quiz/challenge_banner.dart';
 import '../widgets/quiz/navigation_buttons.dart';
@@ -36,7 +39,7 @@ class QuizScreen extends StatefulWidget {
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> {
+class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
   bool get isChallenge => widget.challenge != null;
 
   bool get isSpeedChallenge => widget.challenge?.id == 'speed';
@@ -65,7 +68,11 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Timer? timer;
 
-  int timeLeft = 30;
+  int timeLeft = QuizTimerService.defaultSeconds;
+
+  int _questionTimerSeconds = QuizTimerService.defaultSeconds;
+
+  bool _appPaused = false;
 
   bool _quizFinished = false;
 
@@ -96,6 +103,7 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       loadQuestions();
@@ -108,6 +116,8 @@ class _QuizScreenState extends State<QuizScreen> {
 
   Future<void> loadQuestions() async {
     try {
+      _questionTimerSeconds = await QuizTimerService.getSeconds();
+      if (!mounted) return;
       final locale = Localizations.localeOf(context);
 
       List<Question> allQuestions = await QuestionService().loadQuestions(
@@ -210,7 +220,26 @@ class _QuizScreenState extends State<QuizScreen> {
     // NORMAL QUIZ
     // =======================================================
 
-    timeLeft = 30;
+    timeLeft = _questionTimerSeconds;
+    resumeTimer();
+  }
+
+  void resumeTimer() {
+    timer?.cancel();
+
+    if (_quizFinished || _appPaused || _exitDialogOpen || isSpeedChallenge) {
+      return;
+    }
+
+    if (_questionTimerSeconds == QuizTimerService.disabled) {
+      timeLeft = 0;
+      return;
+    }
+
+    if (timeLeft <= 0) {
+      autoSubmit();
+      return;
+    }
 
     timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (!mounted || _quizFinished) {
@@ -218,15 +247,37 @@ class _QuizScreenState extends State<QuizScreen> {
         return;
       }
 
-      if (timeLeft > 0) {
-        setState(() {
-          timeLeft--;
-        });
-      } else {
+      setState(() {
+        timeLeft--;
+      });
+      if (timeLeft <= 0) {
         t.cancel();
         autoSubmit();
       }
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (isSpeedChallenge) {
+      return;
+    }
+
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden) {
+      if (!_appPaused) {
+        _appPaused = true;
+        timer?.cancel();
+      }
+    } else if (state == AppLifecycleState.resumed) {
+      if (_appPaused) {
+        _appPaused = false;
+        if (!answered && !_quizFinished) {
+          resumeTimer();
+        }
+      }
+    }
   }
 
   // =========================================================
@@ -360,6 +411,9 @@ class _QuizScreenState extends State<QuizScreen> {
         isCorrect ? GameSoundEffect.correct : GameSoundEffect.incorrect,
       ),
     );
+    if (isCorrect) {
+      unawaited(GameVibrationService.vibrateCorrectAnswer());
+    }
 
     if (!isSpeedChallenge) {
       timer?.cancel();
@@ -400,12 +454,15 @@ class _QuizScreenState extends State<QuizScreen> {
     // =======================================================
     // ANSWER DISPLAY DELAY
     //
-    // Correct answer = current fast behaviour (200 ms)
+    // Correct answers leave enough time to see the success feedback.
     // Wrong answer   = 3 seconds
     // =======================================================
 
+    final bool reduceMotion =
+        MediaQuery.disableAnimationsOf(context) ||
+        MediaQuery.accessibleNavigationOf(context);
     final Duration answerDelay = isCorrect
-        ? const Duration(milliseconds: 200)
+        ? Duration(milliseconds: reduceMotion ? 200 : 1100)
         : const Duration(seconds: 3);
 
     await Future.delayed(answerDelay);
@@ -614,10 +671,9 @@ class _QuizScreenState extends State<QuizScreen> {
     if (shouldExit != true) {
       // Restart the timer only for normal quiz.
       //
-      // This gives the current question a fresh
-      // 15 seconds after closing the dialog.
+      // Resume from the remaining configured duration.
       if (!isSpeedChallenge && !_quizFinished && !answered) {
-        startTimer();
+        resumeTimer();
       }
 
       return false;
@@ -651,6 +707,7 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     timer?.cancel();
 
     super.dispose();
@@ -663,8 +720,9 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     final colorScheme = theme.colorScheme;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = screenWidth < 400 ? 12.0 : 20.0;
 
     // =======================================================
     // LOADING
@@ -747,20 +805,23 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
 
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              padding: EdgeInsets.symmetric(
+                horizontal: horizontalPadding,
+                vertical: 16,
+              ),
               child: Column(
                 children: [
                   // =========================================
                   // CHALLENGE
                   // =========================================
-                  if (isChallenge)
-                    ChallengeBanner(challenge: widget.challenge!),
-
                   // =========================================
                   // HEADER
                   // =========================================
                   QuizHeader(
                     timeLeft: timeLeft,
+                    timerEnabled:
+                        isSpeedChallenge ||
+                        _questionTimerSeconds != QuizTimerService.disabled,
                     points: points,
                     currentQuestion: currentQuestion + 1,
                     totalQuestions: questions.length,
@@ -771,30 +832,33 @@ class _QuizScreenState extends State<QuizScreen> {
                   // =========================================
                   // QUESTION
                   // =========================================
-                  QuestionCard(
-                    question: questions[currentQuestion],
-                    currentQuestion: currentQuestion + 1,
-                    totalQuestions: questions.length,
-                    category: widget.category,
-                    isChallenge: isChallenge,
-                    challenge: widget.challenge,
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: SaveQuestionButton(
-                      question: questions[currentQuestion],
-                    ),
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // =========================================
-                  // OPTIONS
-                  // =========================================
                   Expanded(
                     child: ListView(
                       physics: const BouncingScrollPhysics(),
                       children: [
+                        if (isChallenge)
+                          ChallengeBanner(challenge: widget.challenge!),
+                        QuestionCard(
+                          question: questions[currentQuestion],
+                          currentQuestion: currentQuestion + 1,
+                          totalQuestions: questions.length,
+                          category: widget.category,
+                          isChallenge: isChallenge,
+                          challenge: widget.challenge,
+                        ),
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          textDirection: TextDirection.ltr,
+                          spacing: 4,
+                          children: [
+                            ReportQuestionButton(
+                              question: questions[currentQuestion],
+                              category: widget.category,
+                            ),
+                            SaveQuestionButton(question: questions[currentQuestion]),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
                         ...(displayedOptions[currentQuestion] ?? <String>[])
                             .map((option) {
                               final bool isLocked =
@@ -808,6 +872,8 @@ class _QuizScreenState extends State<QuizScreen> {
                                 isCorrectAnswer:
                                     isLocked &&
                                     option == questions[currentQuestion].answer,
+                                isSelectedAnswer:
+                                    option == userAnswers[currentQuestion],
                                 onPressed: () {
                                   selectAnswer(option);
                                 },

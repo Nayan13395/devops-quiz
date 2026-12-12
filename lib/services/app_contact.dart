@@ -1,0 +1,1 @@
+const supportEmail = 'devopsquizs@gmail.com';

@@ -18,6 +18,7 @@ import '../screens/settings_screen.dart';
 import '../screens/learning_screen.dart';
 import '../screens/welcome_screen.dart';
 import '../services/daily_quiz_service.dart';
+import '../services/point_service.dart';
 import '../services/user_profile_service.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -79,8 +80,11 @@ class AppDrawer extends StatelessWidget {
                   // =========================================
                   // GOOGLE PROFILE PHOTO
                   // =========================================
-                    FestivalProfilePhoto(diameter: 60, enabled: UserProfileService.isGoogleUser,
-                      child: const _UserProfileAvatar()),
+                  FestivalProfilePhoto(
+                    diameter: 60,
+                    enabled: UserProfileService.isGoogleUser,
+                    child: const _UserProfileAvatar(),
+                  ),
 
                   const SizedBox(width: 16),
 
@@ -88,14 +92,37 @@ class AppDrawer extends StatelessWidget {
                   // PROFILE NAME
                   // =========================================
                   Expanded(
-                    child: Text(
-                      _profileName(context),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _profileName(context),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        FutureBuilder<int>(
+                          future: PointService.getTotalPoints(),
+                          builder: (context, snapshot) {
+                            final points = snapshot.data ?? 0;
+                            return Text(
+                              '${formatPointValue(points)} ${AppLocalizations.of(context)!.pointsShort}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Theme.of(context).colorScheme.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -296,7 +323,9 @@ class AppDrawer extends StatelessWidget {
                                         ),
                                         const SizedBox(width: 4),
                                         Text(
-                                          'NEW',
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.menuBadgeNew,
                                           style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w800,
