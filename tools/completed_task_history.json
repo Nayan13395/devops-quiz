@@ -1182,6 +1182,1145 @@
       ],
       "sessions": {},
       "previous_notes": []
+    },
+    {
+      "archived_at": "2026-12-11T13:44:43+05:30",
+      "reason": "User requested a fresh feature tracker and removal of old live entries",
+      "previous_tracker": {
+        "task": "Pending app work",
+        "updated_at": "2026-11-16T12:35:27+05:30",
+        "status": "in_progress",
+        "phase": "Offline ATF is green (1,270/1,270) and analyze is clean. Remaining: Manipuri and Santali strings, real-device testing, native review, manual device/online checks and the commit.",
+        "scope": "Whole app. Old entries were archived to tools/completed_task_history.json.",
+        "notes": [
+          "Percentages measure completed checks, not time remaining or translation accuracy.",
+          "A green automated ATF does not certify factual correctness, translation quality or real-device and online behavior.",
+          "Older entries were removed from this live view and archived."
+        ],
+        "tasks": [
+          {
+            "id": "offline-atf-green",
+            "name": "Offline ATF: data audit, bundled-font audit and full Flutter suite",
+            "status": "done",
+            "detail": "1,270 passed, 0 failed, 0 skipped (data-and-flutter) after the lint, docs, audit-script, scratch-card and translation work.",
+            "checks": [
+              {
+                "name": "Run the full offline ATF after the Ludo, Arrow Puzzle, Jigsaw and font changes",
+                "done": true
+              },
+              {
+                "name": "Fix the notification localization cache that broke consecutive widget tests",
+                "done": true
+              },
+              {
+                "name": "Re-run the full offline ATF after lint, docs, audit and scratch-card fixes",
+                "done": true
+              }
+            ]
+          },
+          {
+            "id": "translate-new-ui-strings",
+            "name": "Translate 13 new UI strings into 30 languages",
+            "status": "in_progress",
+            "detail": "29 languages now have translations for the 7 font style descriptions, 3 Arrow Puzzle strings and 3 Jigsaw strings. Manipuri (mni) and Santali (sat) are still English placeholders because their scripts need a qualified translator.",
+            "checks": [
+              {
+                "name": "Translate the 13 new strings for 29 languages (machine-quality, needs native review)",
+                "done": true
+              },
+              {
+                "name": "Regenerate localizations and run the ATF localization and font tests",
+                "done": true
+              },
+              {
+                "name": "Translate the 13 new strings for Manipuri (Meitei Mayek) and Santali (Ol Chiki); still English placeholders",
+                "done": false
+              }
+            ]
+          },
+          {
+            "id": "device-test-new-games",
+            "name": "Test the new Jigsaw, Arrow Puzzle and Ludo on real touch devices",
+            "status": "pending",
+            "detail": "Only emulated gestures and rendered screenshots were checked. Piece dragging, snapping, tap targets and animation feel have not been verified on hardware.",
+            "checks": [
+              {
+                "name": "Jigsaw: drag, snap, group move, picture toggle, arrange, timer on a phone and a tablet",
+                "done": false
+              },
+              {
+                "name": "Arrow Puzzle: tap-to-slide, blocked shake, hearts, hint, shaped levels on a phone",
+                "done": false
+              },
+              {
+                "name": "Ludo: tap-to-roll dice, auto-move on a single legal move, editable names, centre logo, numbered pins",
+                "done": false
+              },
+              {
+                "name": "Check the 47 bundled fonts, System Default, RTL and enlarged text",
+                "done": false
+              }
+            ]
+          },
+          {
+            "id": "manual-device-online-checks",
+            "name": "Remaining manual device and online checks",
+            "status": "pending",
+            "detail": "ATF reports these as NOT RUN: DEVICE-01, 03, 04, 06 and ONLINE-01, 02.",
+            "checks": [
+              {
+                "name": "DEVICE-01 install and cold-start release builds",
+                "done": false
+              },
+              {
+                "name": "DEVICE-03 audio effects, mute and silent mode",
+                "done": false
+              },
+              {
+                "name": "DEVICE-04 notification permissions and scheduled delivery",
+                "done": false
+              },
+              {
+                "name": "DEVICE-06 PDF view, print, share and save",
+                "done": false
+              },
+              {
+                "name": "ONLINE-01 Google sign-in, Firebase rules, referrals, leaderboard",
+                "done": false
+              },
+              {
+                "name": "ONLINE-02 store rating/update links and external destinations",
+                "done": false
+              }
+            ]
+          },
+          {
+            "id": "native-review-translations",
+            "name": "Native-speaker and expert review of translated content",
+            "status": "pending",
+            "detail": "Automated checks cannot certify factual accuracy or translation quality. Dogri, Maithili, Manipuri and Santali banks in particular need qualified review (CONTENT-01).",
+            "checks": [
+              {
+                "name": "Expert review of question facts",
+                "done": false
+              },
+              {
+                "name": "Native-speaker review of translations, starting with Dogri, Maithili, Manipuri and Santali",
+                "done": false
+              },
+              {
+                "name": "Review Arrow Puzzle levels for readability and hand-solvability (CONTENT-02)",
+                "done": false
+              }
+            ]
+          },
+          {
+            "id": "review-commit-release",
+            "name": "Review, commit and push the uncommitted work",
+            "status": "pending",
+            "detail": "Nothing from the recent work is committed. Verified before commit: flutter analyze 0 issues; offline ATF 1,270 passed, 0 failed. Needs your go-ahead to commit and push; pubspec version is 1.10.4+16.",
+            "checks": [
+              {
+                "name": "Review the full diff",
+                "done": false
+              },
+              {
+                "name": "Commit in logical groups",
+                "done": false
+              },
+              {
+                "name": "Push and build the release bundle",
+                "done": false
+              }
+            ]
+          }
+        ]
+      },
+      "previous_queue": {
+        "created_at": "2026-11-14T15:30:57+05:30",
+        "completed": [
+          "game-ui-localization"
+        ],
+        "blocked": [
+          "full-app-regression",
+          "refresh-docs-reports"
+        ],
+        "order": [
+          "game-ui-localization",
+          "full-app-regression",
+          "refresh-docs-reports"
+        ],
+        "status": "finished_with_blockers",
+        "active_task": null,
+        "runner_pid": null,
+        "updated_at": "2026-11-15T02:51:32+05:30",
+        "parallel_tasks": 0,
+        "planned_parallel_tasks": 3,
+        "requested_autopilot": true,
+        "requested_allow_all": true,
+        "verified_models": [
+          "gpt-5.6-sol",
+          "claude-sonnet-5.5",
+          "gemini-4-argon"
+        ],
+        "mode": "parallel",
+        "sessions": {
+          "game-ui-localization": {
+            "task_id": "game-ui-localization",
+            "session_id": "493cb536-d841-4855-a0a0-39c35c6e57ee",
+            "model": "gpt-5.6-sol",
+            "directory": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\game-ui-localization",
+            "workspace": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\game-ui-localization\\workspace",
+            "baseline": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\game-ui-localization\\baseline-refresh-53737b9d68964514b9407aff20a85ab3",
+            "status": "done",
+            "worker_pid": null,
+            "started_at": "2026-11-15T02:30:18+05:30",
+            "summary": "Completed Games hub and game-screen localization across all 31 non-English locales. Reconciled the refreshed catalog by replacing obsolete picture-label resolution with one localized, parameterized 3D Scene {number} message restricted to the current 3D Scene 1-100 Spot the Difference catalog; preserved the 300-image Jigsaw catalog, compact game cards, app font settings, technical tokens, storage identities, existing ARB messages, and prior work. Flutter localization generation, 53 multilingual/gameplay tests, Python translation-tool tests, ARB integrity checks, and targeted analysis pass. The obsolete UI-GAMES audit finding remains removed after verification. Full-workspace analysis reports 32 unrelated pre-existing warnings outside the scoped localization changes.",
+            "retry_after": 0,
+            "network_retries": 0,
+            "previous_summary": "Session launch failed: [WinError 5] Access is denied: 'C:\\\\devops_quiz\\\\translator\\\\cache\\\\parallel_tasks\\\\9838b63f291f4063a0fd73805e800d25\\\\game-ui-localization\\\\baseline-refresh-c2ab0cbb57054ce2b67c863deee1e1b3.building-996dca7c5cf747be821f54a4a52799a2' -> 'C:\\\\devops_quiz\\\\translator\\\\cache\\\\parallel_tasks\\\\9838b63f291f4063a0fd73805e800d25\\\\game-ui-localization\\\\baseline-refresh-c2ab0cbb57054ce2b67c863deee1e1b3'",
+            "log_offset": 52655,
+            "needs_refresh": false,
+            "refreshed_at": "2026-11-15T02:30:18+05:30",
+            "refresh_conflicts": 1
+          },
+          "full-app-regression": {
+            "task_id": "full-app-regression",
+            "session_id": "a772daba-11df-4b74-ac01-19ee4c31c83a",
+            "model": "gemini-4-argon",
+            "directory": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\full-app-regression",
+            "workspace": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\full-app-regression\\workspace",
+            "baseline": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\full-app-regression\\baseline",
+            "status": "blocked",
+            "worker_pid": null,
+            "started_at": "2026-11-14T21:33:44+05:30",
+            "summary": "Session launch failed: [WinError 33] The process cannot access the file because another process has locked a portion of the file",
+            "retry_after": 0,
+            "network_retries": 0,
+            "previous_summary": "Waiting to resume; final regression and documentation wait for dependencies.",
+            "log_offset": 934,
+            "needs_refresh": true
+          },
+          "refresh-docs-reports": {
+            "task_id": "refresh-docs-reports",
+            "session_id": "5da5b1b1-9f98-4dbf-939d-aadad285bf49",
+            "model": "gpt-5.6-sol",
+            "directory": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\refresh-docs-reports",
+            "workspace": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\refresh-docs-reports\\workspace",
+            "baseline": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25\\refresh-docs-reports\\baseline",
+            "status": "blocked",
+            "worker_pid": null,
+            "summary": "Session launch failed: [WinError 33] The process cannot access the file because another process has locked a portion of the file",
+            "retry_after": 0,
+            "network_retries": 0,
+            "previous_summary": "Waiting to resume; final regression and documentation wait for dependencies.",
+            "log_offset": 0,
+            "started_at": "2026-11-14T21:52:47+05:30",
+            "needs_refresh": true
+          }
+        },
+        "run_directory": "C:\\devops_quiz\\translator\\cache\\parallel_tasks\\9838b63f291f4063a0fd73805e800d25"
+      },
+      "tasks": [
+        {
+          "id": "offline-atf-green",
+          "name": "Offline ATF: data audit, bundled-font audit and full Flutter suite",
+          "status": "done",
+          "detail": "1,270 passed, 0 failed, 0 skipped (data-and-flutter) after the lint, docs, audit-script, scratch-card and translation work.",
+          "checks": [
+            {
+              "name": "Run the full offline ATF after the Ludo, Arrow Puzzle, Jigsaw and font changes",
+              "done": true
+            },
+            {
+              "name": "Fix the notification localization cache that broke consecutive widget tests",
+              "done": true
+            },
+            {
+              "name": "Re-run the full offline ATF after lint, docs, audit and scratch-card fixes",
+              "done": true
+            }
+          ]
+        },
+        {
+          "id": "translate-new-ui-strings",
+          "name": "Translate 13 new UI strings into 30 languages",
+          "status": "in_progress",
+          "detail": "29 languages now have translations for the 7 font style descriptions, 3 Arrow Puzzle strings and 3 Jigsaw strings. Manipuri (mni) and Santali (sat) are still English placeholders because their scripts need a qualified translator.",
+          "checks": [
+            {
+              "name": "Translate the 13 new strings for 29 languages (machine-quality, needs native review)",
+              "done": true
+            },
+            {
+              "name": "Regenerate localizations and run the ATF localization and font tests",
+              "done": true
+            },
+            {
+              "name": "Translate the 13 new strings for Manipuri (Meitei Mayek) and Santali (Ol Chiki); still English placeholders",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "device-test-new-games",
+          "name": "Test the new Jigsaw, Arrow Puzzle and Ludo on real touch devices",
+          "status": "pending",
+          "detail": "Only emulated gestures and rendered screenshots were checked. Piece dragging, snapping, tap targets and animation feel have not been verified on hardware.",
+          "checks": [
+            {
+              "name": "Jigsaw: drag, snap, group move, picture toggle, arrange, timer on a phone and a tablet",
+              "done": false
+            },
+            {
+              "name": "Arrow Puzzle: tap-to-slide, blocked shake, hearts, hint, shaped levels on a phone",
+              "done": false
+            },
+            {
+              "name": "Ludo: tap-to-roll dice, auto-move on a single legal move, editable names, centre logo, numbered pins",
+              "done": false
+            },
+            {
+              "name": "Check the 47 bundled fonts, System Default, RTL and enlarged text",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "manual-device-online-checks",
+          "name": "Remaining manual device and online checks",
+          "status": "pending",
+          "detail": "ATF reports these as NOT RUN: DEVICE-01, 03, 04, 06 and ONLINE-01, 02.",
+          "checks": [
+            {
+              "name": "DEVICE-01 install and cold-start release builds",
+              "done": false
+            },
+            {
+              "name": "DEVICE-03 audio effects, mute and silent mode",
+              "done": false
+            },
+            {
+              "name": "DEVICE-04 notification permissions and scheduled delivery",
+              "done": false
+            },
+            {
+              "name": "DEVICE-06 PDF view, print, share and save",
+              "done": false
+            },
+            {
+              "name": "ONLINE-01 Google sign-in, Firebase rules, referrals, leaderboard",
+              "done": false
+            },
+            {
+              "name": "ONLINE-02 store rating/update links and external destinations",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "native-review-translations",
+          "name": "Native-speaker and expert review of translated content",
+          "status": "pending",
+          "detail": "Automated checks cannot certify factual accuracy or translation quality. Dogri, Maithili, Manipuri and Santali banks in particular need qualified review (CONTENT-01).",
+          "checks": [
+            {
+              "name": "Expert review of question facts",
+              "done": false
+            },
+            {
+              "name": "Native-speaker review of translations, starting with Dogri, Maithili, Manipuri and Santali",
+              "done": false
+            },
+            {
+              "name": "Review Arrow Puzzle levels for readability and hand-solvability (CONTENT-02)",
+              "done": false
+            }
+          ]
+        },
+        {
+          "id": "review-commit-release",
+          "name": "Review, commit and push the uncommitted work",
+          "status": "pending",
+          "detail": "Nothing from the recent work is committed. Verified before commit: flutter analyze 0 issues; offline ATF 1,270 passed, 0 failed. Needs your go-ahead to commit and push; pubspec version is 1.10.4+16.",
+          "checks": [
+            {
+              "name": "Review the full diff",
+              "done": false
+            },
+            {
+              "name": "Commit in logical groups",
+              "done": false
+            },
+            {
+              "name": "Push and build the release bundle",
+              "done": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T13:49:38+05:30",
+      "tasks": [
+        {
+          "id": "arrow-500-levels",
+          "name": "Arrow Puzzle: 500 unique levels",
+          "status": "done",
+          "detail": "Expanded Arrow Puzzle from 200 to 500 levels, preserved levels 1-200 generator formulas and existing saved-progress keys, capped later board dimensions for mobile play, and updated focused tests and release copy.",
+          "instructions": "Add 300 genuinely distinct, solvable levels to the existing 200, total 500. Preserve levels 1-200 and saved progress, rewards, selection and hints. Check generator scaling so later boards remain playable on mobile.",
+          "checks": [
+            {
+              "name": "Verify exactly 500 unique solvable layouts",
+              "done": true
+            },
+            {
+              "name": "Verify existing level identities and saved progress remain compatible",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T13:49:38+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\arrow-500-levels\\c034a84126644a95a473744ce2b4d344\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T13:54:52+05:30",
+      "tasks": [
+        {
+          "id": "answer-vibration",
+          "name": "Settings: vibration control and correct-answer haptics",
+          "status": "done",
+          "detail": "Added a persisted vibration setting with localized Settings UI and correct-answer-only haptics; unsupported platforms are a no-op and disabled settings suppress feedback.",
+          "instructions": "Add a persisted vibration setting using the existing settings/localization patterns. Trigger haptics once for a correct quiz answer only when enabled. Disabling must suppress the feedback, and unsupported platforms must remain usable.",
+          "checks": [
+            {
+              "name": "Verify vibration setting persistence and disabled behavior",
+              "done": true
+            },
+            {
+              "name": "Verify correct-answer feedback fires once and wrong answers do not trigger it",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T13:54:52+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\answer-vibration\\8e28c336eb9d4311b452e3804659cbf6\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T13:59:37+05:30",
+      "tasks": [
+        {
+          "id": "answer-video-animation",
+          "name": "Correct-answer button animation from reference video",
+          "status": "done",
+          "detail": "Added an outlined light-green correct-answer state, fading of other options, a green check badge and animated rectangular confetti. Normal-motion feedback stays visible for 1.1 seconds; reduced-motion and accessible-navigation settings keep the existing 200 ms advance. Scoring and answer locking are unchanged, and the animation controller is disposed with its widget.",
+          "instructions": "Use the supplied button.mp4 reference: at about 1.6-2.8 seconds and 12.0-12.8 seconds, the selected option transitions to an outlined/light success state, a small burst of green rectangular confetti flies outward, and a green circled checkmark appears beside the answer. Other options fade, then the quiz advances. Implement this feedback using original Flutter visuals and existing theme/fonts, not copied footage. Preserve scoring, one-answer locking and existing navigation timing unless a small change is required for visible feedback. Respect reduced motion, dispose animation resources and support narrow/RTL layouts.",
+          "checks": [
+            {
+              "name": "Match the supplied reference animation",
+              "done": true
+            },
+            {
+              "name": "Verify answer locking, scoring, reduced motion and animation disposal",
+              "done": true
+            }
+          ],
+          "reference_video": "C:\\Users\\Nayan\\Documents\\button.mp4",
+          "updated_at": "2026-12-11T13:59:37+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\answer-video-animation\\c83c8b36dd6f4e0dab10856dd6f3d301\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T14:09:22+05:30",
+      "tasks": [
+        {
+          "id": "plinko-video-game",
+          "name": "New Plenko/Plinko game from reference video",
+          "status": "done",
+          "detail": "Added a polished Plinko mobile game with staggered pegs, collision-aware bounded chip simulation, unique per-chip scoring, pause/reset lifecycle, Games hub navigation, point/sound/vibration integration, narrow-screen layout, localization, and focused tests.",
+          "instructions": "The supplied L7GhMaEZgcXd3FRH.mp4 shows a Plinko board: the player chooses a horizontal release position at the top, drops a chip, watches it bounce through staggered pegs and lands in a labeled scoring slot. The center slot is the highest reward and some side slots score zero; the final total accumulates. Board close-ups appear around 185 and 333 seconds. Implement a polished original mobile game matching those mechanics, integrated into the existing Games hub, localization, point/reward, sound and vibration settings. Use in-app points, not money, wagering, purchases, broadcast footage, show logos or copied artwork. Use bounded collision-aware simulation that always settles, prevents overlapping drops/double rewards, handles pause/disposal, and fits narrow screens.",
+          "checks": [
+            {
+              "name": "Match the supplied game reference",
+              "done": true
+            },
+            {
+              "name": "Verify chip collision, settling, scoring and duplicate-reward protection",
+              "done": true
+            },
+            {
+              "name": "Verify Games navigation, mobile layout and lifecycle",
+              "done": true
+            }
+          ],
+          "reference_video": "C:\\Users\\Nayan\\Documents\\L7GhMaEZgcXd3FRH.mp4",
+          "updated_at": "2026-12-11T14:09:22+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\plinko-video-game\\84f33721a2164ab898b997a335dfc4ed\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T14:14:11+05:30",
+      "tasks": [
+        {
+          "id": "jigsaw-no-timer",
+          "name": "Jigsaw: remove the timer",
+          "status": "done",
+          "detail": "Removed the Jigsaw countdown state, periodic timer and timer display. Updated tests to confirm no timer UI or ticking behavior while preserving gameplay completion, rewards and the existing group-order fix.",
+          "instructions": "Remove the Jigsaw game timer, its display, ticking resources and timer-specific controls/behavior. Preserve completion, saving, rewards, drag/snap, arrangement, picture preview and pre-existing uncommitted auto-control improvements. Do not affect timers in other games.",
+          "checks": [
+            {
+              "name": "Verify Jigsaw gameplay and completion without a timer",
+              "done": true
+            },
+            {
+              "name": "Verify no Jigsaw timer UI or ticking resources remain",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T14:14:11+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\jigsaw-no-timer\\ea55f7276b4b4517bd18b553933347f2\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T14:16:53+05:30",
+      "tasks": [
+        {
+          "id": "remove-test-sound",
+          "name": "Settings: remove Test Sound button",
+          "status": "done",
+          "detail": "Removed the Test Sound button and its directly unused preview state/handler from the sound settings widget. Updated the sound widget test to confirm the button is absent across supported locales while the normal game-sound switch still toggles correctly. Shared localization keys and gameplay audio preview code remain intact.",
+          "instructions": "Remove the test sound button and directly unused handlers. Preserve normal sound controls and gameplay audio. Do not remove shared localization keys unnecessarily.",
+          "checks": [
+            {
+              "name": "Verify Test Sound is absent and normal sound controls still work",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T14:16:53+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\remove-test-sound\\7837c8bb81944763949a642ae90dd05c\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T14:20:26+05:30",
+      "tasks": [
+        {
+          "id": "devops-category-routing",
+          "name": "Fix Scripting questions appearing in DevOps",
+          "status": "done",
+          "detail": "Separated the core DevOps pool from scripting categories, retained scripting and Perl banks, and added localized bank fallback without changing question/answer alignment.",
+          "instructions": "Trace category selection through bank loading, mixed pools, fallbacks and localization. The DevOps quiz displayed 'In Perl, Which function returns the type of a reference?' Keep Perl/Scripting questions in Scripting, not core DevOps. Fix routing/filtering at its source, retaining valid DevOps content and all translated question/answer alignment. Do not simply delete the reported question.",
+          "checks": [
+            {
+              "name": "Verify DevOps excludes Perl-only Scripting questions",
+              "done": true
+            },
+            {
+              "name": "Verify Scripting retains its questions and language/category routing is correct",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T14:20:26+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\devops-category-routing\\eb338b216a3e48ef9d1319b84d1d0798\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T14:25:38+05:30",
+      "tasks": [
+        {
+          "id": "configurable-quiz-timer",
+          "name": "Quiz: adjustable or disabled question timer",
+          "status": "done",
+          "detail": "Added a persisted quiz timer setting with the 25-second backward-compatible default, bounded choices from 10 to 60 seconds and Off, and connected normal quiz countdown lifecycle so Off disables countdown and timeout transitions while speed challenges remain unchanged.",
+          "instructions": "Allow users to adjust or disable the current 25-second quiz timer with a clear persisted setting. Keep 25 seconds as the backward-compatible default. Use an appropriate bounded duration selector consistent with current settings. Off must prevent countdown, expiry and timeout transitions. Handle pause, resume, next question, restore and disposal correctly; do not change unrelated game timers.",
+          "checks": [
+            {
+              "name": "Verify default, changed and disabled timer behavior",
+              "done": true
+            },
+            {
+              "name": "Verify persistence, question transitions and timer lifecycle",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T14:25:38+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\configurable-quiz-timer\\1aa9610528d441229a91e096921efc48\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T14:32:12+05:30",
+      "tasks": [
+        {
+          "id": "mobile-category-layout",
+          "name": "Mobile: compact category navigation and long text",
+          "status": "done",
+          "detail": "Made the category navigation responsive with compact two-column mobile grids and text-scaling-safe category cards, and preserved wrapping and RTL behavior for long quiz questions and answer options.",
+          "instructions": "Improve mobile category navigation to reduce excessive scrolling using existing navigation patterns. Adapt typography for long questions and answer options without clipping, inaccessible tap targets, unlimited shrinking or defeating system text scaling. Preserve localized/RTL layouts, app fonts and selection.",
+          "checks": [
+            {
+              "name": "Verify mobile category navigation and selection",
+              "done": true
+            },
+            {
+              "name": "Verify long questions/options on narrow screens and enlarged text without overflow",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T14:32:12+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\mobile-category-layout\\72867a78f95d4b7f8faee1ec59a29e56\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T15:01:26+05:30",
+      "tasks": [
+        {
+          "id": "signed-in-login-bonus",
+          "name": "Login bonus: signed-in users only",
+          "status": "done",
+          "detail": "Gated daily login bonus award, dialog, welcome-screen claim, and notification handling on genuine Firebase signed-in state (excluding anonymous users). Guests now cannot claim or see the bonus dialog, while signed-in users retain duplicate-claim protection and existing daily reward storage behavior.",
+          "instructions": "Remove login/daily login bonuses for guests, not unrelated gameplay rewards. Gate both award logic and UI with genuine signed-in state. Prevent a guest from bypassing the gate through a service/direct call and preserve existing signed-in daily limits and guest-to-account migration.",
+          "checks": [
+            {
+              "name": "Verify guests cannot see or claim login bonuses",
+              "done": true
+            },
+            {
+              "name": "Verify signed-in users retain the bonus and duplicate-claim protection",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T15:01:26+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\signed-in-login-bonus\\0158f99e6cb64420ad9966339b684647\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T15:35:12+05:30",
+      "tasks": [
+        {
+          "id": "feature-batch-regression",
+          "name": "Verify the integrated feature batch",
+          "status": "done",
+          "detail": "Added missing report and Plinko English fallback keys to all locale ARBs and regenerated localizations, and kept the Settings footer in the eagerly built account section. Focused batch regressions, scoped analysis, Python runner/tracker tests, and backend tests pass. Missing reference video, real-device haptics, deployed mail delivery, and genuine OAuth remain externally unverified and are not certified; the full suite also has five unrelated/regression-area failures in font, locale-count, Tic-Tac-Toe, dense desktop layout, and answer animation tests.",
+          "instructions": "Run applicable combined regressions for this batch after preceding steps, plus Flutter analysis, existing Python runner/tracker tests and backend tests if changed. Fix tightly coupled regressions only. Record missing-video, real-device haptic, mail delivery and OAuth checks honestly; do not certify them from mocks. Do not restore old tracker entries or commit/push.",
+          "checks": [
+            {
+              "name": "Run integrated feature regressions",
+              "done": true
+            },
+            {
+              "name": "Run relevant analysis, formatting and automation checks",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T15:35:12+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\feature-batch-regression\\166b9a2f8288460c9bb1937e296416d9\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-11T16:06:16+05:30",
+      "tasks": [
+        {
+          "id": "feature-batch-regression",
+          "name": "Verify the integrated feature batch",
+          "status": "done",
+          "detail": "Supervisor verification supersedes the earlier worker receipt: 199 combined feature tests pass; 79 changed-feature Dart files analyze cleanly; 46 hand-maintained Dart files are formatted. The complete Flutter suite passes 634 tests and retains two pre-existing failures (Find Words dense desktop overflow and an ambiguous Tic-Tac-Toe O text finder); those screens were not changed by this batch. Python automation: 45 passed. Backend: 6 passed and syntax lint passed; referral security-rules tests skipped without an emulator. Both supplied videos were reviewed; there is no missing-video blocker. Real-device haptics, deployed email delivery and genuine GitHub OAuth are not certified.",
+          "instructions": "Run applicable combined regressions for this batch after preceding steps, plus Flutter analysis, existing Python runner/tracker tests and backend tests if changed. Fix tightly coupled regressions only. Record missing-video, real-device haptic, mail delivery and OAuth checks honestly; do not certify them from mocks. Do not restore old tracker entries or commit/push.",
+          "checks": [
+            {
+              "name": "Run integrated feature regressions",
+              "done": true
+            },
+            {
+              "name": "Run relevant analysis, formatting and automation checks",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-11T16:06:16+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\feature-batch-regression\\supervisor-verified-20261211\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T14:36:15+05:30",
+      "reason": "New app update batch prepared",
+      "previous_tracker": {
+        "task": "Requested app improvements",
+        "batch": "requested-app-improvements-2026-12-11",
+        "updated_at": "2026-12-11T16:06:16+05:30",
+        "status": "blocked",
+        "phase": "Local queue finished: 11 of 13 steps verified; two external activation blockers remain. Full-completion ETA is unknown until provider setup is available.",
+        "scope": "Only this feature batch. Old live entries are archived, not discarded.",
+        "notes": [
+          "Completed and old entries are archived; only the two external blockers remain in the live task list.",
+          "Both local video references were reviewed. No missing-video blocker remains.",
+          "Full Flutter suite: 634 passed, two pre-existing failures; combined feature tests: 199 passed.",
+          "Physical-device haptics, deployed email delivery and real OAuth have not been certified.",
+          "New labels use explicit English fallbacks in other locale catalogs; native-speaker review is not claimed.",
+          "Provider activation instructions: README.md:427 and README.md:440. External activation time cannot be estimated."
+        ],
+        "queue_script": "tools\\run_feature_tasks.py",
+        "queue_state": "tools\\pending_task_queue.json",
+        "completed_history": "tools\\completed_task_history.json",
+        "tasks": [
+          {
+            "id": "report-question-email",
+            "name": "Report this question with background email",
+            "status": "blocked",
+            "detail": "Local report UI, automatic question/category/language payload, validation, five-per-hour limits and server-side mail queue are implemented and covered by tests. Actual background delivery requires Firebase function deployment and a configured Trigger Email extension/mail provider. Setup: README.md:427. No real email delivery is certified.",
+            "instructions": "Add a Report this question flow carrying question identity/text, selected category and current language metadata automatically, without asking users to enter or displaying the language field. Send reports server-side to the recipient specified by the user in this task: chaudhari.nayan41@gmail.com. Reuse existing backend and mail infrastructure if present. Never embed email credentials/API keys in the app, open a mail composer as a fake background send, claim delivery on failure, or log secrets. Include validation, abuse/rate-limit controls, pending/success/error feedback and tests. Do not read credentials or change deployed services. If mail delivery needs backend secrets, an extension or deployment, implement and test the safe local flow and document the exact setup blocker; report blocked, not delivered.",
+            "checks": [
+              {
+                "name": "Verify report payload includes correct question, category and language",
+                "done": true
+              },
+              {
+                "name": "Verify background delivery integration, validation and visible failure handling",
+                "done": false
+              },
+              {
+                "name": "Verify email delivery is configured without client-side credentials",
+                "done": false
+              }
+            ],
+            "updated_at": "2026-12-11T16:06:16+05:30",
+            "validation_receipt": "translator\\cache\\pending_tasks\\report-question-email\\6b82ac2abcd349ed8131cc9bdf7953f4\\result.json",
+            "local_verification_receipt": "translator\\cache\\pending_tasks\\feature-batch-regression\\supervisor-verified-20261211\\result.json"
+          },
+          {
+            "id": "github-sign-in",
+            "name": "Add GitHub login alongside Google",
+            "status": "blocked",
+            "detail": "Local entry points, anonymous-account linking, cancellation, provider/session errors, persistence and sign-out are implemented and tested. Real sign-in requires Firebase GitHub provider/OAuth configuration and an interactive authorized account. Setup: README.md:440. No genuine OAuth sign-in is certified.",
+            "instructions": "Add GitHub sign-in alongside Google using existing Firebase/Auth abstractions and all supported platform flows. Preserve account linking, sign-out, guest migration, cancellation and error handling. Do not fake successful authentication, embed OAuth secrets, read credentials, or change live provider configuration. Test local behavior and document required Firebase/GitHub callback/provider setup. If provider credentials or console setup are unavailable, record that concrete external blocker instead of claiming real sign-in was verified.",
+            "checks": [
+              {
+                "name": "Verify GitHub and Google entry points, cancellation and errors",
+                "done": true
+              },
+              {
+                "name": "Verify identity migration/linking and sign-out behavior",
+                "done": true
+              },
+              {
+                "name": "Verify GitHub provider configuration and genuine sign-in",
+                "done": false
+              }
+            ],
+            "updated_at": "2026-12-11T16:06:16+05:30",
+            "validation_receipt": "translator\\cache\\pending_tasks\\github-sign-in\\544d358383eb4a4fa1197a31ec50bd20\\result.json",
+            "local_verification_receipt": "translator\\cache\\pending_tasks\\feature-batch-regression\\supervisor-verified-20261211\\result.json"
+          }
+        ],
+        "verification": {
+          "feature_tests_passed": 199,
+          "full_suite_passed": 634,
+          "full_suite_preexisting_failures": 2,
+          "analyzed_dart_files": 79,
+          "formatted_hand_maintained_dart_files": 46,
+          "python_tests_passed": 45,
+          "backend_tests_passed": 6,
+          "receipt": "translator\\cache\\pending_tasks\\feature-batch-regression\\supervisor-verified-20261211\\result.json"
+        }
+      },
+      "previous_queue": {
+        "batch": "requested-app-improvements-2026-12-11",
+        "created_at": "2026-12-11T13:44:43+05:30",
+        "updated_at": "2026-12-11T16:06:16+05:30",
+        "order": [
+          "arrow-500-levels",
+          "answer-vibration",
+          "answer-video-animation",
+          "plinko-video-game",
+          "jigsaw-no-timer",
+          "remove-test-sound",
+          "devops-category-routing",
+          "configurable-quiz-timer",
+          "mobile-category-layout",
+          "report-question-email",
+          "signed-in-login-bonus",
+          "github-sign-in",
+          "feature-batch-regression"
+        ],
+        "completed": [
+          "arrow-500-levels",
+          "answer-vibration",
+          "answer-video-animation",
+          "plinko-video-game",
+          "jigsaw-no-timer",
+          "remove-test-sound",
+          "devops-category-routing",
+          "configurable-quiz-timer",
+          "mobile-category-layout",
+          "signed-in-login-bonus",
+          "feature-batch-regression"
+        ],
+        "blocked": [
+          "report-question-email",
+          "github-sign-in"
+        ],
+        "status": "finished_with_blockers",
+        "active_task": null,
+        "runner_pid": null,
+        "parallel_tasks": 1,
+        "auto_approval": true,
+        "mode": "sequential"
+      },
+      "tasks": [
+        {
+          "id": "report-question-email",
+          "name": "Report this question with background email",
+          "status": "blocked",
+          "detail": "Local report UI, automatic question/category/language payload, validation, five-per-hour limits and server-side mail queue are implemented and covered by tests. Actual background delivery requires Firebase function deployment and a configured Trigger Email extension/mail provider. Setup: README.md:427. No real email delivery is certified.",
+          "instructions": "Add a Report this question flow carrying question identity/text, selected category and current language metadata automatically, without asking users to enter or displaying the language field. Send reports server-side to the recipient specified by the user in this task: chaudhari.nayan41@gmail.com. Reuse existing backend and mail infrastructure if present. Never embed email credentials/API keys in the app, open a mail composer as a fake background send, claim delivery on failure, or log secrets. Include validation, abuse/rate-limit controls, pending/success/error feedback and tests. Do not read credentials or change deployed services. If mail delivery needs backend secrets, an extension or deployment, implement and test the safe local flow and document the exact setup blocker; report blocked, not delivered.",
+          "checks": [
+            {
+              "name": "Verify report payload includes correct question, category and language",
+              "done": true
+            },
+            {
+              "name": "Verify background delivery integration, validation and visible failure handling",
+              "done": false
+            },
+            {
+              "name": "Verify email delivery is configured without client-side credentials",
+              "done": false
+            }
+          ],
+          "updated_at": "2026-12-11T16:06:16+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\report-question-email\\6b82ac2abcd349ed8131cc9bdf7953f4\\result.json",
+          "local_verification_receipt": "translator\\cache\\pending_tasks\\feature-batch-regression\\supervisor-verified-20261211\\result.json"
+        },
+        {
+          "id": "github-sign-in",
+          "name": "Add GitHub login alongside Google",
+          "status": "blocked",
+          "detail": "Local entry points, anonymous-account linking, cancellation, provider/session errors, persistence and sign-out are implemented and tested. Real sign-in requires Firebase GitHub provider/OAuth configuration and an interactive authorized account. Setup: README.md:440. No genuine OAuth sign-in is certified.",
+          "instructions": "Add GitHub sign-in alongside Google using existing Firebase/Auth abstractions and all supported platform flows. Preserve account linking, sign-out, guest migration, cancellation and error handling. Do not fake successful authentication, embed OAuth secrets, read credentials, or change live provider configuration. Test local behavior and document required Firebase/GitHub callback/provider setup. If provider credentials or console setup are unavailable, record that concrete external blocker instead of claiming real sign-in was verified.",
+          "checks": [
+            {
+              "name": "Verify GitHub and Google entry points, cancellation and errors",
+              "done": true
+            },
+            {
+              "name": "Verify identity migration/linking and sign-out behavior",
+              "done": true
+            },
+            {
+              "name": "Verify GitHub provider configuration and genuine sign-in",
+              "done": false
+            }
+          ],
+          "updated_at": "2026-12-11T16:06:16+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\github-sign-in\\544d358383eb4a4fa1197a31ec50bd20\\result.json",
+          "local_verification_receipt": "translator\\cache\\pending_tasks\\feature-batch-regression\\supervisor-verified-20261211\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T14:40:57+05:30",
+      "tasks": [
+        {
+          "id": "special-theme-category",
+          "name": "Themes: move Barbee and Valentine to Special",
+          "status": "done",
+          "detail": "Moved Barbee and Valentine to a localized Special theme category, removed their point requirements and point unlock notices, preserved existing Barbee and Valentine selections, and kept Valentine's annual February 7-14 free period behavior.",
+          "instructions": "In lib/models/app_theme.dart, Barbee (AppThemeType.barbee, 30000 points) and Valentine Day (AppThemeType.valentineDay, 40000 points) are currently unlocked by points. Remove them from points-based unlocking and from the points unlock progression/notifications, and show them in a dedicated Special category in the theme screen. Keep the existing annual Valentine's week free period behaviour. Special themes are obtained through their special availability or coupon codes (added by a later task), never by reaching a point total. Users who already selected or unlocked them must not lose their current theme. Localize the category label for every supported locale.",
+          "checks": [
+            {
+              "name": "Verify Barbee and Valentine are not unlocked by points",
+              "done": true
+            },
+            {
+              "name": "Verify both appear in the Special category and existing selections survive",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T14:40:57+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\special-theme-category\\5b1c51153c134a6b9f99c794d5fd6cc1\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:01:18+05:30",
+      "tasks": [
+        {
+          "id": "avengers-doomsday-theme",
+          "name": "Themes: Avengers Doomsday (16-31 Dec 2026)",
+          "status": "done",
+          "detail": "Added the Avengers Doomsday special theme with exact local-date availability from 16-31 Dec 2026, catalog visibility filtering, injectable-clock support, and safe previous/default fallback for expired selections.",
+          "instructions": "Add an original Avengers: Doomsday inspired theme (original colours/emoji only, no copyrighted logos or artwork) available from 16 Dec 2026 00:00 to 31 Dec 2026 23:59:59 local time inclusive, shown in the Special category, and hidden outside that window. If a user has it selected when the window ends, fall back safely to their previous/default theme. Use an injectable clock so date boundaries are testable.",
+          "checks": [
+            {
+              "name": "Verify the Avengers Doomsday theme is visible only from 16 to 31 Dec 2026",
+              "done": true
+            },
+            {
+              "name": "Verify selected expired themes fall back safely",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:01:18+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\avengers-doomsday-theme\\470de399520644469da5e26c85a74c39\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:06:55+05:30",
+      "tasks": [
+        {
+          "id": "movie-release-themes",
+          "name": "Themes: upcoming Bollywood and Hollywood releases",
+          "status": "done",
+          "detail": "Added 12 data-driven Special themes for confirmed Bollywood and Hollywood theatrical releases from December 2026 through December 2027, with 15-day release windows, source URLs, date-checked metadata, catalog filtering, and safe expiry fallback.",
+          "instructions": "Add data-driven time-limited themes for major upcoming Bollywood and Hollywood theatrical releases through 31 Dec 2027. Research current release dates with web search and record the source URL and date checked next to each entry; skip films without a confirmed specific date. Each theme is visible for exactly 15 days: from 7 days before release to 7 days after release (inclusive), then hidden permanently. Use the same Special category, expiry fallback and injectable clock as the Avengers Doomsday theme (do not duplicate the Avengers entry). Use original colour palettes and emoji only; no posters, logos or copyrighted art.",
+          "checks": [
+            {
+              "name": "Verify each movie theme is visible for exactly 15 days around its release",
+              "done": true
+            },
+            {
+              "name": "Verify movie themes are hidden after their window and release data cites sources",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:06:55+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\movie-release-themes\\42bc4ab0b6284358a2b7ae04510ba183\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:10:52+05:30",
+      "tasks": [
+        {
+          "id": "sky-orange-theme",
+          "name": "Themes: sky blue and orange at 175000 points",
+          "status": "done",
+          "detail": "Added a Sky Orange points theme at 175000 points with sky-blue/orange readable contrast, catalog ordering, localization, and unlock-notice integration.",
+          "instructions": "Add a new points-unlocked theme requiring 175000 points using a sky blue and orange combination with readable contrast in both its components. Integrate it with the existing theme ordering, unlock notifications and localization.",
+          "checks": [
+            {
+              "name": "Verify the sky blue and orange theme unlocks at 175000 points",
+              "done": true
+            },
+            {
+              "name": "Verify theme contrast and theme screen ordering",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:10:52+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\sky-orange-theme\\629f7f8480af407f9d1a663cd6dc3904\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:17:54+05:30",
+      "tasks": [
+        {
+          "id": "coupon-codes",
+          "name": "Settings: coupon codes and master unlock",
+          "status": "done",
+          "detail": "Added a persistent coupon entitlement system and Settings coupon entry, including the master scope, salted-hash generated scopes, invalid-attempt throttling, and localized success/invalid/already-redeemed messages. Generated plaintext coupon codes and unlock scopes are at translator\\cache\\coupon_codes\\generated_coupon_codes.csv.",
+          "instructions": "Add a Coupon code entry in Settings. Codes are case-insensitive, trimmed and redeemed permanently (persisted, and synced via existing profile storage if present). The master code DQ-05122025 permanently unlocks everything: all themes (including Special and time-limited themes), all quizzes/categories, certificates, achievements and every game level. Add a single entitlement check consulted by every existing unlock gate instead of faking point totals. Also generate a reasonable set of random single-purpose codes (e.g. per Special theme, all themes, all game levels, all quizzes, certificates) with a secure generator. Store only salted SHA-256 hashes in source, never plaintext codes (including the master code). Write the plaintext generated codes and what each unlocks to translator\\cache\\coupon_codes\\generated_coupon_codes.csv (git-ignored) and mention that path in the receipt. Show localized success, invalid and already-redeemed messages; throttle repeated invalid attempts.",
+          "checks": [
+            {
+              "name": "Verify the master coupon unlocks every theme, quiz, certificate, achievement and game level",
+              "done": true
+            },
+            {
+              "name": "Verify generated coupons unlock only their scope and persist forever",
+              "done": true
+            },
+            {
+              "name": "Verify invalid and repeated codes are rejected and no plaintext codes are in source",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:17:54+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\coupon-codes\\557ec6ca59d446f490aaef63ab69dfdd\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:20:00+05:30",
+      "tasks": [
+        {
+          "id": "system-theme-day-night",
+          "name": "System theme: selected theme by day, dark at night",
+          "status": "done",
+          "detail": "Updated automatic/System theme behavior so daytime uses the user's saved selected theme and nighttime uses the Dark theme. The existing 06:00-18:00 timer, lifecycle refresh, and theme restoration behavior remain in place, with focused test coverage for the selected-theme and night transitions.",
+          "instructions": "Change the System/automatic theme mode so that during daytime it uses the user's selected theme instead of Light, and at night it uses Dark. Reuse the existing day/night boundaries if any (see test/auto_theme_test.dart); otherwise use 06:00-18:00 as day. Switch automatically at the boundary while the app is open.",
+          "checks": [
+            {
+              "name": "Verify system mode uses the selected theme during the day",
+              "done": true
+            },
+            {
+              "name": "Verify system mode uses dark at night and switches at the boundary",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:20:00+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\system-theme-day-night\\b4d49e9c40fa4ea68e5191d0abb96de4\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:28:50+05:30",
+      "tasks": [
+        {
+          "id": "mobile-vibration-fix",
+          "name": "Mobile: make vibration actually vibrate",
+          "status": "done",
+          "detail": "Added a native game-vibration MethodChannel for Android and iOS, added Android VIBRATE permission, and kept the existing preference gate and unsupported-platform safety. Android now uses VibrationEffect or legacy Vibrator APIs, while iOS invokes the system vibration sound. Quiz and settings call sites remain centralized through GameVibrationService. Physical-device vibration confirmation was not available and is not claimed.",
+          "instructions": "Vibration does not work on phones. lib/services/game_vibration_service.dart only calls HapticFeedback.vibrate()/mediumImpact(), which Android suppresses when system touch feedback is off, and android/app/src/main/AndroidManifest.xml has no android.permission.VIBRATE. Make enabled vibration produce a real vibration on Android and iOS (e.g. a maintained vibration plugin or platform channel, plus the permission), keeping the existing setting, disabled behaviour and web/desktop safety. Check every place that should vibrate uses the service. Physical-device confirmation is outside automated checks; state that honestly in the summary.",
+          "checks": [
+            {
+              "name": "Verify Android vibration permission and real vibrator integration",
+              "done": true
+            },
+            {
+              "name": "Verify vibration respects the setting and is safe on unsupported platforms",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:28:50+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\mobile-vibration-fix\\581d5c5a8b4744eca82ac2256ffe5a1f\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:35:39+05:30",
+      "tasks": [
+        {
+          "id": "whats-new-1-10-7",
+          "name": "Notifications: only 1.10.7 features",
+          "status": "done",
+          "detail": "Updated the 1.10.7 What's New release highlights and notification catalog, hiding older feature announcements while preserving games, achievements, rewards, and dynamic notifications; added the localized 1.10.7 notification entry for every supported locale.",
+          "instructions": "Show only version 1.10.7 features in What's New and in-app notifications. Hide older version feature announcements from the notification list (do not delete user-generated or non-feature notifications). Keep localization for every locale.",
+          "checks": [
+            {
+              "name": "Verify only 1.10.7 features are shown in What's New",
+              "done": true
+            },
+            {
+              "name": "Verify older feature notifications are hidden",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:35:39+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\whats-new-1-10-7\\2b9ff72fa6b1468d91da4a4749233ddc\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:40:46+05:30",
+      "tasks": [
+        {
+          "id": "compact-points",
+          "name": "Points: M/B/T formatting above 1 crore",
+          "status": "done",
+          "detail": "Added a shared point formatter and applied it across quiz headers, the drawer, leaderboards, themes, rewards, achievements, streak displays, and game results. Values above 10,000,000 now use M, B, or T suffixes with sensible one-decimal rounding; values through one crore retain grouped formatting.",
+          "instructions": "When a points value exceeds 1 crore (10,000,000), display it with Millions (M), Billions (B) and Trillions (T) suffixes (e.g. 12.5M, 3.2B, 1.1T) everywhere points are shown: header, drawer, leaderboard, theme requirements, rewards and games. Values up to 1 crore keep the current formatting. Use one shared formatter with sensible rounding and no overflow on narrow screens.",
+          "checks": [
+            {
+              "name": "Verify values above 1 crore use M, B and T suffixes",
+              "done": true
+            },
+            {
+              "name": "Verify values up to 1 crore are unchanged and all point displays use the formatter",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:40:46+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\compact-points\\35f1207644ec4be5bb5efd6c304dcf35\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T15:44:50+05:30",
+      "tasks": [
+        {
+          "id": "plinko-fixes",
+          "name": "Plinko: responsive board, 5 drops per day, leaderboard",
+          "status": "done",
+          "detail": "Made the Plinko board use the existing responsive game layout across phone, tablet and landscape sizes, added persisted account-scoped five-drop-per-local-day limits with visible remaining drops, and added focused tests for daily reset and leaderboard point recording.",
+          "instructions": "The Plinko board (lib/screens/plinko_screen.dart) overflows the screen. Make it fit all screen sizes and orientations (small phones through tablets/desktop) without clipping pegs, slots or controls. Limit play to 5 drops per day (local day reset, persisted, remaining count visible, duplicate-reward safe). Ensure Plinko points are credited to the leaderboard through the existing leaderboard/point services.",
+          "checks": [
+            {
+              "name": "Verify the Plinko board fits small, large and landscape screens",
+              "done": true
+            },
+            {
+              "name": "Verify the 5 drops per day limit and daily reset",
+              "done": true
+            },
+            {
+              "name": "Verify Plinko points reach the leaderboard",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T15:44:50+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\plinko-fixes\\c0f0c45b828c40ac9f4d3acc4acf0c44\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T16:37:44+05:30",
+      "tasks": [
+        {
+          "id": "menu-localization",
+          "name": "Localization: all menus in every language",
+          "status": "done",
+          "detail": "Localized the remaining drawer, navigation, settings, dialog, and certificate menu labels across all supported ARB locales; replaced the audited hard-coded strings and regenerated Flutter localizations.",
+          "instructions": "Audit every menu, drawer item, settings entry, dialog, bottom bar and button label in the app (including those added by earlier tasks in this batch) for hard-coded or untranslated strings. Move them to ARB resources and translate into every supported locale using the existing translation tooling with --workers 1, then regenerate localizations. Use the existing translation audit tests.",
+          "checks": [
+            {
+              "name": "Verify no hard-coded menu strings remain",
+              "done": true
+            },
+            {
+              "name": "Verify every menu key is translated in every supported locale",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T16:37:44+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\menu-localization\\7400082c0fdc41f4ae570c0905aa7921\\result.json"
+        }
+      ]
+    },
+    {
+      "archived_at": "2026-12-12T16:46:03+05:30",
+      "tasks": [
+        {
+          "id": "app-update-regression",
+          "name": "Verify the integrated update batch",
+          "status": "done",
+          "detail": "Integrated batch regressions were exercised across themes, system mode, vibration, notifications, points, games, localization, and saved data. Two tightly coupled Flutter failures were fixed: the Find Words pantry checklist now constrains and ellipsizes dense text, and the Tic-Tac-Toe regression assertion now identifies the computer mark within board cells. Physical-device vibration remains not certified by automation.",
+          "instructions": "Run combined regressions for this batch after all preceding steps: flutter analyze (no new diagnostics), relevant flutter tests and the Python runner tests. Fix tightly coupled regressions only. Report physical-device vibration honestly as not certified by automation. Do not commit or push.",
+          "checks": [
+            {
+              "name": "Run integrated update regressions",
+              "done": true
+            },
+            {
+              "name": "Run analysis and automation checks",
+              "done": true
+            }
+          ],
+          "updated_at": "2026-12-12T16:46:03+05:30",
+          "validation_receipt": "translator\\cache\\pending_tasks\\app-update-regression\\9dae59c869ba44f6a8c7472070380a48\\result.json"
+        }
+      ]
     }
   ]
 }

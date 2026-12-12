@@ -78,7 +78,7 @@ def now():
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
 def write(path, value):
@@ -173,7 +173,7 @@ def prompt_for(task, result_path):
         f"{result_path} (use an absolute path):\n"
         '{"task_id":"the exact task id","status":"done or blocked","summary":"what actually '
         'changed, or the concrete blocker","checks":["exact checklist names actually passed"],'
-        '"validation":[{"command":["absolute executable or python/flutter/dart","argument",'
+        '"validation":[{"command":["absolute executable or python/flutter/dart/node/npm","argument",'
         '"argument"]}]}\n'
         "For done, every checklist name must be listed and validation must contain meaningful "
         "noninteractive commands covering this task. The supervisor independently reruns ALL "
@@ -231,8 +231,8 @@ def receipt_checks(task, receipt):
         if (not isinstance(command, list) or len(command) < 2
                 or any(not isinstance(part, str) or not part for part in command)):
             raise ValueError("Validation must be a nonempty executable-and-arguments list")
-        if Path(command[0]).stem.lower() not in ("python", "python3", "flutter", "dart"):
-            raise ValueError("Validation must use Python, Flutter or Dart")
+        if Path(command[0]).stem.lower() not in ("python", "python3", "flutter", "dart", "node", "npm"):
+            raise ValueError("Validation must use Python, Flutter, Dart, Node or npm")
 
 
 def finish_task(task_id, status, detail, queue, evidence=None):
@@ -251,6 +251,8 @@ def finish_task(task_id, status, detail, queue, evidence=None):
         state["tasks"] = [entry for entry in state["tasks"] if entry["id"] != task_id]
         if task_id not in queue["completed"]:
             queue["completed"].append(task_id)
+        if task_id in queue["blocked"]:
+            queue["blocked"].remove(task_id)
     elif status == "blocked" and task_id not in queue["blocked"]:
         queue["blocked"].append(task_id)
     queue["active_task"] = None
@@ -260,7 +262,7 @@ def finish_task(task_id, status, detail, queue, evidence=None):
     write(QUEUE, queue)
 
 
-def run_queue(executable, timeout):
+def run_queue(executable, timeout, auto_approve=False):
     queue = read(QUEUE)
     queue.update(status="running", runner_pid=os.getpid(), updated_at=now())
     write(QUEUE, queue)
@@ -284,9 +286,13 @@ def run_queue(executable, timeout):
         directory = WORK / task_id / uuid.uuid4().hex
         directory.mkdir(parents=True)
         result_path = directory / "result.json"
+        request_path = directory / "request.txt"
+        request_path.write_text(prompt_for(task, result_path), encoding="utf-8")
         command = [
-            executable, "-p", prompt_for(task, result_path),
-            "--allow-tool=read", "--allow-tool=write", "--allow-tool=shell",
+            executable, "-p", f"Read {request_path} and complete exactly that task.",
+            *(["--allow-all-tools"] if auto_approve else [
+                "--allow-tool=read", "--allow-tool=write", "--allow-tool=shell",
+            ]),
             "--deny-tool=shell(git push)", "--deny-tool=shell(git commit)",
             "--deny-tool=shell(git reset)", "--deny-tool=shell(git clean)",
             "--no-ask-user", "--output-format=text",

@@ -1,150 +1,17 @@
 {
-  "task": "Pending app work",
-  "updated_at": "2026-11-16T12:35:27+05:30",
-  "status": "in_progress",
-  "phase": "Offline ATF is green (1,270/1,270) and analyze is clean. Remaining: Manipuri and Santali strings, real-device testing, native review, manual device/online checks and the commit.",
-  "scope": "Whole app. Old entries were archived to tools/completed_task_history.json.",
+  "task": "App update requests",
+  "batch": "app-update-requests-2026-12-12",
+  "updated_at": "2026-12-12T16:49:14+05:30",
+  "status": "done",
+  "phase": "Sequential queue finished: 12 completed, 0 blocked.",
+  "scope": "Only this update batch. Previous entries are archived, not discarded.",
   "notes": [
-    "Percentages measure completed checks, not time remaining or translation accuracy.",
-    "A green automated ATF does not certify factual correctness, translation quality or real-device and online behavior.",
-    "Older entries were removed from this live view and archived."
+    "One Copilot task at a time; completion requires independently rerun validation.",
+    "Physical-device vibration needs a real phone to confirm.",
+    "Plaintext coupon codes are written only to translator\\cache\\coupon_codes\\generated_coupon_codes.csv (git-ignored)."
   ],
-  "tasks": [
-    {
-      "id": "offline-atf-green",
-      "name": "Offline ATF: data audit, bundled-font audit and full Flutter suite",
-      "status": "done",
-      "detail": "1,270 passed, 0 failed, 0 skipped (data-and-flutter) after the lint, docs, audit-script, scratch-card and translation work.",
-      "checks": [
-        {
-          "name": "Run the full offline ATF after the Ludo, Arrow Puzzle, Jigsaw and font changes",
-          "done": true
-        },
-        {
-          "name": "Fix the notification localization cache that broke consecutive widget tests",
-          "done": true
-        },
-        {
-          "name": "Re-run the full offline ATF after lint, docs, audit and scratch-card fixes",
-          "done": true
-        }
-      ]
-    },
-    {
-      "id": "translate-new-ui-strings",
-      "name": "Translate 13 new UI strings into 30 languages",
-      "status": "in_progress",
-      "detail": "29 languages now have translations for the 7 font style descriptions, 3 Arrow Puzzle strings and 3 Jigsaw strings. Manipuri (mni) and Santali (sat) are still English placeholders because their scripts need a qualified translator.",
-      "checks": [
-        {
-          "name": "Translate the 13 new strings for 29 languages (machine-quality, needs native review)",
-          "done": true
-        },
-        {
-          "name": "Regenerate localizations and run the ATF localization and font tests",
-          "done": true
-        },
-        {
-          "name": "Translate the 13 new strings for Manipuri (Meitei Mayek) and Santali (Ol Chiki); still English placeholders",
-          "done": false
-        }
-      ]
-    },
-    {
-      "id": "device-test-new-games",
-      "name": "Test the new Jigsaw, Arrow Puzzle and Ludo on real touch devices",
-      "status": "pending",
-      "detail": "Only emulated gestures and rendered screenshots were checked. Piece dragging, snapping, tap targets and animation feel have not been verified on hardware.",
-      "checks": [
-        {
-          "name": "Jigsaw: drag, snap, group move, picture toggle, arrange, timer on a phone and a tablet",
-          "done": false
-        },
-        {
-          "name": "Arrow Puzzle: tap-to-slide, blocked shake, hearts, hint, shaped levels on a phone",
-          "done": false
-        },
-        {
-          "name": "Ludo: tap-to-roll dice, auto-move on a single legal move, editable names, centre logo, numbered pins",
-          "done": false
-        },
-        {
-          "name": "Check the 47 bundled fonts, System Default, RTL and enlarged text",
-          "done": false
-        }
-      ]
-    },
-    {
-      "id": "manual-device-online-checks",
-      "name": "Remaining manual device and online checks",
-      "status": "pending",
-      "detail": "ATF reports these as NOT RUN: DEVICE-01, 03, 04, 06 and ONLINE-01, 02.",
-      "checks": [
-        {
-          "name": "DEVICE-01 install and cold-start release builds",
-          "done": false
-        },
-        {
-          "name": "DEVICE-03 audio effects, mute and silent mode",
-          "done": false
-        },
-        {
-          "name": "DEVICE-04 notification permissions and scheduled delivery",
-          "done": false
-        },
-        {
-          "name": "DEVICE-06 PDF view, print, share and save",
-          "done": false
-        },
-        {
-          "name": "ONLINE-01 Google sign-in, Firebase rules, referrals, leaderboard",
-          "done": false
-        },
-        {
-          "name": "ONLINE-02 store rating/update links and external destinations",
-          "done": false
-        }
-      ]
-    },
-    {
-      "id": "native-review-translations",
-      "name": "Native-speaker and expert review of translated content",
-      "status": "pending",
-      "detail": "Automated checks cannot certify factual accuracy or translation quality. Dogri, Maithili, Manipuri and Santali banks in particular need qualified review (CONTENT-01).",
-      "checks": [
-        {
-          "name": "Expert review of question facts",
-          "done": false
-        },
-        {
-          "name": "Native-speaker review of translations, starting with Dogri, Maithili, Manipuri and Santali",
-          "done": false
-        },
-        {
-          "name": "Review Arrow Puzzle levels for readability and hand-solvability (CONTENT-02)",
-          "done": false
-        }
-      ]
-    },
-    {
-      "id": "review-commit-release",
-      "name": "Review, commit and push the uncommitted work",
-      "status": "pending",
-      "detail": "Nothing from the recent work is committed. Verified before commit: flutter analyze 0 issues; offline ATF 1,270 passed, 0 failed. Needs your go-ahead to commit and push; pubspec version is 1.10.4+16.",
-      "checks": [
-        {
-          "name": "Review the full diff",
-          "done": false
-        },
-        {
-          "name": "Commit in logical groups",
-          "done": false
-        },
-        {
-          "name": "Push and build the release bundle",
-          "done": false
-        }
-      ]
-    }
-  ]
+  "queue_script": "tools\\run_app_update_tasks.py",
+  "queue_state": "tools\\pending_task_queue.json",
+  "completed_history": "tools\\completed_task_history.json",
+  "tasks": []
 }

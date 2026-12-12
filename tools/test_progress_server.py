@@ -1,12 +1,16 @@
 import contextlib
 import io
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
 
-from progress_server import active_work_page, active_work_state, checklist_progress, card_translation_progress
+from progress_server import (
+    active_work_page, active_work_state, checklist_progress, card_translation_progress,
+    sequential_eta,
+)
 
 
 def task(identifier, done, total, status="in_progress"):
@@ -18,6 +22,79 @@ def task(identifier, done, total, status="in_progress"):
 
 
 class ActiveTrackerTests(unittest.TestCase):
+    def test_sequential_eta_deducts_active_time_and_excludes_blocked_external_work(self):
+        state = {"tasks": [
+            task("report-question-email", 0, 3),
+            task("signed-in-login-bonus", 0, 2, "pending"),
+            task("github-sign-in", 0, 3, "blocked"),
+        ]}
+        queue = {
+            "order": ["arrow-500-levels", "report-question-email",
+                      "signed-in-login-bonus", "github-sign-in"],
+            "completed": ["arrow-500-levels"], "blocked": ["github-sign-in"],
+            "active_task": "report-question-email", "status": "running",
+            "updated_at": "2026-12-11T09:00:00+00:00",
+        }
+        now = datetime(2026, 12, 11, 9, 5, tzinfo=timezone.utc)
+        estimate = sequential_eta(state, queue, now)
+        self.assertEqual(estimate["remaining_minutes_min"], 8)
+        self.assertEqual(estimate["remaining_minutes_max"], 22)
+        self.assertEqual(estimate["finish_earliest"], "2026-12-11T09:13:00+00:00")
+        self.assertEqual(estimate["blocked_tasks"], ["github-sign-in"])
+        self.assertEqual(estimate["completed_steps"], 1)
+        self.assertEqual(estimate["total_steps"], 4)
+        self.assertNotIn("github-sign-in", estimate["tasks"])
+        self.assertIn("cannot be estimated", estimate["scope"])
+        self.assertEqual(state["tasks"][0]["status"], "in_progress")
+
+    def test_sequential_eta_handles_overruns_pause_and_completion_honestly(self):
+        state = {"tasks": [task("signed-in-login-bonus", 0, 2)]}
+        queue = {
+            "order": ["signed-in-login-bonus"], "completed": [], "blocked": [],
+            "active_task": "signed-in-login-bonus", "status": "running",
+            "updated_at": "2026-12-11T09:00:00+00:00",
+        }
+        now = datetime(2026, 12, 11, 10, 0, tzinfo=timezone.utc)
+        estimate = sequential_eta(state, queue, now)
+        self.assertTrue(estimate["tasks"]["signed-in-login-bonus"]["over_initial_estimate"])
+        self.assertEqual(estimate["status"], "overrun")
+        self.assertIsNone(estimate["tasks"]["signed-in-login-bonus"]["remaining_minutes_max"])
+        self.assertIsNone(estimate["finish_latest"])
+        queue["status"] = "stopped_on_error"
+        paused = sequential_eta(state, queue, now)
+        self.assertEqual(paused["status"], "paused")
+        self.assertIsNone(paused["finish_latest"])
+        queue["completed"] = ["signed-in-login-bonus"]
+        finished = sequential_eta({"tasks": []}, queue, now)
+        self.assertEqual(finished["status"], "finished")
+        self.assertEqual(finished["remaining_minutes_max"], 0)
+
+    def test_eta_is_rendered_and_exposed_without_changing_persisted_queue(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "state.json"
+            state = {"task": "Features", "phase": "Running", "updated_at": "now",
+                     "queue_state": "queue.json",
+                     "tasks": [task("github-sign-in", 0, 3, "blocked"),
+                               task("signed-in-login-bonus", 0, 2, "pending")]}
+            queue = {"order": ["github-sign-in", "signed-in-login-bonus"],
+                     "mode": "sequential", "status": "ready", "blocked": ["github-sign-in"]}
+            path.write_text(json.dumps(state))
+            (root / "queue.json").write_text(json.dumps(queue))
+            page = active_work_page(path)
+            self.assertIn("Queue paused", page)
+            self.assertIn("Estimated work remaining: 3-7 minutes", page)
+            self.assertIn("Completion time unknown until the blocker is resolved", page)
+            self.assertIn("estimated_completion", active_work_state(path))
+            self.assertEqual(json.loads(path.read_text()), state)
+            self.assertEqual(json.loads((root / "queue.json").read_text()), queue)
+            queue.update(status="running", active_task="signed-in-login-bonus",
+                         updated_at="2000-01-01T00:00:00+00:00")
+            (root / "queue.json").write_text(json.dumps(queue))
+            overrun = active_work_page(path)
+            self.assertIn("overall finish is currently uncertain", overrun)
+            self.assertIn("Initial estimate exceeded; remaining duration is uncertain", overrun)
+
     def test_cli_only_view_hides_chat_and_includes_foreground_apk_progress(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

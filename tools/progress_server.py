@@ -5,7 +5,7 @@ import html
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -401,6 +401,81 @@ def jigsaw_output_directory(task, state_path):
     return directory
 
 
+TASK_MINUTES = {
+    "arrow-500-levels": (4, 8),
+    "answer-vibration": (4, 8),
+    "answer-video-animation": (4, 8),
+    "plinko-video-game": (8, 15),
+    "jigsaw-no-timer": (3, 7),
+    "remove-test-sound": (2, 4),
+    "devops-category-routing": (2, 5),
+    "configurable-quiz-timer": (5, 10),
+    "mobile-category-layout": (5, 10),
+    "report-question-email": (10, 20),
+    "signed-in-login-bonus": (3, 7),
+    "github-sign-in": (8, 16),
+    "feature-batch-regression": (8, 20),
+}
+
+
+def sequential_eta(state, queue, current_time=None):
+    current_time = current_time or datetime.now().astimezone()
+    tasks = {task["id"]: task for task in state["tasks"]}
+    order = queue["order"]
+    completed = set(queue.get("completed", [])) & set(order)
+    blocked = [
+        identifier for identifier in order
+        if identifier not in completed and (
+            identifier in queue.get("blocked", [])
+            or tasks.get(identifier, {}).get("status") == "blocked"
+        )
+    ]
+    estimates = {}
+    for identifier in order:
+        if identifier in completed or identifier in blocked:
+            continue
+        if identifier not in tasks or identifier not in TASK_MINUTES:
+            raise ValueError(f"No duration estimate is available for {identifier}")
+        low, high = TASK_MINUTES[identifier]
+        elapsed = 0
+        if identifier == queue.get("active_task"):
+            started = datetime.fromisoformat(queue["updated_at"])
+            if started.utcoffset() is None:
+                raise ValueError("The active task start time must include a timezone")
+            elapsed = max(0, (current_time - started).total_seconds() / 60)
+            low, high = max(1, low - elapsed), max(5, high - elapsed)
+        estimates[identifier] = {
+            "remaining_minutes_min": 0 if elapsed > TASK_MINUTES[identifier][1] else round(low, 1),
+            "remaining_minutes_max": None if elapsed > TASK_MINUTES[identifier][1] else round(high, 1),
+            "over_initial_estimate": elapsed > TASK_MINUTES[identifier][1],
+        }
+    overrun = any(item["over_initial_estimate"] for item in estimates.values())
+    low = sum(item["remaining_minutes_min"] for item in estimates.values())
+    high = sum(item["remaining_minutes_max"] or 0 for item in estimates.values())
+    paused = bool(estimates) and queue.get("status") != "running"
+    return {
+        "status": "paused" if paused else "overrun" if overrun else "estimated" if estimates else "finished",
+        "calculated_at": current_time.isoformat(timespec="seconds"),
+        "remaining_minutes_min": round(low, 1),
+        "remaining_minutes_max": round(high, 1),
+        "finish_earliest": None if paused or overrun or not estimates else (
+            current_time + timedelta(minutes=low)).isoformat(timespec="seconds"),
+        "finish_latest": None if paused or overrun or not estimates else (
+            current_time + timedelta(minutes=high)).isoformat(timespec="seconds"),
+        "completed_steps": len(completed),
+        "total_steps": len(order),
+        "blocked_tasks": blocked,
+        "active_step_overrun": overrun,
+        "tasks": estimates,
+        "basis": "Rough task-based ranges, including local verification; refreshed every 10 seconds. "
+                 "Active-task time is deducted. When a step overruns, its remaining duration "
+                 "and the overall finish time become unknown; only queued work is estimated. "
+                 "These are estimates, not deadlines.",
+        "scope": "Local automated queue only. Full completion of deployed email, OAuth setup "
+                 "and physical-device checks cannot be estimated without external access.",
+    }
+
+
 def active_work_state(path):
     state = alignment_work_state(path)
     if not state.get("queue_state"):
@@ -477,6 +552,12 @@ def active_work_state(path):
         state["phase"] = ". ".join(phases) + ". Output progress is separate from final acceptance."
         if any(counts["running"] or counts["waiting"] for counts in summaries.values()):
             state["status"] = "in_progress"
+    if queue.get("mode") == "sequential":
+        try:
+            state["estimated_completion"] = sequential_eta(state, queue)
+        except (ValueError, KeyError, TypeError) as error:
+            print(f"Completion estimate unavailable: {error}", file=sys.stderr)
+            state["estimated_completion"] = {"status": "unavailable", "reason": str(error)}
     return state
 
 
@@ -509,6 +590,37 @@ def active_work_page(path):
     complete = sum(done for done, total in counts.values())
     total = sum(total for done, total in counts.values())
     overall = f"{100 * complete / total:.1f}" if total else "100.0"
+    eta = state.get("estimated_completion")
+    eta_section = ""
+    if eta:
+        if eta["status"] == "unavailable":
+            eta_section = f"<h2>Estimated completion</h2><p>Unavailable: {esc(eta['reason'])}</p>"
+        else:
+            duration = f"{eta['remaining_minutes_min']:g}-{eta['remaining_minutes_max']:g} minutes"
+            if eta["status"] == "overrun":
+                forecast = (
+                    "The active step exceeded its initial estimate; overall finish is currently uncertain. "
+                    f"Estimated queued work after that step: {duration}."
+                )
+            elif eta["status"] == "paused":
+                forecast = (
+                    "Queue paused. The interrupted step's remaining duration is unknown; "
+                    f"queued work after it: {duration}. No finish time while paused."
+                    if eta["active_step_overrun"] else
+                    f"Queue paused. Estimated work after resuming: {duration}. No finish time while paused."
+                )
+            elif eta["status"] == "finished":
+                forecast = "No runnable local steps remain."
+            else:
+                first = datetime.fromisoformat(eta["finish_earliest"]).strftime("%d %b %Y %H:%M")
+                last = datetime.fromisoformat(eta["finish_latest"]).strftime("%d %b %Y %H:%M %z")
+                forecast = f"Estimated local queue finish: {first} to {last} ({duration} remaining)."
+            eta_section = (
+                f"<h2>Estimated completion</h2><p><strong>{esc(forecast)}</strong></p>"
+                f"<p>Verified steps: {eta['completed_steps']}/{eta['total_steps']}. "
+                f"Blocked steps: {len(eta['blocked_tasks'])}.</p>"
+                f"<p>{esc(eta['basis'])}</p><p>{esc(eta['scope'])}</p>"
+            )
     rows = ""
     for task in sorted(tasks, key=lambda task: numbers[task["id"]]):
         done, count = counts[task["id"]]
@@ -536,6 +648,19 @@ def active_work_page(path):
                 "aria-label='Image output files, not final acceptance'></progress>"
             )
         source_label = {"cli": "CLI", "chat": "Chat-managed"}.get(task.get("execution_source"), "Tracked work")
+        task_eta = (eta or {}).get("tasks", {}).get(task["id"])
+        estimate_label = ""
+        if task_eta:
+            if task_eta["over_initial_estimate"]:
+                estimate_label = "<p><strong>Initial estimate exceeded; remaining duration is uncertain.</strong></p>"
+            else:
+                estimate_label = (
+                    "<p><strong>Estimated work remaining: "
+                    f"{task_eta['remaining_minutes_min']:g}-{task_eta['remaining_minutes_max']:g} minutes"
+                    "</strong></p>"
+                )
+        elif eta and task["status"] == "blocked":
+            estimate_label = "<p><strong>Completion time unknown until the blocker is resolved.</strong></p>"
         rows += (
             f"<tr data-task-number='{numbers[task['id']]}'><td>{numbers[task['id']]}</td>"
             f"<td>{source_label}</td>"
@@ -543,7 +668,7 @@ def active_work_page(path):
             f"<progress value='{done}' max='{count}' "
             f"aria-label='{esc(task['name'])}: {percent} percent'></progress>"
             f"<small>{done}/{count} checks complete</small>{blocked}</td>"
-            f"<td>{esc(task['name'])}</td><td>{workspace_bar}{esc(task.get('detail', ''))}"
+            f"<td>{esc(task['name'])}</td><td>{workspace_bar}{estimate_label}{esc(task.get('detail', ''))}"
             f"<details><summary>Remaining checks</summary><ul>{checks}</ul></details></td></tr>"
         )
     notes = "".join(f"<li>{esc(note)}</li>" for note in state.get("notes", []))
@@ -562,6 +687,7 @@ progress{{display:block;width:100%;height:18px;margin:6px 0;accent-color:#2455be
 details{{margin-top:8px}}summary{{cursor:pointer}}</style>
 <main><h1>{esc(state['task'])}</h1>
 <p>{esc(state['phase'])}</p>
+{eta_section}
 {card_progress}
 <h2>Overall checklist progress: {overall}% / 100%</h2>
 <progress value="{complete if total else 1}" max="{total or 1}" aria-label="Overall checklist progress"></progress>

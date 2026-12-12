@@ -33,6 +33,8 @@ class _PlinkoScreenState extends State<PlinkoScreen>
   int _remainingDrops = PlinkoGameService.dropsPerDay;
   bool _loadingDrops = true;
   bool _dropInFlight = false;
+  late String _roundDay;
+  bool _summaryShown = false;
 
   @override
   void initState() {
@@ -48,10 +50,14 @@ class _PlinkoScreenState extends State<PlinkoScreen>
   }
 
   Future<void> _loadRemainingDrops() async {
-    final remaining = await PlinkoGameService.getRemainingDrops();
+    final now = DateTime.now();
+    _roundDay = PlinkoGameService.localDateKey(now);
+    final remaining = await PlinkoGameService.getRemainingDrops(now: now);
+    final points = await PlinkoGameService.getDailyPoints(_roundDay);
     if (!mounted) return;
     setState(() {
       _remainingDrops = remaining;
+      _total = points;
       _loadingDrops = false;
     });
   }
@@ -76,6 +82,7 @@ class _PlinkoScreenState extends State<PlinkoScreen>
           _rewardedChips.add(chip.id);
           final points = PlinkoGameService.rewardForSlot(chip.slot!);
           _total += points;
+          unawaited(PlinkoGameService.saveDailyPoints(_roundDay, _total));
           unawaited(PointService.addPoints(points, source: PointSource.game));
           unawaited(
             GameSoundService.play(
@@ -86,6 +93,24 @@ class _PlinkoScreenState extends State<PlinkoScreen>
         }
       }
     });
+    if (!_summaryShown && _remainingDrops == 0 && _chips.isNotEmpty &&
+        _rewardedChips.length == _chips.length) {
+      _summaryShown = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+        showDialog<void>(context: context, builder: (context) {
+          final text = gameL10n(context);
+          return AlertDialog(
+          title: Text(text.gameUiYouEarnedPoints(_total.toString())),
+          content: Text(text.gameUiComeBackTomorrowForAnotherRound),
+          actions: [TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(text.ok),
+          )],
+          );
+        });
+      });
+    }
   }
 
   Future<void> _drop() async {

@@ -59,6 +59,41 @@ void main() {
     expect(await PlinkoGameService.getRemainingDrops(now: tomorrow), 4);
   });
 
+  testWidgets('Plinko shows the daily total once after the final chip settles', (tester) async {
+    final today = PlinkoGameService.localDateKey();
+    await PlinkoGameService.saveDailyPoints(today, 75);
+    expect(await PlinkoGameService.getDailyPoints('another-day'), 0);
+    for (var drop = 0; drop < 3; drop++) {
+      await PlinkoGameService.consumeDrop();
+    }
+    await tester.pumpWidget(const MaterialApp(
+      locale: Locale('mr'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      home: PlinkoScreen(),
+    ));
+    await tester.pump();
+    final drop = find.byKey(const ValueKey('plinko-drop'));
+    await tester.tap(drop);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(drop);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.byType(AlertDialog), findsNothing);
+    for (var frame = 0; frame < PlinkoGameService.maxSteps + 5 && find.byType(AlertDialog).evaluate().isEmpty; frame++) {
+      await tester.pump(const Duration(milliseconds: 17));
+    }
+    final total = await PlinkoGameService.getDailyPoints(today);
+    expect(total, greaterThanOrEqualTo(75));
+    expect(find.text('तुम्ही $total गुण मिळवले!'), findsOneWidget);
+    expect(find.text('आणखी एका फेरीसाठी उद्या परत या.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('ठीक आहे'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
   test('Plinko game points are recorded in the local leaderboard', () async {
     SharedPreferences.setMockInitialValues({});
     await PointService.addPoints(100, source: PointSource.game);

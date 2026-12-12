@@ -29,6 +29,7 @@ class PlinkoGameService {
   static const dropsPerDay = 5;
   static const _dailyDropsDateKey = 'plinko_daily_drops_date';
   static const _dailyDropsCountKey = 'plinko_daily_drops_count';
+  static const _dailyPointsKey = 'plinko_daily_points';
   static const slotRewards = <int>[0, 10, 25, 50, 100, 50, 25, 10, 0];
 
   static Future<bool>? _dropOperation;
@@ -47,6 +48,18 @@ class PlinkoGameService {
         : 0;
     final remaining = dropsPerDay - count;
     return remaining < 0 ? 0 : remaining;
+  }
+
+  static Future<int> getDailyPoints(String day) async {
+    final prefs = await AccountPreferences.getInstance();
+    final saved = prefs.getString(_dailyPointsKey)?.split(':');
+    if (saved == null || saved.length != 2 || saved.first != day) return 0;
+    return int.tryParse(saved.last) ?? 0;
+  }
+
+  static Future<void> saveDailyPoints(String day, int points) async {
+    final prefs = await AccountPreferences.getInstance();
+    await prefs.setString(_dailyPointsKey, '$day:$points');
   }
 
   static Future<bool> consumeDrop({DateTime? now}) {

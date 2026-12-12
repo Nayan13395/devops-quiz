@@ -5,6 +5,8 @@ import unittest
 from unittest.mock import patch
 
 import run_pending_tasks as queue
+import run_feature_tasks as features
+import run_app_update_tasks as updates
 
 
 def task(identifier, status="pending"):
@@ -105,6 +107,101 @@ class SequentialQueueTests(unittest.TestCase):
                 "task_id": "test", "status": "done", "summary": "No proof",
                 "checks": ["Verify behavior"],
             })
+
+    def test_feature_batch_archives_all_old_entries_and_blocks_missing_videos(self):
+        result = features.prepare()
+        self.assertEqual(len(result["order"]), 13)
+        self.assertEqual(result["blocked"], ["answer-video-animation", "plinko-video-game"])
+        self.assertTrue(result["auto_approval"])
+        archived = queue.read(queue.HISTORY)["archives"][0]
+        self.assertEqual(len(archived["tasks"]), 4)
+        self.assertNotIn("old", result["order"])
+        with self.assertRaisesRegex(ValueError, "already prepared"):
+            features.prepare()
+        self.assertEqual(len(queue.read(queue.HISTORY)["archives"]), 1)
+
+    def test_app_update_batch_queues_every_request_in_order(self):
+        queue.write(queue.QUEUE, {"batch": "other", "status": "running"})
+        with self.assertRaisesRegex(ValueError, "still running"):
+            updates.prepare()
+        queue.write(queue.QUEUE, {"batch": "other", "status": "done"})
+        result = updates.prepare()
+        self.assertEqual(result["order"][0], "special-theme-category")
+        self.assertEqual(result["order"][-1], "app-update-regression")
+        self.assertLess(result["order"].index("coupon-codes"),
+                        result["order"].index("menu-localization"))
+        self.assertEqual(result["blocked"], [])
+        self.assertEqual(len(queue.read(queue.HISTORY)["archives"][0]["tasks"]), 4)
+        tasks = {item["id"]: item for item in queue.read(queue.TRACKER)["tasks"]}
+        self.assertIn("DQ-05122025", tasks["coupon-codes"]["instructions"])
+        with self.assertRaisesRegex(ValueError, "already prepared"):
+            updates.prepare()
+
+    def test_auto_approval_keeps_git_denials_and_uses_a_request_file(self):
+        features.prepare()
+        state = queue.read(queue.TRACKER)
+        for entry in state["tasks"]:
+            entry["status"] = "blocked"
+        state["tasks"][0]["status"] = "pending"
+        queue.write(queue.TRACKER, state)
+        commands = []
+
+        def execute(command, log, timeout):
+            commands.append(command)
+            request = log.parent / "request.txt"
+            self.assertIn("300 genuinely distinct", request.read_text(encoding="utf-8"))
+            queue.write(log.parent / "result.json", {
+                "task_id": "arrow-500-levels", "status": "blocked",
+                "summary": "Explicit test blocker",
+            })
+            return 0
+
+        with patch.object(queue, "execute", side_effect=execute):
+            self.assertEqual(queue.run_queue("copilot", 10, auto_approve=True), 0)
+        self.assertEqual(len(commands), 1)
+        self.assertIn("--allow-all-tools", commands[0])
+        self.assertIn("--deny-tool=shell(git push)", commands[0])
+        self.assertIn("--deny-tool=shell(git reset)", commands[0])
+        self.assertLess(len(commands[0][2]), 1000)
+
+    def test_supplied_video_references_unblock_only_the_matching_tasks(self):
+        video = self.root / "button.mp4"
+        video.write_bytes(b"fixture")
+        result = features.prepare({"answer-video-animation": video})
+        self.assertEqual(result["blocked"], ["plinko-video-game"])
+        entry = next(item for item in queue.read(queue.TRACKER)["tasks"]
+                     if item["id"] == "answer-video-animation")
+        staged = Path(entry["reference_video"])
+        self.assertTrue(staged.is_relative_to(self.root))
+        self.assertEqual(staged.read_bytes(), video.read_bytes())
+        self.assertNotEqual(staged, video)
+        self.assertEqual(entry["status"], "pending")
+
+    def test_missing_video_does_not_replace_the_existing_tracker(self):
+        before = queue.read(queue.TRACKER)
+        with self.assertRaisesRegex(ValueError, "does not exist"):
+            features.prepare({"answer-video-animation": self.root / "missing.mp4"})
+        self.assertEqual(queue.read(queue.TRACKER), before)
+
+    def test_backend_validation_commands_are_accepted(self):
+        for command in (["node", "--test", "functions"], ["npm", "--prefix", "functions", "test"]):
+            queue.receipt_checks(task("backend"), {
+                "task_id": "backend", "status": "done", "summary": "Backend tests",
+                "checks": ["Verify behavior"], "validation": [{"command": command}],
+            })
+
+    def test_reads_windows_powershell_utf8_bom_receipts(self):
+        receipt = self.root / "receipt.json"
+        receipt.write_text('{"status":"done"}', encoding="utf-8-sig")
+        self.assertEqual(queue.read(receipt), {"status": "done"})
+
+    def test_verified_recovery_clears_the_previous_blocker(self):
+        result = queue.prepare()
+        queue.finish_task("active", "blocked", "Receipt could not be read", result)
+        self.assertIn("active", result["blocked"])
+        queue.finish_task("active", "done", "Independently verified", result)
+        self.assertNotIn("active", result["blocked"])
+        self.assertIn("active", result["completed"])
 
 
 if __name__ == "__main__":
