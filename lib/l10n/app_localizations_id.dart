@@ -112,6 +112,72 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$earned dari $total sertifikat diraih';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'Raih minimal $percent% di setiap $sets set untuk mendapatkan sertifikat.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => '1 set lagi untuk membuka';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return '$count set lagi untuk membuka';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'Sertifikat Penyelesaian Kursus';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'Saya telah menyelesaikan semua $sets set kuis $category di DevOps Quiz dengan rata-rata $percent% dan meraih Sertifikat Penyelesaian Kursus!\n\nMengasah kemampuan satu tantangan demi satu tantangan. Terus belajar dan berkembang!\n\nMulai perjalanan belajarmu sendiri: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - Sertifikat DevOps Quiz';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'Pencapaian belajar $category saya';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'Berbagi tidak dapat dikonfirmasi. Anda dapat menggunakan Unduh PDF untuk menyimpan sertifikat.';
+
+  @override
+  String get certificateShareFailed => 'Tidak dapat membagikan sertifikat. Silakan coba lagi atau gunakan Unduh PDF.';
+
+  @override
+  String get certificateCertifyThat => 'Dengan ini menyatakan bahwa';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'telah berhasil menyelesaikan seluruh $sets set kuis di';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return '$category di DevOps Quiz';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return 'dengan skor rata-rata $percent%';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'Tanggal terbit';
+
+  @override
+  String get certificateIdLabel => 'ID Sertifikat';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'Pewaktu tidak dapat disimpan. Coba lagi.';
+
+  @override
+  String get quizTimerUnlock45 => 'Buka dengan 5 sertifikat, 500.000 poin, atau kupon';
+
+  @override
+  String get quizTimerUnlock60 => 'Buka dengan 10 sertifikat, 750.000 poin, atau kupon';
+
+  @override
+  String get quizTimerUnlockOff => 'Buka dengan kode kupon';
+
+  @override
+  String get masterUnlockedTitle => 'Pembukaan Master!';
+
+  @override
+  String get masterUnlockedMessage => 'Semua tema, kuis, sertifikat, pencapaian, permainan, dan opsi pewaktu kini telah terbuka.';
+
+  @override
+  String get switchToGridView => 'Beralih ke tampilan kisi';
+
+  @override
+  String get switchToListView => 'Beralih ke tampilan daftar';
+
+  @override
+  String get reportEmailDialogTitle => 'Kirim laporan via email';
+
+  @override
+  String get reportEmailNoApp => 'Tidak ada aplikasi email yang terbuka.';
+
+  @override
+  String get reportEmailTo => 'Kepada';
+
+  @override
+  String get reportEmailOpenDraft => 'Buka draf email';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'Kupon Hadiah Ironman Terbuka!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'Tukarkan kupon ini di Pengaturan -> Kode kupon.';
 
   @override
   String get notificationSettingTitle => 'Notifikasi';
@@ -562,6 +667,36 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get speedChallenge => 'Tantangan kecepatan';
+
+  @override
+  String get challengeSpeedDesc => 'Jawab 20 pertanyaan dalam 60 detik.';
+
+  @override
+  String get challengePerfectTitle => 'Tantangan Sempurna';
+
+  @override
+  String get challengePerfectDesc => 'Jawab semua 15 pertanyaan dengan benar.';
+
+  @override
+  String get challengeSurvivalDesc => 'Satu jawaban salah mengakhiri tantangan.';
+
+  @override
+  String get challengeRandomTitle => 'Tantangan Acak';
+
+  @override
+  String get challengeRandomDesc => '25 pertanyaan acak dari semua kategori.';
+
+  @override
+  String get challengeMarathonTitle => 'Maraton';
+
+  @override
+  String get challengeMarathonDesc => 'Selesaikan 100 pertanyaan.';
+
+  @override
+  String get challengeIronmanTitle => 'Tantangan Ironman';
+
+  @override
+  String get challengeIronmanDesc => 'Jawab 5 pertanyaan acak dari setiap kategori dengan benar untuk memenangkan kupon, pencapaian, dan sertifikat.';
 
   @override
   String get dailyChallenge => 'Tantangan harian';
@@ -2520,6 +2655,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => 'Selesaikan 7 Kuis Harian.';
+
+  @override
+  String get achLocIronmanTitle => 'Juara Ironman';
+
+  @override
+  String get achLocIronmanDescription => 'Jawab 5 pertanyaan acak dari setiap kategori dengan benar di Tantangan Ironman.';
 
   @override
   String get achLocDaily30Title => 'Juara Harian';

@@ -166,7 +166,13 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${_certificates.length} of $total certificates earned',
+                                AppLocalizations.of(
+                                      context,
+                                    )?.certificateEarnedSummary(
+                                      _certificates.length,
+                                      total,
+                                    ) ??
+                                    '${_certificates.length} of $total certificates earned',
                                 style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -174,10 +180,16 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                               ),
                               const SizedBox(height: 6),
                               Text(
-                                'Score at least '
-                                '${CertificateService.minimumPassingPercent}% '
-                                'in each of all ${CertificateService.setsRequired} '
-                                'sets to earn a certificate.',
+                                AppLocalizations.of(
+                                      context,
+                                    )?.certificateUnlockRule(
+                                      CertificateService.minimumPassingPercent,
+                                      CertificateService.setsRequired,
+                                    ) ??
+                                    'Score at least '
+                                        '${CertificateService.minimumPassingPercent}% '
+                                        'in each of all ${CertificateService.setsRequired} '
+                                        'sets to earn a certificate.',
                                 style: TextStyle(
                                   color: colors.onPrimaryContainer,
                                 ),
@@ -243,7 +255,9 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                           ? Colors.green
                           : colors.onSurfaceVariant,
                     ),
-                    label: Text('Set $set'),
+                    label: Text(
+                      '${AppLocalizations.of(context)?.set ?? 'Set'} $set',
+                    ),
                   ),
               ],
             ),
@@ -259,9 +273,17 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
               )
             else
               Text(
-                '${CertificateService.setsRequired - done} more '
-                '${CertificateService.setsRequired - done == 1 ? 'set' : 'sets'} '
-                'to unlock',
+                (CertificateService.setsRequired - done) == 1
+                    ? (AppLocalizations.of(
+                            context,
+                          )?.certificateOneMoreSetToUnlock ??
+                          '1 more set to unlock')
+                    : (AppLocalizations.of(
+                            context,
+                          )?.certificateMoreSetsToUnlock(
+                            CertificateService.setsRequired - done,
+                          ) ??
+                          '${CertificateService.setsRequired - done} more sets to unlock'),
                 style: TextStyle(color: colors.onSurfaceVariant),
               ),
           ],
@@ -303,15 +325,21 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
       '${widget.info.category.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')}'
       '_Course_Completion_Certificate';
 
-  String get _shareMessage =>
+  String _shareMessage(BuildContext context) =>
+      AppLocalizations.of(context)?.certificateShareText(
+        CertificateService.setsRequired,
+        widget.info.category,
+        widget.info.averagePercent,
+        ReferralService.playStoreUrl,
+      ) ??
       'I completed all ${CertificateService.setsRequired} '
-      '${widget.info.category} quiz sets on DevOps Quiz with a '
-      '${widget.info.averagePercent}% average and earned my '
-      'Course Completion Certificate!\n\n'
-      'Building my skills, one challenge at a time. '
-      'Keep learning and keep growing!\n\n'
-      'Start your own learning journey: ${ReferralService.playStoreUrl}\n\n'
-      '#DevOps #ContinuousLearning #LearningJourney';
+          '${widget.info.category} quiz sets on DevOps Quiz with a '
+          '${widget.info.averagePercent}% average and earned my '
+          'Course Completion Certificate!\n\n'
+          'Building my skills, one challenge at a time. '
+          'Keep learning and keep growing!\n\n'
+          'Start your own learning journey: ${ReferralService.playStoreUrl}\n\n'
+          '#DevOps #ContinuousLearning #LearningJourney';
 
   Future<Uint8List> _capturePng() async {
     await WidgetsBinding.instance.endOfFrame;
@@ -393,11 +421,16 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
       if (box is! RenderBox || !box.hasSize) {
         throw StateError('Share button is not available');
       }
+      final l10n = AppLocalizations.of(context);
       final result = await SharePlus.instance.share(
         ShareParams(
-          title: '${widget.info.category} - DevOps Quiz certificate',
-          subject: 'My ${widget.info.category} learning milestone',
-          text: _shareMessage,
+          title:
+              l10n?.certificateShareTitle(widget.info.category) ??
+              '${widget.info.category} - DevOps Quiz certificate',
+          subject:
+              l10n?.certificateShareSubject(widget.info.category) ??
+              'My ${widget.info.category} learning milestone',
+          text: _shareMessage(context),
           files: [XFile.fromData(bytes, mimeType: 'image/png')],
           fileNameOverrides: ['$_filename.png'],
           sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
@@ -407,9 +440,10 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
       if (!mounted) return;
       if (result.status == ShareResultStatus.unavailable) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Sharing could not be confirmed. You can use Download PDF to save the certificate.',
+              AppLocalizations.of(context)?.certificateShareUnavailable ??
+                  'Sharing could not be confirmed. You can use Download PDF to save the certificate.',
             ),
           ),
         );
@@ -418,9 +452,10 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
       debugPrint('Certificate sharing failed: $error\n$stack');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Unable to share the certificate. Please try again or use Download PDF.',
+              AppLocalizations.of(context)?.certificateShareFailed ??
+                  'Unable to share the certificate. Please try again or use Download PDF.',
             ),
           ),
         );
@@ -434,7 +469,9 @@ class _CertificateDetailScreenState extends State<CertificateDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.info.category} - Course Completion Certificate'),
+        title: Text(
+          '${widget.info.category} - ${AppLocalizations.of(context)?.certificateCourseCompletionTitle ?? 'Course Completion Certificate'}',
+        ),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

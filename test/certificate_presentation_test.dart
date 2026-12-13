@@ -2,12 +2,14 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:devops_quiz/l10n/app_localizations.dart';
 import 'package:devops_quiz/screens/certificates_screen.dart';
 import 'package:devops_quiz/services/certificate_service.dart';
 import 'package:devops_quiz/widgets/certificate_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -221,5 +223,98 @@ void main() {
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('CertificatesScreen and CertificateView render localized text', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final mr = lookupAppLocalizations(const Locale('mr'));
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('mr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: CertificatesScreen(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('🎓 ${mr.certificates}'), findsOneWidget);
+    expect(
+      find.text(mr.certificateEarnedSummary(0, 21)),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        mr.certificateUnlockRule(
+          CertificateService.minimumPassingPercent,
+          CertificateService.setsRequired,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('${mr.set} 1'), findsWidgets);
+    expect(
+      find.text(mr.certificateMoreSetsToUnlock(CertificateService.setsRequired)),
+      findsWidgets,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('mr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: FittedBox(
+            child: CertificateView(info: info, holderName: 'Asha Patil'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(mr.certificateCertifyThat), findsOneWidget);
+    expect(find.text(mr.certificateDateOfIssue), findsOneWidget);
+    expect(find.text(mr.certificateIdLabel), findsOneWidget);
+    expect(find.text('This is to certify that'), findsNothing);
+  });
+
+  test('All certificate strings are translated across all locales', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+    for (final locale in AppLocalizations.supportedLocales) {
+      if (locale.languageCode == 'en') continue;
+      final l10n = lookupAppLocalizations(locale);
+      expect(
+        l10n.certificateEarnedSummary(1, 21),
+        isNot(en.certificateEarnedSummary(1, 21)),
+        reason: '$locale earnedSummary',
+      );
+      expect(
+        l10n.certificateUnlockRule(65, 5),
+        isNot(en.certificateUnlockRule(65, 5)),
+        reason: '$locale unlockRule',
+      );
+      expect(
+        l10n.certificateCourseCompletionTitle,
+        isNot(en.certificateCourseCompletionTitle),
+        reason: '$locale courseCompletionTitle',
+      );
+      expect(
+        l10n.certificateCertifyThat,
+        isNot(en.certificateCertifyThat),
+        reason: '$locale certifyThat',
+      );
+      expect(
+        l10n.certificateDateOfIssue,
+        isNot(en.certificateDateOfIssue),
+        reason: '$locale dateOfIssue',
+      );
+      expect(
+        l10n.certificateIdLabel,
+        isNot(en.certificateIdLabel),
+        reason: '$locale idLabel',
+      );
+    }
   });
 }

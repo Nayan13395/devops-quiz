@@ -412,6 +412,10 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           firstName = l10n.accountWelcomeUser;
         }
       }
+      firstName = UserProfileService.localizeName(
+        firstName,
+        Localizations.localeOf(context),
+      );
 
       // =====================================================
       // WELCOME MESSAGE
@@ -595,10 +599,13 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   Widget _buildGreeting(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context);
     String? greeting;
     if (_socialSession &&
         UserProfileService.currentUser != null) {
-      greeting = l10n.hiUser(UserProfileService.firstName);
+      greeting = l10n.hiUser(
+        UserProfileService.localizeName(UserProfileService.firstName, locale),
+      );
     } else if (_loginType == 'guest') {
       greeting = l10n.accountWelcomeGreetingGuest;
     }
@@ -924,20 +931,6 @@ class _WelcomeScreenState extends State<WelcomeScreen>
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(
                 children: [
-                  // =============================================
-                  // APP NAME
-                  // =============================================
-                  Text(
-                    AppLocalizations.of(context)!.appName,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 30,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
                   // =============================================
                   // GREETING
                   // =============================================

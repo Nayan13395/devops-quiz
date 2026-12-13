@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../theme_provider.dart';
 import '../l10n/achievement_localizations.dart';
+import '../l10n/app_localizations.dart';
 import '../l10n/game_localizations.dart';
 import '../models/app_theme.dart';
 import '../services/point_service.dart';
@@ -18,6 +19,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
   int totalPoints = 0;
   bool loading = true;
   bool _searchOpen = false;
+  bool _isGridView = false;
   final TextEditingController _searchController = TextEditingController();
 
   @override
@@ -206,6 +208,18 @@ class _ThemeScreenState extends State<ThemeScreen> {
             ),
           ),
           IconButton(
+            key: const ValueKey('theme-view-toggle'),
+            tooltip: _isGridView
+                ? AppLocalizations.of(context)!.switchToListView
+                : AppLocalizations.of(context)!.switchToGridView,
+            onPressed: () => setState(() => _isGridView = !_isGridView),
+            icon: Icon(
+              _isGridView
+                  ? Icons.view_list_rounded
+                  : Icons.grid_view_rounded,
+            ),
+          ),
+          IconButton(
             key: const ValueKey('theme-search-toggle'),
             tooltip: _searchOpen ? 'Close theme search' : 'Search themes',
             onPressed: _toggleSearch,
@@ -322,6 +336,44 @@ class _ThemeScreenState extends State<ThemeScreen> {
                           )
                           .toList();
 
+                      Widget themeSection(List<AppThemeInfo> list) {
+                        if (!_isGridView) {
+                          return Column(
+                            children: [
+                              for (final theme in list)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: _buildThemeCard(theme, provider),
+                                ),
+                            ],
+                          );
+                        }
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            final cols = constraints.maxWidth >= 900
+                                ? 4
+                                : constraints.maxWidth >= 600
+                                ? 3
+                                : 2;
+                            return GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: cols,
+                                    crossAxisSpacing: 12,
+                                    mainAxisSpacing: 12,
+                                    mainAxisExtent: 170,
+                                  ),
+                              itemCount: list.length,
+                              itemBuilder: (_, index) =>
+                                  _buildThemeCard(list[index], provider,
+                                      compact: true),
+                            );
+                          },
+                        );
+                      }
+
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -334,12 +386,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            ...pointsThemes.map(
-                              (theme) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _buildThemeCard(theme, provider),
-                              ),
-                            ),
+                            themeSection(pointsThemes),
                           ],
                           if (specialThemes.isNotEmpty) ...[
                             const SizedBox(height: 8),
@@ -354,12 +401,7 @@ class _ThemeScreenState extends State<ThemeScreen> {
                               ),
                             ),
                             const SizedBox(height: 10),
-                            ...specialThemes.map(
-                              (theme) => Padding(
-                                padding: const EdgeInsets.only(bottom: 12),
-                                child: _buildThemeCard(theme, provider),
-                              ),
-                            ),
+                            themeSection(specialThemes),
                           ],
                         ],
                       );
@@ -420,7 +462,11 @@ class _ThemeScreenState extends State<ThemeScreen> {
     );
   }
 
-  Widget _buildThemeCard(AppThemeInfo theme, ThemeProvider provider) {
+  Widget _buildThemeCard(
+    AppThemeInfo theme,
+    ThemeProvider provider, {
+    bool compact = false,
+  }) {
     final freePeriod = themeFreePeriodText(context, theme);
     final freeUntil = AppThemes.freeUntil(theme);
     final freeNow = freeUntil != null;
@@ -478,9 +524,82 @@ class _ThemeScreenState extends State<ThemeScreen> {
           },
 
           child: Padding(
-            padding: const EdgeInsets.all(15),
+            padding: EdgeInsets.all(compact ? 12 : 15),
 
-            child: Column(
+            child: compact
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: theme.gradientColors,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              theme.emoji,
+                              style: const TextStyle(fontSize: 22),
+                            ),
+                          ),
+                          if (selected)
+                            Icon(
+                              Icons.check_circle,
+                              color: Theme.of(context).colorScheme.primary,
+                              size: 24,
+                            )
+                          else if (unlocked)
+                            const Icon(Icons.lock_open_rounded, size: 22)
+                          else
+                            const Icon(Icons.lock_rounded, size: 22),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          themeDisplayName(context, theme),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          theme.requiredPoints == 0
+                              ? 'Free'
+                              : _formatPoints(theme.requiredPoints),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                      ),
+                      if (!unlocked && theme.requiredPoints > 0) ...[
+                        const SizedBox(height: 8),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(10),
+                          child: LinearProgressIndicator(
+                            value: progress,
+                            minHeight: 5,
+                          ),
+                        ),
+                      ],
+                    ],
+                  )
+                : Column(
               children: [
                 Row(
                   children: [
@@ -494,25 +613,9 @@ class _ThemeScreenState extends State<ThemeScreen> {
 
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors:
-                              theme.type == AppThemeType.dqSpecial ||
-                                  theme.type == AppThemeType.rainbow
-                              ? const [
-                                  Color(0xFFE53935),
-                                  Color(0xFFFF9800),
-                                  Color(0xFFFDD835),
-                                  Color(0xFF43A047),
-                                  Color(0xFF039BE5),
-                                  Color(0xFF8E24AA),
-                                ]
-                              : [
-                                  theme.primaryColor,
-                                  theme.secondaryColor,
-                                  if (theme.tertiaryColor != null)
-                                    theme.tertiaryColor!,
-                                ],
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: theme.gradientColors,
                         ),
 
                         borderRadius: BorderRadius.circular(16),

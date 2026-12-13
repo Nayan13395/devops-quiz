@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_localizations.dart';
 import '../models/challenge.dart';
 import '../services/point_service.dart';
 
@@ -14,6 +15,7 @@ class ChallengeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 5,
       margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
@@ -34,7 +36,7 @@ class ChallengeCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      challenge.title,
+                      challenge.localizedTitle(l10n),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 18,
@@ -43,7 +45,7 @@ class ChallengeCard extends StatelessWidget {
 
                     const SizedBox(height: 5),
 
-                    Text(challenge.description),
+                    Text(challenge.localizedDescription(l10n)),
 
                     const SizedBox(height: 8),
 

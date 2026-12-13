@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/certificate_service.dart';
 
 /// Logical size of the certificate (A4 landscape ratio). It is scaled down
@@ -44,6 +45,7 @@ class CertificateView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     const Color gold = Color(0xFFB8860B);
     const Color navy = Color(0xFF0D2B45);
 
@@ -75,7 +77,7 @@ class CertificateView extends StatelessWidget {
                       _fit(
                         Text(
                           '${info.category.toUpperCase()} - '
-                          'COURSE COMPLETION CERTIFICATE',
+                          '${(l10n?.certificateCourseCompletionTitle ?? 'Course Completion Certificate').toUpperCase()}',
                           style: TextStyle(
                             fontSize: 34,
                             fontWeight: FontWeight.bold,
@@ -86,9 +88,10 @@ class CertificateView extends StatelessWidget {
                       ),
                       const SizedBox(height: 22),
                       _fit(
-                        const Text(
-                          'This is to certify that',
-                          style: TextStyle(fontSize: 22),
+                        Text(
+                          l10n?.certificateCertifyThat ??
+                              'This is to certify that',
+                          style: const TextStyle(fontSize: 22),
                         ),
                       ),
                       const SizedBox(height: 10),
@@ -111,15 +114,19 @@ class CertificateView extends StatelessWidget {
                       ),
                       _fit(
                         Text(
-                          'has successfully completed all '
-                          '${CertificateService.setsRequired} quiz sets in',
+                          l10n?.certificateCompletedSets(
+                                CertificateService.setsRequired,
+                              ) ??
+                              'has successfully completed all '
+                                  '${CertificateService.setsRequired} quiz sets in',
                           style: const TextStyle(fontSize: 22),
                         ),
                       ),
                       const SizedBox(height: 10),
                       _fit(
                         Text(
-                          '${info.category} on DevOps Quiz',
+                          l10n?.certificateCategoryOnApp(info.category) ??
+                              '${info.category} on DevOps Quiz',
                           style: const TextStyle(
                             fontSize: 34,
                             fontWeight: FontWeight.bold,
@@ -129,7 +136,8 @@ class CertificateView extends StatelessWidget {
                       const SizedBox(height: 10),
                       _fit(
                         Text(
-                          'with an average score of ${info.averagePercent}%',
+                          l10n?.certificateAverageScore(info.averagePercent) ??
+                              'with an average score of ${info.averagePercent}%',
                           style: const TextStyle(fontSize: 22),
                         ),
                       ),
@@ -151,9 +159,10 @@ class CertificateView extends StatelessWidget {
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    const Text(
-                                      'Date of issue',
-                                      style: TextStyle(fontSize: 14),
+                                    Text(
+                                      l10n?.certificateDateOfIssue ??
+                                          'Date of issue',
+                                      style: const TextStyle(fontSize: 14),
                                     ),
                                   ],
                                 ),
@@ -172,9 +181,10 @@ class CertificateView extends StatelessWidget {
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                    const Text(
-                                      'Certificate ID',
-                                      style: TextStyle(fontSize: 14),
+                                    Text(
+                                      l10n?.certificateIdLabel ??
+                                          'Certificate ID',
+                                      style: const TextStyle(fontSize: 14),
                                     ),
                                   ],
                                 ),

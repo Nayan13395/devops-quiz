@@ -46,6 +46,15 @@ class ChallengeService {
         reward: 3000,
         questionCount: 100,
       ),
+      Challenge(
+        id: "ironman",
+        title: "Ironman Challenge",
+        description:
+            "Answer 5 random questions from every category correctly to win a coupon, achievement, and certificate.",
+        icon: Icons.shield_rounded,
+        reward: 5000,
+        questionCount: 105,
+      ),
     ];
   }
 }

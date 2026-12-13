@@ -12,10 +12,12 @@ import '../l10n/achievement_localizations.dart';
 import '../widgets/sound_settings.dart';
 import '../widgets/vibration_settings.dart';
 import '../widgets/notification_settings.dart';
+import '../services/certificate_service.dart';
 import '../services/font_service.dart';
 import '../services/github_auth_service.dart';
 import '../services/google_auth_service.dart';
 import '../services/notification_service.dart';
+import '../services/point_service.dart';
 import '../services/quiz_timer_service.dart';
 import '../services/user_profile_service.dart';
 import '../services/user_session_service.dart';
@@ -479,6 +481,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     final result = await EntitlementService.redeem(code);
     if (!mounted) return;
+    if (result == CouponRedeemResult.success) {
+      PointService.changes.value++;
+    }
     final message = switch (result) {
       CouponRedeemResult.success => l10n.couponRedeemed,
       CouponRedeemResult.invalid => l10n.couponInvalid,
@@ -555,7 +560,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     isGuest
                         ? localizations.accountWelcomeGuest
                         : (_userName.isNotEmpty && _userName != 'User'
-                              ? _userName
+                              ? UserProfileService.localizeName(
+                                  _userName,
+                                  Localizations.localeOf(context),
+                                )
                               : localizations.accountWelcomeUser),
                     style: const TextStyle(
                       fontSize: 22,
@@ -904,6 +912,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _showQuizTimerDialog() async {
     int selected = _quizTimerSeconds;
     final localizations = AppLocalizations.of(context)!;
+    final totalPoints = await PointService.getTotalPoints();
+    final certificateCount = await CertificateService.certificateCount();
+    if (!mounted) return;
+
+    String? unlockHint(int seconds) {
+      if (seconds == QuizTimerService.disabled) {
+        return localizations.quizTimerUnlockOff;
+      }
+      if (seconds == 45) return localizations.quizTimerUnlock45;
+      if (seconds == 60) return localizations.quizTimerUnlock60;
+      return null;
+    }
 
     await showDialog<void>(
       context: context,
@@ -917,7 +937,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 child: RadioGroup<int>(
                   groupValue: selected,
                   onChanged: (value) {
-                    if (value != null) {
+                    if (value != null &&
+                        QuizTimerService.isChoiceUnlockedWith(
+                          seconds: value,
+                          totalPoints: totalPoints,
+                          certificateCount: certificateCount,
+                        )) {
                       setDialogState(() => selected = value);
                     }
                   },
@@ -925,15 +950,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     shrinkWrap: true,
                     children: [
                       for (final seconds in QuizTimerService.choices)
-                        RadioListTile<int>(
-                          value: seconds,
-                          title: Text(
-                            seconds == QuizTimerService.disabled
-                                ? localizations.quizTimerOff
-                                : localizations.gameUiSeconds(
-                                    seconds.toString(),
-                                  ),
-                          ),
+                        Builder(
+                          builder: (context) {
+                            final unlocked =
+                                QuizTimerService.isChoiceUnlockedWith(
+                                  seconds: seconds,
+                                  totalPoints: totalPoints,
+                                  certificateCount: certificateCount,
+                                );
+                            final hint = unlocked ? null : unlockHint(seconds);
+                            return RadioListTile<int>(
+                              value: seconds,
+                              enabled: unlocked,
+                              secondary: unlocked
+                                  ? null
+                                  : const Icon(Icons.lock_outline),
+                              title: Text(
+                                seconds == QuizTimerService.disabled
+                                    ? localizations.quizTimerOff
+                                    : localizations.gameUiSeconds(
+                                        seconds.toString(),
+                                      ),
+                              ),
+                              subtitle: hint == null ? null : Text(hint),
+                            );
+                          },
                         ),
                     ],
                   ),

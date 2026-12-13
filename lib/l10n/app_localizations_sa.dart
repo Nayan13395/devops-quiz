@@ -112,6 +112,72 @@ class AppLocalizationsSa extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total मध्ये $earned प्रमाणपत्राणि अर्जितानि';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'प्रमाणपत्रं प्राप्तुं सर्वेषु $sets समुच्चयेषु प्रत्येकस्मिन् न्यूनातिन्यूनं $percent% अङ्कान् प्राप्नुत।';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'उद्घाटनाय १ अधिकः समुच्चयः अवशिष्टः';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'उद्घाटनाय $count अधिकाः समुच्चयाः अवशिष्टाः';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'पाठ्यक्रमसमाप्तिप्रमाणपत्रम्';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'मया DevOps Quiz मध्ये $category इत्यस्य सर्वे $sets प्रश्नसमुच्चयाः $percent% माध्यमानेन समाप्ताः तथा च मम पाठ्यक्रमसमाप्तिप्रमाणपत्रम् अर्जितम्!\n\nएकैकया स्पर्धया कौशलं वर्धयामि। पठत वर्धध्वं च!\n\nस्वकीयाम् अध्ययनयात्राम् आरभताम्: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz प्रमाणपत्रम्';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'मम $category अध्ययनसिद्धी';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'विभाजनं निश्चितं कर्तुं न शक्यते स्म। प्रमाणपत्रं रक्षितुं PDF अवरोपयतु इति उपयुज्यताम्।';
+
+  @override
+  String get certificateShareFailed => 'प्रमाणपत्रं विभाजयितुं न शक्यते। कृपया पुनः प्रयतताम् अथवा PDF अवरोपयतु इति उपयुज्यताम्।';
+
+  @override
+  String get certificateCertifyThat => 'एतेन प्रमाणितं भवति यत्';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'सर्वे $sets प्रश्नसमुच्चयाः सफलतापूर्वकं समापिताः';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz मध्ये $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '$percent% माध्यमानाङ्कैः सह';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'प्रदानदिनाङ्कः';
+
+  @override
+  String get certificateIdLabel => 'प्रमाणपत्रसङ्केतः';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'कालमापकं सञ्चेतुं न शक्यते। पुनः प्रयतताम्।';
+
+  @override
+  String get quizTimerUnlock45 => '५ प्रमाणपत्रैः, ५,००,००० अङ्कैः वा कूपनेन उद्घाटयतु';
+
+  @override
+  String get quizTimerUnlock60 => '१० प्रमाणपत्रैः, ७,५०,००० अङ्कैः वा कूपनेन उद्घाटयतु';
+
+  @override
+  String get quizTimerUnlockOff => 'कूपनसङ्केतेन उद्घाटयतु';
+
+  @override
+  String get masterUnlockedTitle => 'सम्पूर्णोद्घाटनम्!';
+
+  @override
+  String get masterUnlockedMessage => 'सर्वाणि रूपकाणि, प्रश्नोत्तराणि, प्रमाणपत्राणि, उपलब्धयः, क्रीडाः कालमापकविकल्पाश्च अधुना उद्घाटिताः।';
+
+  @override
+  String get switchToGridView => 'जालदृश्यं प्रति परिवर्तयतु';
+
+  @override
+  String get switchToListView => 'सूचीदृश्यं प्रति परिवर्तयतु';
+
+  @override
+  String get reportEmailDialogTitle => 'ईमेलद्वारा प्रतिवेदनं प्रेषयतु';
+
+  @override
+  String get reportEmailNoApp => 'कोऽपि ईमेल-अनुप्रयोगः नोद्घाटितः।';
+
+  @override
+  String get reportEmailTo => 'प्रति';
+
+  @override
+  String get reportEmailOpenDraft => 'ईमेल-प्रारूपम् उद्घाटयतु';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'लोहपुरुषपुरस्कारकूपनम् उद्घाटितम्!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'एतत् कूपनं विन्यासः -> कूपनसङ्केतः इत्यत्र उपयुज्यताम्।';
 
   @override
   String get notificationSettingTitle => 'सूचनाः';
@@ -562,6 +667,36 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get speedChallenge => 'वेगाह्वानम्';
+
+  @override
+  String get challengeSpeedDesc => '६० निमेषेषु २० प्रश्नानाम् उत्तराणि ददातु।';
+
+  @override
+  String get challengePerfectTitle => 'पूर्णस्पर्धा';
+
+  @override
+  String get challengePerfectDesc => 'सर्वेषां १५ प्रश्नानां सम्यक् उत्तराणि ददातु।';
+
+  @override
+  String get challengeSurvivalDesc => 'एकम् अशुद्धम् उत्तरं स्पर्धां समापयति।';
+
+  @override
+  String get challengeRandomTitle => 'यादृच्छिकस्पर्धा';
+
+  @override
+  String get challengeRandomDesc => 'सर्वेभ्यः विभागेभ्यः २५ यादृच्छिकाः प्रश्नाः।';
+
+  @override
+  String get challengeMarathonTitle => 'दीर्घधावनम्';
+
+  @override
+  String get challengeMarathonDesc => '१०० प्रश्नान् समापयतु।';
+
+  @override
+  String get challengeIronmanTitle => 'लोहपुरुषस्पर्धा';
+
+  @override
+  String get challengeIronmanDesc => 'कूपनम्, उपलब्धिम्, प्रमाणपत्रं च जेतुं प्रत्येकस्मात् विभागात् ५ यादृच्छिकानां प्रश्नानां सम्यक् उत्तराणि ददातु।';
 
   @override
   String get dailyChallenge => 'दैनिकाह्वानम्';
@@ -2520,6 +2655,12 @@ class AppLocalizationsSa extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 दैनिकीः प्रश्नोत्तरीः पूर्णाः करोतु।';
+
+  @override
+  String get achLocIronmanTitle => 'लोहपुरुषविजेता';
+
+  @override
+  String get achLocIronmanDescription => 'लोहपुरुषस्पर्धायां प्रत्येकस्मात् विभागात् ५ यादृच्छिकानां प्रश्नानां सम्यक् उत्तराणि ददातु।';
 
   @override
   String get achLocDaily30Title => 'दैनिक-विजेता';

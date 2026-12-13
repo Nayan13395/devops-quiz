@@ -112,6 +112,72 @@ class AppLocalizationsTa extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total இல் $earned சான்றிதழ்கள் பெறப்பட்டன';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'சான்றிதழ் பெற அனைத்து $sets தொகுப்புகளிலும் குறைந்தபட்சம் $percent% மதிப்பெண் பெறுங்கள்.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'திறக்க இன்னும் 1 தொகுப்பு உள்ளது';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'திறக்க இன்னும் $count தொகுப்புகள் உள்ளன';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'பாடநெறி நிறைவுச் சான்றிதழ்';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'DevOps Quiz இல் $category இன் அனைத்து $sets வினாத் தொகுப்புகளையும் சராசரியாக $percent% மதிப்பெண்ணுடன் முடித்து எனது பாடநெறி நிறைவுச் சான்றிதழைப் பெற்றேன்!\n\nஒவ்வொரு சவாலாக என் திறன்களை வளர்த்து வருகிறேன். தொடர்ந்து கற்று வளருங்கள்!\n\nஉங்கள் கற்றல் பயணத்தைத் தொடங்குங்கள்: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz சான்றிதழ்';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'எனது $category கற்றல் மைல்கல்';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'பகிர்வதை உறுதிப்படுத்த முடியவில்லை. சான்றிதழைச் சேமிக்க PDF பதிவிறக்கம் என்பதைப் பயன்படுத்தலாம்.';
+
+  @override
+  String get certificateShareFailed => 'சான்றிதழைப் பகிர முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது PDF பதிவிறக்கம் என்பதைப் பயன்படுத்தவும்.';
+
+  @override
+  String get certificateCertifyThat => 'இதன் மூலம் சான்றளிக்கப்படுவது யாதெனில்';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'அனைத்து $sets வினாத் தொகுப்புகளையும் வெற்றிகரமாக முடித்துள்ளார்';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz இல் $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return 'சராசரியாக $percent% மதிப்பெண்ணுடன்';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'வழங்கப்பட்ட தேதி';
+
+  @override
+  String get certificateIdLabel => 'சான்றிதழ் ID';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'நேர அமைப்பைச் சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.';
+
+  @override
+  String get quizTimerUnlock45 => '5 சான்றிதழ்கள், 5,00,000 புள்ளிகள் அல்லது கூப்பன் மூலம் திறக்கவும்';
+
+  @override
+  String get quizTimerUnlock60 => '10 சான்றிதழ்கள், 7,50,000 புள்ளிகள் அல்லது கூப்பன் மூலம் திறக்கவும்';
+
+  @override
+  String get quizTimerUnlockOff => 'கூப்பன் குறியீட்டால் திறக்கவும்';
+
+  @override
+  String get masterUnlockedTitle => 'மாஸ்டர் திறப்பு!';
+
+  @override
+  String get masterUnlockedMessage => 'அனைத்து தீம்கள், வினாடி வினாக்கள், சான்றிதழ்கள், சாதனைகள், விளையாட்டுகள் மற்றும் நேர விருப்பங்கள் இப்போது திறக்கப்பட்டுள்ளன.';
+
+  @override
+  String get switchToGridView => 'கட்டம் காட்சிக்கு மாற்று';
+
+  @override
+  String get switchToListView => 'பட்டியல் காட்சிக்கு மாற்று';
+
+  @override
+  String get reportEmailDialogTitle => 'மின்னஞ்சல் மூலம் புகாரை அனுப்பு';
+
+  @override
+  String get reportEmailNoApp => 'மின்னஞ்சல் செயலி திறக்கப்படவில்லை.';
+
+  @override
+  String get reportEmailTo => 'பெறுநர்';
+
+  @override
+  String get reportEmailOpenDraft => 'மின்னஞ்சல் வரைவைத் திற';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'அயர்ன்மேன் பரிசு கூப்பன் திறக்கப்பட்டது!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'அமைப்புகள் -> கூப்பன் குறியீட்டில் இந்தக் கூப்பனைப் பயன்படுத்தவும்.';
 
   @override
   String get notificationSettingTitle => 'அறிவிப்புகள்';
@@ -562,6 +667,36 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get speedChallenge => 'வேகச் சவால்';
+
+  @override
+  String get challengeSpeedDesc => '60 வினாடிகளில் 20 கேள்விகளுக்கு பதிலளிக்கவும்.';
+
+  @override
+  String get challengePerfectTitle => 'சரியான சவால்';
+
+  @override
+  String get challengePerfectDesc => 'அனைத்து 15 கேள்விகளுக்கும் சரியாக பதிலளிக்கவும்.';
+
+  @override
+  String get challengeSurvivalDesc => 'ஒரு தவறான பதில் சவாலை முடிக்கும்.';
+
+  @override
+  String get challengeRandomTitle => 'சீரற்ற சவால்';
+
+  @override
+  String get challengeRandomDesc => 'அனைத்து வகைகளிலிருந்தும் 25 சீரற்ற கேள்விகள்.';
+
+  @override
+  String get challengeMarathonTitle => 'மராத்தான்';
+
+  @override
+  String get challengeMarathonDesc => '100 கேள்விகளை முடிக்கவும்.';
+
+  @override
+  String get challengeIronmanTitle => 'அயர்ன்மேன் சவால்';
+
+  @override
+  String get challengeIronmanDesc => 'கூப்பன், சாதனை மற்றும் சான்றிதழ் பெற ஒவ்வொரு வகையிலிருந்தும் 5 சீரற்ற கேள்விகளுக்கு சரியாகப் பதிலளிக்கவும்.';
 
   @override
   String get dailyChallenge => 'தினசரி சவால்';
@@ -2520,6 +2655,12 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 தினசரி வினாடி வினாக்களை முடிக்கவும்.';
+
+  @override
+  String get achLocIronmanTitle => 'அயர்ன்மேன் சாம்பியன்';
+
+  @override
+  String get achLocIronmanDescription => 'அயர்ன்மேன் சவாலில் ஒவ்வொரு வகையிலிருந்தும் 5 சீரற்ற கேள்விகளுக்கு சரியாகப் பதிலளிக்கவும்.';
 
   @override
   String get achLocDaily30Title => 'தினசரி சாம்பியன்';

@@ -58,6 +58,10 @@ import 'game_localizations.dart';
     'daily_1' => (l10n.achLocDaily1Title, l10n.achLocDaily1Description),
     'daily_7' => (l10n.achLocDaily7Title, l10n.achLocDaily7Description),
     'daily_30' => (l10n.achLocDaily30Title, l10n.achLocDaily30Description),
+    'ironman_champion' => (
+      l10n.achLocIronmanTitle,
+      l10n.achLocIronmanDescription,
+    ),
     'sets_5' => (l10n.achLocSets5Title, l10n.achLocSets5Description),
     'sets_25' => (l10n.achLocSets25Title, l10n.achLocSets25Description),
     'sets_50' => (l10n.achLocSets50Title, l10n.achLocSets50Description),

@@ -329,6 +329,102 @@ abstract class AppLocalizations {
   /// **'Unable to create PDF: {error}'**
   String certificateUnableCreatePDF(String error);
 
+  /// No description provided for @certificateEarnedSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{earned} of {total} certificates earned'**
+  String certificateEarnedSummary(int earned, int total);
+
+  /// No description provided for @certificateUnlockRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Score at least {percent}% in each of all {sets} sets to earn a certificate.'**
+  String certificateUnlockRule(int percent, int sets);
+
+  /// No description provided for @certificateOneMoreSetToUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'1 more set to unlock'**
+  String get certificateOneMoreSetToUnlock;
+
+  /// No description provided for @certificateMoreSetsToUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} more sets to unlock'**
+  String certificateMoreSetsToUnlock(int count);
+
+  /// No description provided for @certificateCourseCompletionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course Completion Certificate'**
+  String get certificateCourseCompletionTitle;
+
+  /// No description provided for @certificateShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'I completed all {sets} {category} quiz sets on DevOps Quiz with a {percent}% average and earned my Course Completion Certificate!\n\nBuilding my skills, one challenge at a time. Keep learning and keep growing!\n\nStart your own learning journey: {url}\n\n#DevOps #ContinuousLearning #LearningJourney'**
+  String certificateShareText(int sets, String category, int percent, String url);
+
+  /// No description provided for @certificateShareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} - DevOps Quiz certificate'**
+  String certificateShareTitle(String category);
+
+  /// No description provided for @certificateShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'My {category} learning milestone'**
+  String certificateShareSubject(String category);
+
+  /// No description provided for @certificateShareUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing could not be confirmed. You can use Download PDF to save the certificate.'**
+  String get certificateShareUnavailable;
+
+  /// No description provided for @certificateShareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to share the certificate. Please try again or use Download PDF.'**
+  String get certificateShareFailed;
+
+  /// No description provided for @certificateCertifyThat.
+  ///
+  /// In en, this message translates to:
+  /// **'This is to certify that'**
+  String get certificateCertifyThat;
+
+  /// No description provided for @certificateCompletedSets.
+  ///
+  /// In en, this message translates to:
+  /// **'has successfully completed all {sets} quiz sets in'**
+  String certificateCompletedSets(int sets);
+
+  /// No description provided for @certificateCategoryOnApp.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} on DevOps Quiz'**
+  String certificateCategoryOnApp(String category);
+
+  /// No description provided for @certificateAverageScore.
+  ///
+  /// In en, this message translates to:
+  /// **'with an average score of {percent}%'**
+  String certificateAverageScore(int percent);
+
+  /// No description provided for @certificateDateOfIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of issue'**
+  String get certificateDateOfIssue;
+
+  /// No description provided for @certificateIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate ID'**
+  String get certificateIdLabel;
+
   /// No description provided for @accountWelcomeContinueGitHub.
   ///
   /// In en, this message translates to:
@@ -376,6 +472,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to save quiz timer. Please try again.'**
   String get quizTimerSaveFailed;
+
+  /// No description provided for @quizTimerUnlock45.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with 5 certificates, 500,000 points, or coupon'**
+  String get quizTimerUnlock45;
+
+  /// No description provided for @quizTimerUnlock60.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with 10 certificates, 750,000 points, or coupon'**
+  String get quizTimerUnlock60;
+
+  /// No description provided for @quizTimerUnlockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock with coupon code'**
+  String get quizTimerUnlockOff;
+
+  /// No description provided for @masterUnlockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Master Unlock!'**
+  String get masterUnlockedTitle;
+
+  /// No description provided for @masterUnlockedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'All themes, quizzes, certificates, achievements, games, and timer options are now unlocked.'**
+  String get masterUnlockedMessage;
+
+  /// No description provided for @switchToGridView.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to grid view'**
+  String get switchToGridView;
+
+  /// No description provided for @switchToListView.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to list view'**
+  String get switchToListView;
+
+  /// No description provided for @reportEmailDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report by email'**
+  String get reportEmailDialogTitle;
+
+  /// No description provided for @reportEmailNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No email app opened.'**
+  String get reportEmailNoApp;
+
+  /// No description provided for @reportEmailTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get reportEmailTo;
+
+  /// No description provided for @reportEmailOpenDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Open email draft'**
+  String get reportEmailOpenDraft;
+
+  /// No description provided for @ironmanCouponEarnedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ironman Reward Coupon Unlocked!'**
+  String get ironmanCouponEarnedTitle;
+
+  /// No description provided for @ironmanCouponEarnedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Redeem this coupon in Settings -> Coupon code.'**
+  String get ironmanCouponEarnedHint;
 
   /// No description provided for @notificationSettingTitle.
   ///
@@ -1216,6 +1390,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speed Challenge'**
   String get speedChallenge;
+
+  /// No description provided for @challengeSpeedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer 20 questions in 60 seconds.'**
+  String get challengeSpeedDesc;
+
+  /// No description provided for @challengePerfectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Perfect Challenge'**
+  String get challengePerfectTitle;
+
+  /// No description provided for @challengePerfectDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer all 15 questions correctly.'**
+  String get challengePerfectDesc;
+
+  /// No description provided for @challengeSurvivalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'One wrong answer ends the challenge.'**
+  String get challengeSurvivalDesc;
+
+  /// No description provided for @challengeRandomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Random Challenge'**
+  String get challengeRandomTitle;
+
+  /// No description provided for @challengeRandomDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'25 random questions from all categories.'**
+  String get challengeRandomDesc;
+
+  /// No description provided for @challengeMarathonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Marathon'**
+  String get challengeMarathonTitle;
+
+  /// No description provided for @challengeMarathonDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete 100 questions.'**
+  String get challengeMarathonDesc;
+
+  /// No description provided for @challengeIronmanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ironman Challenge'**
+  String get challengeIronmanTitle;
+
+  /// No description provided for @challengeIronmanDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer 5 random questions from every category correctly to win a coupon, achievement, and certificate.'**
+  String get challengeIronmanDesc;
 
   /// No description provided for @dailyChallenge.
   ///
@@ -4732,6 +4966,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Complete 7 Daily Quizzes.'**
   String get achLocDaily7Description;
+
+  /// No description provided for @achLocIronmanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ironman Champion'**
+  String get achLocIronmanTitle;
+
+  /// No description provided for @achLocIronmanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer 5 random questions from every category correctly in Ironman Challenge.'**
+  String get achLocIronmanDescription;
 
   /// No description provided for @achLocDaily30Title.
   ///

@@ -1,3 +1,4 @@
+import '../l10n/app_localizations.dart';
 import '../l10n/game_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -35,6 +36,7 @@ class GamesScreen extends StatefulWidget {
 class _GamesScreenState extends State<GamesScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  bool? _gridOverride;
 
   List<(String, String)> get _searchableGames => [
     (
@@ -148,9 +150,28 @@ class _GamesScreenState extends State<GamesScreen> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final bool isWide = MediaQuery.sizeOf(context).width >= 520;
+    final bool isGridView = _gridOverride ?? isWide;
 
     return Scaffold(
-      appBar: AppBar(title: Text(gameL10n(context).gameUiGames)),
+      appBar: AppBar(
+        title: Text(gameL10n(context).gameUiGames),
+        actions: [
+          IconButton(
+            key: const ValueKey('games-view-toggle'),
+            tooltip: isGridView
+                ? l10n.switchToListView
+                : l10n.switchToGridView,
+            onPressed: () => setState(() => _gridOverride = !isGridView),
+            icon: Icon(
+              isGridView
+                  ? Icons.view_list_rounded
+                  : Icons.grid_view_rounded,
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -160,12 +181,14 @@ class _GamesScreenState extends State<GamesScreen> {
 
             int columnCount = 1;
 
-            if (constraints.maxWidth >= 1000) {
-              columnCount = 4;
-            } else if (constraints.maxWidth >= 700) {
-              columnCount = 3;
-            } else if (constraints.maxWidth >= 520) {
-              columnCount = 2;
+            if (isGridView) {
+              if (constraints.maxWidth >= 1000) {
+                columnCount = 4;
+              } else if (constraints.maxWidth >= 700) {
+                columnCount = 3;
+              } else {
+                columnCount = 2;
+              }
             }
 
             // ===============================================

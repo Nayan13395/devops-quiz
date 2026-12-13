@@ -33,7 +33,9 @@ class _InstructionScreenState extends State<InstructionScreen> {
     return Scaffold(
       drawer: const AppDrawer(),
       appBar: AppBar(
-        title: Text("${widget.category} - Set ${widget.setNumber}"),
+        title: Text(
+          "${widget.category} - ${AppLocalizations.of(context)!.set} ${widget.setNumber}",
+        ),
       ),
       body: SafeArea(
         child: LayoutBuilder(

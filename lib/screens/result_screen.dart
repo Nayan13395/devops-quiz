@@ -29,6 +29,9 @@ class ResultScreen extends StatelessWidget {
   /// Set when this quiz completed the last missing set of a category.
   final CertificateInfo? newCertificate;
 
+  /// Set when completing Ironman Challenge with 100% accuracy.
+  final String? earnedCouponCode;
+
   const ResultScreen({
     super.key,
     required this.score,
@@ -41,6 +44,7 @@ class ResultScreen extends StatelessWidget {
     required this.displayedOptions,
     required this.timedOutQuestions,
     this.newCertificate,
+    this.earnedCouponCode,
   });
 
   // =========================================================
@@ -531,8 +535,46 @@ class ResultScreen extends StatelessWidget {
 
                           Text(
                             _isGoogleUser
-                                ? 'Great work, $_firstName! Come back tomorrow for a new challenge!'
+                                ? 'Great work, ${UserProfileService.localizeName(_firstName, Localizations.localeOf(context))}! Come back tomorrow for a new challenge!'
                                 : 'Come back tomorrow for a new challenge!',
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+
+                  if (earnedCouponCode != null) ...[
+                    const SizedBox(height: 18),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: colorScheme.tertiaryContainer,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.ironmanCouponEarnedTitle,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SelectableText(
+                            earnedCouponCode!,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            AppLocalizations.of(context)!.ironmanCouponEarnedHint,
                             textAlign: TextAlign.center,
                           ),
                         ],

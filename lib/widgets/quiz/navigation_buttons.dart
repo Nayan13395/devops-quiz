@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 
 class NavigationButtons extends StatelessWidget {
   final bool canGoBack;
@@ -16,17 +17,21 @@ class NavigationButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
           child: ElevatedButton.icon(
             onPressed: canGoBack ? onBack : null,
             icon: const Icon(Icons.arrow_back),
-            label: const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12),
+            label: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                "Back",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                l10n.back,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             style: ElevatedButton.styleFrom(
@@ -49,7 +54,7 @@ class NavigationButtons extends StatelessWidget {
             label: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
-                isLastQuestion ? "Submit" : "Next",
+                isLastQuestion ? l10n.submit : l10n.next,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,

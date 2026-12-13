@@ -112,6 +112,72 @@ class AppLocalizationsPa extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total ਵਿੱਚੋਂ $earned ਸਰਟੀਫਿਕੇਟ ਹਾਸਲ ਕੀਤੇ';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'ਸਰਟੀਫਿਕੇਟ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਸਾਰੇ $sets ਸੈੱਟਾਂ ਵਿੱਚੋਂ ਹਰੇਕ ਵਿੱਚ ਘੱਟੋ-ਘੱਟ $percent% ਅੰਕ ਪ੍ਰਾਪਤ ਕਰੋ।';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'ਅਨਲੌਕ ਕਰਨ ਲਈ 1 ਹੋਰ ਸੈੱਟ ਬਾਕੀ';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'ਅਨਲੌਕ ਕਰਨ ਲਈ $count ਹੋਰ ਸੈੱਟ ਬਾਕੀ';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'ਕੋਰਸ ਮੁਕੰਮਲ ਹੋਣ ਦਾ ਸਰਟੀਫਿਕੇਟ';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'ਮੈਂ DevOps Quiz ਉੱਤੇ $category ਦੇ ਸਾਰੇ $sets ਕੁਇਜ਼ ਸੈੱਟ $percent% ਔਸਤ ਨਾਲ ਪੂਰੇ ਕੀਤੇ ਅਤੇ ਆਪਣਾ ਕੋਰਸ ਮੁਕੰਮਲ ਹੋਣ ਦਾ ਸਰਟੀਫਿਕੇਟ ਹਾਸਲ ਕੀਤਾ!\n\nਇੱਕ-ਇੱਕ ਚੁਣੌਤੀ ਨਾਲ ਆਪਣੇ ਹੁਨਰ ਨਿਖਾਰ ਰਿਹਾ ਹਾਂ। ਸਿੱਖਦੇ ਰਹੋ ਤੇ ਅੱਗੇ ਵਧਦੇ ਰਹੋ!\n\nਆਪਣਾ ਸਿੱਖਣ ਦਾ ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰੋ: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz ਸਰਟੀਫਿਕੇਟ';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'ਮੇਰਾ $category ਸਿੱਖਣ ਦਾ ਮੀਲ-ਪੱਥਰ';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'ਸਾਂਝਾ ਕਰਨ ਦੀ ਪੁਸ਼ਟੀ ਨਹੀਂ ਹੋ ਸਕੀ। ਸਰਟੀਫਿਕੇਟ ਸੁਰੱਖਿਅਤ ਕਰਨ ਲਈ ਤੁਸੀਂ PDF ਡਾਊਨਲੋਡ ਕਰੋ ਵਰਤ ਸਕਦੇ ਹੋ।';
+
+  @override
+  String get certificateShareFailed => 'ਸਰਟੀਫਿਕੇਟ ਸਾਂਝਾ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ PDF ਡਾਊਨਲੋਡ ਕਰੋ ਵਰਤੋ।';
+
+  @override
+  String get certificateCertifyThat => 'ਇਸ ਰਾਹੀਂ ਤਸਦੀਕ ਕੀਤਾ ਜਾਂਦਾ ਹੈ ਕਿ';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'ਸਾਰੇ $sets ਕੁਇਜ਼ ਸੈੱਟ ਸਫਲਤਾਪੂਰਵਕ ਪੂਰੇ ਕੀਤੇ ਹਨ';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz ਉੱਤੇ $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '$percent% ਔਸਤ ਅੰਕਾਂ ਨਾਲ';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'ਜਾਰੀ ਕਰਨ ਦੀ ਮਿਤੀ';
+
+  @override
+  String get certificateIdLabel => 'ਸਰਟੀਫਿਕੇਟ ID';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'ਟਾਈਮਰ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+
+  @override
+  String get quizTimerUnlock45 => '5 ਸਰਟੀਫਿਕੇਟ, 5,00,000 ਅੰਕ ਜਾਂ ਕੂਪਨ ਨਾਲ ਅਨਲੌਕ ਕਰੋ';
+
+  @override
+  String get quizTimerUnlock60 => '10 ਸਰਟੀਫਿਕੇਟ, 7,50,000 ਅੰਕ ਜਾਂ ਕੂਪਨ ਨਾਲ ਅਨਲੌਕ ਕਰੋ';
+
+  @override
+  String get quizTimerUnlockOff => 'ਕੂਪਨ ਕੋਡ ਨਾਲ ਅਨਲੌਕ ਕਰੋ';
+
+  @override
+  String get masterUnlockedTitle => 'ਮਾਸਟਰ ਅਨਲੌਕ!';
+
+  @override
+  String get masterUnlockedMessage => 'ਸਾਰੀਆਂ ਥੀਮਾਂ, ਕੁਇਜ਼, ਸਰਟੀਫਿਕੇਟ, ਪ੍ਰਾਪਤੀਆਂ, ਖੇਡਾਂ ਅਤੇ ਟਾਈਮਰ ਵਿਕਲਪ ਹੁਣ ਅਨਲੌਕ ਹੋ ਗਏ ਹਨ।';
+
+  @override
+  String get switchToGridView => 'ਗਰਿੱਡ ਦ੍ਰਿਸ਼ ਵਿੱਚ ਬਦਲੋ';
+
+  @override
+  String get switchToListView => 'ਸੂਚੀ ਦ੍ਰਿਸ਼ ਵਿੱਚ ਬਦਲੋ';
+
+  @override
+  String get reportEmailDialogTitle => 'ਈਮੇਲ ਰਾਹੀਂ ਰਿਪੋਰਟ ਭੇਜੋ';
+
+  @override
+  String get reportEmailNoApp => 'ਕੋਈ ਈਮੇਲ ਐਪ ਨਹੀਂ ਖੁੱਲ੍ਹੀ।';
+
+  @override
+  String get reportEmailTo => 'ਨੂੰ';
+
+  @override
+  String get reportEmailOpenDraft => 'ਈਮੇਲ ਡਰਾਫਟ ਖੋਲ੍ਹੋ';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'ਆਇਰਨਮੈਨ ਇਨਾਮ ਕੂਪਨ ਅਨਲੌਕ ਹੋਇਆ!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'ਇਸ ਕੂਪਨ ਨੂੰ ਸੈਟਿੰਗਾਂ -> ਕੂਪਨ ਕੋਡ ਵਿੱਚ ਰੀਡੀਮ ਕਰੋ।';
 
   @override
   String get notificationSettingTitle => 'ਸੂਚਨਾਵਾਂ';
@@ -562,6 +667,36 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get speedChallenge => 'ਰਫ਼ਤਾਰ ਦੀ ਚੁਣੌਤੀ';
+
+  @override
+  String get challengeSpeedDesc => '60 ਸਕਿੰਟਾਂ ਵਿੱਚ 20 ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਦਿਓ।';
+
+  @override
+  String get challengePerfectTitle => 'ਸੰਪੂਰਨ ਚੁਣੌਤੀ';
+
+  @override
+  String get challengePerfectDesc => 'ਸਾਰੇ 15 ਸਵਾਲਾਂ ਦੇ ਸਹੀ ਜਵਾਬ ਦਿਓ।';
+
+  @override
+  String get challengeSurvivalDesc => 'ਇੱਕ ਗਲਤ ਜਵਾਬ ਚੁਣੌਤੀ ਖਤਮ ਕਰ ਦਿੰਦਾ ਹੈ।';
+
+  @override
+  String get challengeRandomTitle => 'ਰੈਂਡਮ ਚੁਣੌਤੀ';
+
+  @override
+  String get challengeRandomDesc => 'ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ ਵਿੱਚੋਂ 25 ਰੈਂਡਮ ਸਵਾਲ।';
+
+  @override
+  String get challengeMarathonTitle => 'ਮੈਰਾਥਨ';
+
+  @override
+  String get challengeMarathonDesc => '100 ਸਵਾਲ ਪੂਰੇ ਕਰੋ।';
+
+  @override
+  String get challengeIronmanTitle => 'ਆਇਰਨਮੈਨ ਚੁਣੌਤੀ';
+
+  @override
+  String get challengeIronmanDesc => 'ਕੂਪਨ, ਪ੍ਰਾਪਤੀ ਅਤੇ ਸਰਟੀਫਿਕੇਟ ਜਿੱਤਣ ਲਈ ਹਰ ਸ਼੍ਰੇਣੀ ਵਿੱਚੋਂ 5 ਰੈਂਡਮ ਸਵਾਲਾਂ ਦੇ ਸਹੀ ਜਵਾਬ ਦਿਓ।';
 
   @override
   String get dailyChallenge => 'ਰੋਜ਼ਾਨਾ ਚੁਣੌਤੀ';
@@ -2520,6 +2655,12 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 ਰੋਜ਼ਾਨਾ ਕਵਿਜ਼ ਪੂਰੇ ਕਰੋ।';
+
+  @override
+  String get achLocIronmanTitle => 'ਆਇਰਨਮੈਨ ਚੈਂਪੀਅਨ';
+
+  @override
+  String get achLocIronmanDescription => 'ਆਇਰਨਮੈਨ ਚੁਣੌਤੀ ਵਿੱਚ ਹਰ ਸ਼੍ਰੇਣੀ ਵਿੱਚੋਂ 5 ਰੈਂਡਮ ਸਵਾਲਾਂ ਦੇ ਸਹੀ ਜਵਾਬ ਦਿਓ।';
 
   @override
   String get achLocDaily30Title => 'ਰੋਜ਼ਾਨਾ ਚੈਂਪੀਅਨ';

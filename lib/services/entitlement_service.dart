@@ -63,6 +63,12 @@ class EntitlementService {
         '0a146b52fd40199402b0574fdb03b63a|theme:frozenThree',
     '2d8426d2aaa7c48ba957aa05d82594314bcdc610c54b72a5abfa5f95eb8a932c':
         '8c3c8ecea5d81143a9f48fb0a82eb1d6|theme:avengersSecretWars',
+    '5b85226ed85fa9985d05b583d12487bdea0e682e7022d01d033df98c9e93efeb':
+        '80ea8d82aafdc869ec24528ea8a10fac|timer_extended',
+    '182c914c9ba45ada5276697d81e2ed448e2fce8cea94e3f3a8575a1ea0fd67fc':
+        'a8e2b933edbbd8188a54d739366ed65b|timer_off',
+    'a8566980993d90791b1b4fc0b310a15036d7ccba616c9b27bb92f9853eef4534':
+        '86e924f478210239f3e5c5d18355a99f|ironman_champion',
   };
 
   static String normalize(String code) => code.trim().toUpperCase();
@@ -123,7 +129,14 @@ class EntitlementService {
         ..add('all_quizzes')
         ..add('certificates')
         ..add('achievements')
-        ..add('all_games');
+        ..add('all_games')
+        ..add('timer_extended')
+        ..add('timer_off')
+        ..add('ironman_champion');
+    } else if (entitlement == 'ironman_champion') {
+      _entitlements
+        ..add('ironman_champion')
+        ..add('all_themes');
     } else {
       _entitlements.add(entitlement);
     }
@@ -145,6 +158,13 @@ class EntitlementService {
       masterUnlocked || _entitlements.contains('achievements');
   static bool get allGameLevelsUnlocked =>
       masterUnlocked || _entitlements.contains('all_games');
+  static bool get extendedTimerUnlocked =>
+      masterUnlocked || _entitlements.contains('timer_extended');
+  static bool get timerOffUnlocked =>
+      masterUnlocked || _entitlements.contains('timer_off');
+  static bool get ironmanChampionUnlocked =>
+      masterUnlocked || _entitlements.contains('ironman_champion');
+  static const String ironmanRewardCode = 'DQ-IRON-QZ6TF88VUT';
 
   static bool themeUnlocked(AppThemeType theme) =>
       allThemesUnlocked ||

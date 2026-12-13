@@ -112,6 +112,72 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total sertifikadan $earned tanesi kazanıldı';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'Sertifika kazanmak için $sets setin her birinde en az %$percent puan alın.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'Kilidi açmak için 1 set daha kaldı';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'Kilidi açmak için $count set daha kaldı';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'Kurs Tamamlama Sertifikası';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'DevOps Quiz’de $category kategorisindeki tüm $sets test setini %$percent ortalamayla tamamladım ve Kurs Tamamlama Sertifikamı kazandım!\n\nBecerilerimi her meydan okumada geliştiriyorum. Öğrenmeye ve büyümeye devam edin!\n\nKendi öğrenme yolculuğunu başlat: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz sertifikası';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return '$category öğrenme dönüm noktam';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'Paylaşım onaylanamadı. Sertifikayı kaydetmek için PDF İndir seçeneğini kullanabilirsiniz.';
+
+  @override
+  String get certificateShareFailed => 'Sertifika paylaşılamadı. Lütfen tekrar deneyin veya PDF İndir seçeneğini kullanın.';
+
+  @override
+  String get certificateCertifyThat => 'İşbu belge ile tasdik edilir ki';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'tüm $sets test setini başarıyla tamamlamıştır:';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz’de $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '%$percent ortalama puan ile';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'Veriliş tarihi';
+
+  @override
+  String get certificateIdLabel => 'Sertifika Kimliği';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'Zamanlayıcı kaydedilemedi. Tekrar deneyin.';
+
+  @override
+  String get quizTimerUnlock45 => '5 sertifika, 500.000 puan veya kuponla açın';
+
+  @override
+  String get quizTimerUnlock60 => '10 sertifika, 750.000 puan veya kuponla açın';
+
+  @override
+  String get quizTimerUnlockOff => 'Kupon koduyla açın';
+
+  @override
+  String get masterUnlockedTitle => 'Ana Kilit Açıldı!';
+
+  @override
+  String get masterUnlockedMessage => 'Tüm temalar, testler, sertifikalar, başarılar, oyunlar ve zamanlayıcı seçenekleri artık açık.';
+
+  @override
+  String get switchToGridView => 'Izgara görünümüne geç';
+
+  @override
+  String get switchToListView => 'Liste görünümüne geç';
+
+  @override
+  String get reportEmailDialogTitle => 'Raporu e-posta ile gönder';
+
+  @override
+  String get reportEmailNoApp => 'Hiçbir e-posta uygulaması açılmadı.';
+
+  @override
+  String get reportEmailTo => 'Kime';
+
+  @override
+  String get reportEmailOpenDraft => 'E-posta taslağını aç';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'Ironman Ödül Kuponu Açıldı!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'Bu kuponu Ayarlar -> Kupon kodu bölümünde kullanın.';
 
   @override
   String get notificationSettingTitle => 'Bildirimler';
@@ -562,6 +667,36 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get speedChallenge => 'Hız mücadelesi';
+
+  @override
+  String get challengeSpeedDesc => '60 saniyede 20 soruyu yanıtlayın.';
+
+  @override
+  String get challengePerfectTitle => 'Mükemmel Meydan Okuma';
+
+  @override
+  String get challengePerfectDesc => '15 sorunun tamamını doğru yanıtlayın.';
+
+  @override
+  String get challengeSurvivalDesc => 'Bir yanlış cevap meydan okumayı bitirir.';
+
+  @override
+  String get challengeRandomTitle => 'Rastgele Meydan Okuma';
+
+  @override
+  String get challengeRandomDesc => 'Tüm kategorilerden 25 rastgele soru.';
+
+  @override
+  String get challengeMarathonTitle => 'Maraton';
+
+  @override
+  String get challengeMarathonDesc => '100 soruyu tamamlayın.';
+
+  @override
+  String get challengeIronmanTitle => 'Ironman Meydan Okuması';
+
+  @override
+  String get challengeIronmanDesc => 'Kupon, başarı ve sertifika kazanmak için her kategoriden 5 rastgele soruyu doğru yanıtlayın.';
 
   @override
   String get dailyChallenge => 'Günlük mücadele';
@@ -2520,6 +2655,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 Günlük Quiz tamamla.';
+
+  @override
+  String get achLocIronmanTitle => 'Ironman Şampiyonu';
+
+  @override
+  String get achLocIronmanDescription => 'Ironman Meydan Okumasında her kategoriden 5 rastgele soruyu doğru yanıtlayın.';
 
   @override
   String get achLocDaily30Title => 'Günlük Şampiyon';

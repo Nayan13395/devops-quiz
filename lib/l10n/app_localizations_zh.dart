@@ -112,6 +112,72 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '已获得 $earned / $total 份证书';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return '在全部 $sets 组测验中每组至少获得 $percent% 即可获得证书。';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => '还差 1 组即可解锁';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return '还差 $count 组即可解锁';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => '课程结业证书';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return '我在 DevOps Quiz 上以 $percent% 的平均分完成了 $category 的全部 $sets 组测验，并获得了课程结业证书！\n\n一次一个挑战地提升技能。保持学习，不断成长！\n\n开启你的学习之旅：$url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz 证书';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return '我的 $category 学习里程碑';
+  }
+
+  @override
+  String get certificateShareUnavailable => '无法确认分享。你可以使用“下载 PDF”来保存证书。';
+
+  @override
+  String get certificateShareFailed => '无法分享证书。请重试或使用“下载 PDF”。';
+
+  @override
+  String get certificateCertifyThat => '兹证明';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return '已成功完成全部 $sets 组测验：';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz 上的 $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '平均成绩为 $percent%';
+  }
+
+  @override
+  String get certificateDateOfIssue => '颁发日期';
+
+  @override
+  String get certificateIdLabel => '证书编号';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => '无法保存计时设置，请重试。';
+
+  @override
+  String get quizTimerUnlock45 => '获得 5 份证书、500,000 积分或使用优惠码解锁';
+
+  @override
+  String get quizTimerUnlock60 => '获得 10 份证书、750,000 积分或使用优惠码解锁';
+
+  @override
+  String get quizTimerUnlockOff => '使用优惠码解锁';
+
+  @override
+  String get masterUnlockedTitle => '全面解锁！';
+
+  @override
+  String get masterUnlockedMessage => '所有主题、测验、证书、成就、游戏和计时器选项现已解锁。';
+
+  @override
+  String get switchToGridView => '切换到网格视图';
+
+  @override
+  String get switchToListView => '切换到列表视图';
+
+  @override
+  String get reportEmailDialogTitle => '通过电子邮件发送报告';
+
+  @override
+  String get reportEmailNoApp => '未打开任何电子邮件应用。';
+
+  @override
+  String get reportEmailTo => '收件人';
+
+  @override
+  String get reportEmailOpenDraft => '打开邮件草稿';
+
+  @override
+  String get ironmanCouponEarnedTitle => '钢铁侠奖励优惠码已解锁！';
+
+  @override
+  String get ironmanCouponEarnedHint => '请在 设置 -> 优惠码 中兑换此优惠码。';
 
   @override
   String get notificationSettingTitle => '通知';
@@ -562,6 +667,36 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get speedChallenge => '速度挑战';
+
+  @override
+  String get challengeSpeedDesc => '在 60 秒内回答 20 道题。';
+
+  @override
+  String get challengePerfectTitle => '完美挑战';
+
+  @override
+  String get challengePerfectDesc => '答对全部 15 道题。';
+
+  @override
+  String get challengeSurvivalDesc => '答错一题即结束挑战。';
+
+  @override
+  String get challengeRandomTitle => '随机挑战';
+
+  @override
+  String get challengeRandomDesc => '从所有类别中随机抽取 25 道题。';
+
+  @override
+  String get challengeMarathonTitle => '马拉松';
+
+  @override
+  String get challengeMarathonDesc => '完成 100 道题。';
+
+  @override
+  String get challengeIronmanTitle => '钢铁侠挑战';
+
+  @override
+  String get challengeIronmanDesc => '答对每个类别中的 5 道随机题目即可赢取优惠码、成就和证书。';
 
   @override
   String get dailyChallenge => '每日挑战';
@@ -2520,6 +2655,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '完成 7 次每日测验。';
+
+  @override
+  String get achLocIronmanTitle => '钢铁侠冠军';
+
+  @override
+  String get achLocIronmanDescription => '在钢铁侠挑战中答对每个类别中的 5 道随机题目。';
 
   @override
   String get achLocDaily30Title => '每日冠军';

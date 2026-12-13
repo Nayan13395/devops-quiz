@@ -112,6 +112,72 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total件中$earned件の証明書を獲得';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return '証明書を獲得するには、全$setsセットそれぞれで$percent%以上を獲得してください。';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'あと1セットで解除';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'あと$countセットで解除';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'コース修了証明書';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'DevOps Quizで$categoryの全$setsセットを平均$percent%で完了し、コース修了証明書を獲得しました！\n\n一つずつ挑戦しながらスキルを伸ばしています。学び続けて成長しよう！\n\n学習の旅を始めよう: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz 証明書';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return '私の$category学習マイルストーン';
+  }
+
+  @override
+  String get certificateShareUnavailable => '共有を確認できませんでした。「PDFをダウンロード」で証明書を保存できます。';
+
+  @override
+  String get certificateShareFailed => '証明書を共有できませんでした。もう一度お試しいただくか、「PDFをダウンロード」をご利用ください。';
+
+  @override
+  String get certificateCertifyThat => '以下の者が';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'の全$setsクイズセットを無事修了したことを証明します';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quizの$category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '平均スコア $percent% で達成';
+  }
+
+  @override
+  String get certificateDateOfIssue => '発行日';
+
+  @override
+  String get certificateIdLabel => '証明書ID';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'タイマーを保存できませんでした。もう一度お試しください。';
+
+  @override
+  String get quizTimerUnlock45 => '証明書5件、500,000ポイント、またはクーポンで解除';
+
+  @override
+  String get quizTimerUnlock60 => '証明書10件、750,000ポイント、またはクーポンで解除';
+
+  @override
+  String get quizTimerUnlockOff => 'クーポンコードで解除';
+
+  @override
+  String get masterUnlockedTitle => 'マスターアンロック！';
+
+  @override
+  String get masterUnlockedMessage => 'すべてのテーマ、クイズ、証明書、実績、ゲーム、タイマー設定が解除されました。';
+
+  @override
+  String get switchToGridView => 'グリッド表示に切り替え';
+
+  @override
+  String get switchToListView => 'リスト表示に切り替え';
+
+  @override
+  String get reportEmailDialogTitle => 'メールで報告を送信';
+
+  @override
+  String get reportEmailNoApp => 'メールアプリを開けませんでした。';
+
+  @override
+  String get reportEmailTo => '宛先';
+
+  @override
+  String get reportEmailOpenDraft => 'メール下書きを開く';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'アイアンマン報酬クーポンを解除しました！';
+
+  @override
+  String get ironmanCouponEarnedHint => '設定 -> クーポンコードでこのクーポンを引き換えてください。';
 
   @override
   String get notificationSettingTitle => '通知';
@@ -562,6 +667,36 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get speedChallenge => 'スピードチャレンジ';
+
+  @override
+  String get challengeSpeedDesc => '60秒以内に20問回答しよう。';
+
+  @override
+  String get challengePerfectTitle => 'パーフェクトチャレンジ';
+
+  @override
+  String get challengePerfectDesc => '15問すべてに正解しよう。';
+
+  @override
+  String get challengeSurvivalDesc => '1問でも間違えるとチャレンジ終了です。';
+
+  @override
+  String get challengeRandomTitle => 'ランダムチャレンジ';
+
+  @override
+  String get challengeRandomDesc => '全カテゴリからランダムに25問出題。';
+
+  @override
+  String get challengeMarathonTitle => 'マラソン';
+
+  @override
+  String get challengeMarathonDesc => '100問完了しよう。';
+
+  @override
+  String get challengeIronmanTitle => 'アイアンマンチャレンジ';
+
+  @override
+  String get challengeIronmanDesc => '全カテゴリからランダムに5問ずつすべて正解して、クーポン、実績、証明書を獲得しましょう。';
 
   @override
   String get dailyChallenge => 'デイリーチャレンジ';
@@ -2520,6 +2655,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => 'デイリークイズを7回完了しましょう。';
+
+  @override
+  String get achLocIronmanTitle => 'アイアンマンチャンピオン';
+
+  @override
+  String get achLocIronmanDescription => 'アイアンマンチャレンジで全カテゴリからランダムに5問ずつすべて正解しましょう。';
 
   @override
   String get achLocDaily30Title => 'デイリーチャンピオン';

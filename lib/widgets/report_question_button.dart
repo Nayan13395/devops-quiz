@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_localizations.dart';
@@ -64,18 +63,15 @@ class _ReportQuestionButtonState extends State<ReportQuestionButton> {
   }
 
   Future<void> _offerEmail(ReportQuestionPayload payload) {
+    final l10n = AppLocalizations.of(context)!;
     var mailUnavailable = false;
     return showDialog<void>(context: context, builder: (dialogContext) => StatefulBuilder(
       builder: (context, update) => AlertDialog(
         scrollable: true,
-        title: const Text('Send report by email'),
-        content: SelectableText('${mailUnavailable ? 'No email app opened. Copy the report and send it manually.' : 'Automatic submission was not confirmed. You can send this report from your email app.'}\n\nTo: ${ReportQuestionPayload.recipient}\n\n${payload.body}'),
+        title: Text(l10n.reportEmailDialogTitle),
+        content: SelectableText('${mailUnavailable ? '${l10n.reportEmailNoApp}\n\n' : ''}${l10n.reportEmailTo}: ${ReportQuestionPayload.recipient}\n\n${payload.body}'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(MaterialLocalizations.of(context).cancelButtonLabel)),
-          TextButton(onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: 'To: ${ReportQuestionPayload.recipient}\n${payload.subject}\n\n${payload.body}'));
-            if (dialogContext.mounted) Navigator.pop(dialogContext);
-          }, child: const Text('Copy report')),
           if (!mailUnavailable) FilledButton(onPressed: () async {
             var opened = false;
             try { opened = await launchUrl(payload.emailDraft, mode: LaunchMode.externalApplication); } catch (_) {}
@@ -85,7 +81,7 @@ class _ReportQuestionButtonState extends State<ReportQuestionButton> {
             } else {
               update(() => mailUnavailable = true);
             }
-          }, child: const Text('Open email draft')),
+          }, child: Text(l10n.reportEmailOpenDraft)),
         ],
       ),
     ));

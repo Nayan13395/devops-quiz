@@ -18,6 +18,7 @@ import 'widgets/unlock_notifications.dart';
 import 'services/update_service.dart';
 import 'package:devops_quiz/l10n/app_localizations.dart';
 import 'firebase_options.dart';
+import 'models/app_theme.dart';
 import 'services/entitlement_service.dart';
 
 Future<void> main() async {
@@ -152,14 +153,25 @@ class _MyAppState extends State<MyApp> {
 
     final languageProvider = context.watch<LanguageProvider>();
 
+    final combinationGradient = AppThemes.backgroundGradient(
+      themeProvider.currentTheme,
+    );
+
     return MaterialApp(
       navigatorKey: _navigatorKey,
       navigatorObservers: [_unlockObserver],
-      builder: (context, child) => UnlockNotifications(
-        navigatorKey: _navigatorKey,
-        observer: _unlockObserver,
-        child: child!,
-      ),
+      builder: (context, child) {
+        final content = UnlockNotifications(
+          navigatorKey: _navigatorKey,
+          observer: _unlockObserver,
+          child: child!,
+        );
+        if (combinationGradient == null) return content;
+        return DecoratedBox(
+          decoration: BoxDecoration(gradient: combinationGradient),
+          child: content,
+        );
+      },
       debugShowCheckedModeBanner: false,
 
       title: 'DevOps Quiz',

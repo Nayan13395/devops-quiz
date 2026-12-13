@@ -112,6 +112,72 @@ class AppLocalizationsSat extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total ᱠᱷᱚᱱ $earned ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ ᱧᱟᱢ ᱟᱠᱟᱱᱟ';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ ᱧᱟᱢ ᱞᱟᱹᱜᱤᱫ ᱡᱚᱛᱚ $sets ᱥᱮᱴ ᱨᱮ ᱠᱚᱢ ᱠᱷᱚᱱ ᱠᱚᱢ $percent% ᱥᱠᱳᱨ ᱢᱮ᱾';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'ᱟᱱᱞᱚᱠ ᱞᱟᱹᱜᱤᱫ 1 ᱴᱟᱝ ᱟᱨ ᱥᱮᱴ ᱵᱟᱹᱠᱤ';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'ᱟᱱᱞᱚᱠ ᱞᱟᱹᱜᱤᱫ $count ᱴᱟᱝ ᱟᱨ ᱥᱮᱴ ᱵᱟᱹᱠᱤ';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'ᱠᱳᱨᱥ ᱯᱩᱨᱟᱹᱣ ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'ᱤᱧ DevOps Quiz ᱨᱮ $category ᱨᱮᱱᱟᱜ ᱡᱚᱛᱚ $sets ᱠᱩᱠᱞᱤ ᱥᱮᱴ $percent% ᱮᱵᱷᱨᱮᱡᱽ ᱛᱮ ᱯᱩᱨᱟᱹᱣ ᱠᱟᱛᱮ ᱤᱧᱟᱜ ᱠᱳᱨᱥ ᱯᱩᱨᱟᱹᱣ ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ ᱧᱟᱢ ᱠᱮᱫᱟ!\n\nᱢᱤᱫ ᱛᱟᱭᱚᱢ ᱢᱤᱫ ᱪᱟᱞᱮᱸᱡᱽ ᱛᱮ ᱤᱧᱟᱜ ᱫᱟᱲᱮ ᱵᱟᱲᱦᱟᱣ ᱮᱫᱟᱹᱧ। ᱥᱮᱬᱟ ᱛᱟᱦᱮᱸᱱ ᱢᱮ ᱟᱨ ᱞᱟᱦᱟ ᱪᱟᱞᱟᱜ ᱢᱮ!\n\nᱟᱢᱟᱜ ᱥᱮᱬᱟ ᱥᱟᱸᱜᱷᱟᱨ ᱮᱛᱚᱦᱚᱵ ᱢᱮ: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'ᱤᱧᱟᱜ $category ᱥᱮᱬᱟ ᱡᱤᱛᱠᱟᱹᱨ';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'ᱥᱮᱭᱟᱨ ᱯᱩᱥᱴᱟᱹᱣ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱫᱟ᱾ ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ ᱥᱟᱧᱪᱟᱣ ᱞᱟᱹᱜᱤᱫ PDF ᱰᱟᱩᱱᱞᱳᱰ ᱵᱮᱵᱷᱟᱨ ᱫᱟᱲᱮᱭᱟᱜᱼᱟᱢ᱾';
+
+  @override
+  String get certificateShareFailed => 'ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ ᱥᱮᱭᱟᱨ ᱵᱟᱝ ᱦᱩᱭ ᱫᱟᱲᱮᱭᱟᱫᱟ᱾ ᱫᱚᱦᱲᱟ ᱪᱮᱥᱴᱟᱭ ᱢᱮ ᱥᱮ PDF ᱰᱟᱩᱱᱞᱳᱰ ᱵᱮᱵᱷᱟᱨ ᱢᱮ᱾';
+
+  @override
+  String get certificateCertifyThat => 'ᱱᱚᱣᱟ ᱛᱮ ᱥᱟᱹᱵᱩᱛ ᱮᱢᱚᱜ ᱠᱟᱱᱟ ᱡᱮ';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'ᱡᱚᱛᱚ $sets ᱠᱩᱠᱞᱤ ᱥᱮᱴ ᱥᱟᱹᱯᱷᱟᱹᱞ ᱛᱮᱭ ᱯᱩᱨᱟᱹᱣ ᱟᱠᱟᱫᱟ';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz ᱨᱮ $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '$percent% ᱮᱵᱷᱨᱮᱡᱽ ᱥᱠᱳᱨ ᱥᱟᱶ';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'ᱮᱢ ᱟᱠᱟᱱ ᱢᱟᱹᱦᱤᱛ';
+
+  @override
+  String get certificateIdLabel => 'ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ ID';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'ᱴᱟᱭᱢᱚᱨ ᱵᱟᱝ ᱥᱟᱧᱪᱟᱣ ᱞᱮᱱᱟ᱾ ᱫᱚᱦᱲᱟ ᱪᱮᱥᱴᱟ ᱢᱮ᱾';
+
+  @override
+  String get quizTimerUnlock45 => '5 ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ, 5,00,000 ᱯᱚᱭᱮᱱᱴ ᱥᱮ ᱠᱩᱯᱚᱱ ᱛᱮ ᱟᱱᱞᱚᱠ ᱢᱮ';
+
+  @override
+  String get quizTimerUnlock60 => '10 ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ, 7,50,000 ᱯᱚᱭᱮᱱᱴ ᱥᱮ ᱠᱩᱯᱚᱱ ᱛᱮ ᱟᱱᱞᱚᱠ ᱢᱮ';
+
+  @override
+  String get quizTimerUnlockOff => 'ᱠᱩᱯᱚᱱ ᱠᱳᱰ ᱛᱮ ᱟᱱᱞᱚᱠ ᱢᱮ';
+
+  @override
+  String get masterUnlockedTitle => 'ᱢᱟᱥᱴᱟᱨ ᱟᱱᱞᱚᱠ!';
+
+  @override
+  String get masterUnlockedMessage => 'ᱡᱚᱛᱚ ᱛᱷᱤᱢ, ᱠᱩᱭᱤᱡᱽ, ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ, ᱡᱤᱛᱠᱟᱹᱨ, ᱠᱷᱮᱞ ᱟᱨ ᱴᱟᱭᱢᱚᱨ ᱚᱯᱥᱚᱱ ᱱᱤᱛ ᱟᱱᱞᱚᱠ ᱟᱠᱟᱱᱟ᱾';
+
+  @override
+  String get switchToGridView => 'ᱜᱨᱤᱰ ᱧᱮᱞ ᱛᱮ ᱵᱚᱫᱚᱞ ᱢᱮ';
+
+  @override
+  String get switchToListView => 'ᱞᱤᱥᱴ ᱧᱮᱞ ᱛᱮ ᱵᱚᱫᱚᱞ ᱢᱮ';
+
+  @override
+  String get reportEmailDialogTitle => 'ᱤᱢᱮᱞ ᱛᱮ ᱨᱤᱯᱳᱨᱴ ᱵᱷᱮᱡᱟᱭ ᱢᱮ';
+
+  @override
+  String get reportEmailNoApp => 'ᱡᱟᱦᱟᱸᱱ ᱤᱢᱮᱞ ᱮᱯ ᱵᱟᱝ ᱡᱷᱤᱡ ᱞᱮᱱᱟ᱾';
+
+  @override
+  String get reportEmailTo => 'ᱴᱷᱮᱱ';
+
+  @override
+  String get reportEmailOpenDraft => 'ᱤᱢᱮᱞ ᱰᱨᱟᱯᱷᱴ ᱡᱷᱤᱡ ᱢᱮ';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'ᱟᱭᱨᱚᱱᱢᱮᱱ ᱥᱤᱨᱯᱷᱟᱹ ᱠᱩᱯᱚᱱ ᱟᱱᱞᱚᱠ ᱮᱱᱟ!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'ᱥᱮᱴᱤᱝ -> ᱠᱩᱯᱚᱱ ᱠᱳᱰ ᱨᱮ ᱱᱚᱣᱟ ᱠᱩᱯᱚᱱ ᱵᱮᱵᱷᱟᱨ ᱢᱮ᱾';
 
   @override
   String get notificationSettingTitle => 'ᱱᱚᱴᱤᱯᱷᱤᱠᱮᱥᱚᱱ';
@@ -562,6 +667,36 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get speedChallenge => 'ᱞᱚᱜᱚᱱ ᱪᱮᱞᱮᱧᱡᱽ';
+
+  @override
+  String get challengeSpeedDesc => '60 ᱥᱮᱠᱮᱱᱰ ᱨᱮ 20 ᱠᱩᱠᱞᱤ ᱨᱮᱱᱟᱜ ᱛᱮᱞᱟ ᱮᱢ ᱢᱮ᱾';
+
+  @override
+  String get challengePerfectTitle => 'ᱯᱩᱨᱟᱹ ᱪᱟᱞᱮᱸᱡᱽ';
+
+  @override
+  String get challengePerfectDesc => 'ᱡᱚᱛᱚ 15 ᱠᱩᱠᱞᱤ ᱨᱮᱱᱟᱜ ᱥᱟᱹᱦᱤ ᱛᱮᱞᱟ ᱮᱢ ᱢᱮ᱾';
+
+  @override
+  String get challengeSurvivalDesc => 'ᱢᱤᱫ ᱵᱷᱩᱞ ᱛᱮᱞᱟ ᱛᱮ ᱪᱟᱞᱮᱸᱡᱽ ᱢᱩᱪᱟᱹᱫᱚᱜᱼᱟ᱾';
+
+  @override
+  String get challengeRandomTitle => 'ᱨᱮᱱᱰᱚᱢ ᱪᱟᱞᱮᱸᱡᱽ';
+
+  @override
+  String get challengeRandomDesc => 'ᱡᱚᱛᱚ ᱛᱷᱚᱠ ᱠᱷᱚᱱ 25 ᱨᱮᱱᱰᱚᱢ ᱠᱩᱠᱞᱤ᱾';
+
+  @override
+  String get challengeMarathonTitle => 'ᱢᱮᱨᱟᱛᱷᱚᱱ';
+
+  @override
+  String get challengeMarathonDesc => '100 ᱠᱩᱠᱞᱤ ᱯᱩᱨᱟᱹᱣ ᱢᱮ᱾';
+
+  @override
+  String get challengeIronmanTitle => 'ᱟᱭᱨᱚᱱᱢᱮᱱ ᱪᱟᱞᱮᱸᱡᱽ';
+
+  @override
+  String get challengeIronmanDesc => 'ᱠᱩᱯᱚᱱ, ᱡᱤᱛᱠᱟᱹᱨ ᱟᱨ ᱥᱟᱨᱴᱤᱯᱷᱤᱠᱮᱴ ᱡᱤᱛᱠᱟᱹᱨᱚᱜ ᱞᱟᱹᱜᱤᱫ ᱡᱚᱛᱚ ᱛᱷᱚᱠ ᱠᱷᱚᱱ 5 ᱨᱮᱱᱰᱚᱢ ᱠᱩᱠᱞᱤ ᱨᱮᱱᱟᱜ ᱥᱟᱹᱦᱤ ᱛᱮᱞᱟ ᱮᱢ ᱢᱮ᱾';
 
   @override
   String get dailyChallenge => 'ᱫᱤᱱᱟᱹᱢ ᱪᱮᱞᱮᱧᱡᱽ';
@@ -2520,6 +2655,12 @@ class AppLocalizationsSat extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 ᱥᱤᱧᱚᱛ ᱠᱣᱤᱡ ᱯᱩᱨᱟᱹᱣ ᱢᱮ ᱾';
+
+  @override
+  String get achLocIronmanTitle => 'ᱟᱭᱨᱚᱱᱢᱮᱱ ᱪᱟᱢᱯᱤᱭᱚᱱ';
+
+  @override
+  String get achLocIronmanDescription => 'ᱟᱭᱨᱚᱱᱢᱮᱱ ᱪᱟᱞᱮᱸᱡᱽ ᱨᱮ ᱡᱚᱛᱚ ᱛᱷᱚᱠ ᱠᱷᱚᱱ 5 ᱨᱮᱱᱰᱚᱢ ᱠᱩᱠᱞᱤ ᱨᱮᱱᱟᱜ ᱥᱟᱹᱦᱤ ᱛᱮᱞᱟ ᱮᱢ ᱢᱮ᱾';
 
   @override
   String get achLocDaily30Title => 'ᱥᱤᱧᱚᱛ ᱪᱮᱢᱯᱤᱭᱚᱱ';

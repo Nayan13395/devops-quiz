@@ -1,5 +1,9 @@
+import 'dart:ui';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'name_localizer.dart';
 
 class UserProfileService {
   UserProfileService._();
@@ -43,6 +47,10 @@ class UserProfileService {
 
   static String get firstName {
     return displayName.split(RegExp(r'\s+')).first;
+  }
+
+  static String localizeName(String name, Locale locale) {
+    return NameLocalizer.localize(name, locale);
   }
 
   static String get email {

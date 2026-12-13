@@ -1,3 +1,4 @@
+import 'package:devops_quiz/services/entitlement_service.dart';
 import 'package:devops_quiz/services/quiz_timer_service.dart';
 import 'package:devops_quiz/models/challenge.dart';
 import 'package:devops_quiz/app_localization_delegates.dart';
@@ -19,9 +20,12 @@ Future<void> _openQuiz(
   rootBundle.clear();
   SharedPreferences.setMockInitialValues({
     QuizTimerService.preferenceKey: seconds,
+    if (seconds == 0) 'coupon_entitlements_v1': ['timer_off'],
+    if (seconds > 30) 'coupon_entitlements_v1': ['timer_extended'],
     'game_sound_enabled': false,
     'game_vibration_enabled': false,
   });
+  await EntitlementService.load();
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('en'),
@@ -99,10 +103,72 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  test('quiz timer persists changed and disabled durations', () async {
+  test('quiz timer locks >30s and Off until unlocked, then persists', () async {
+    await EntitlementService.load();
+    expect(await QuizTimerService.isChoiceUnlocked(30), isTrue);
+    expect(await QuizTimerService.isChoiceUnlocked(45), isFalse);
+    expect(await QuizTimerService.isChoiceUnlocked(60), isFalse);
+    expect(await QuizTimerService.isChoiceUnlocked(0), isFalse);
+    await expectLater(QuizTimerService.setSeconds(45), throwsStateError);
+    await expectLater(QuizTimerService.setSeconds(0), throwsStateError);
+
+    // Points unlock 45s (>= 500,000) and 60s (>= 750,000), but never Off.
+    expect(
+      QuizTimerService.isChoiceUnlockedWith(
+        seconds: 45,
+        totalPoints: 500000,
+        certificateCount: 0,
+      ),
+      isTrue,
+    );
+    expect(
+      QuizTimerService.isChoiceUnlockedWith(
+        seconds: 60,
+        totalPoints: 750000,
+        certificateCount: 0,
+      ),
+      isTrue,
+    );
+    expect(
+      QuizTimerService.isChoiceUnlockedWith(
+        seconds: 0,
+        totalPoints: 10000000,
+        certificateCount: 21,
+      ),
+      isFalse,
+    );
+
+    // Certificates unlock 45s (5) and 60s (10).
+    expect(
+      QuizTimerService.isChoiceUnlockedWith(
+        seconds: 45,
+        totalPoints: 0,
+        certificateCount: 5,
+      ),
+      isTrue,
+    );
+    expect(
+      QuizTimerService.isChoiceUnlockedWith(
+        seconds: 60,
+        totalPoints: 0,
+        certificateCount: 10,
+      ),
+      isTrue,
+    );
+
+    // Coupon codes unlock extended timers and Off.
+    expect(
+      await EntitlementService.redeem('DQ-TE-PCSQLK8ZWM'),
+      CouponRedeemResult.success,
+    );
     await QuizTimerService.setSeconds(45);
     expect(await QuizTimerService.getSeconds(), 45);
+    expect(await QuizTimerService.isChoiceUnlocked(0), isFalse);
 
+    expect(
+      await EntitlementService.redeem('DQ-TO-XRQ7DY7SFR'),
+      CouponRedeemResult.success,
+    );
     await QuizTimerService.setSeconds(0);
     expect(await QuizTimerService.getSeconds(), 0);
   });

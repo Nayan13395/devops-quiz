@@ -112,6 +112,72 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return 'Получено сертификатов: $earned из $total';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'Наберите не менее $percent% в каждом из $sets наборов, чтобы получить сертификат.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'Остался 1 набор для разблокировки';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'Осталось наборов для разблокировки: $count';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'Сертификат об окончании курса';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'Я прошёл все $sets наборов викторины по теме «$category» в DevOps Quiz со средним результатом $percent% и получил сертификат об окончании курса!\n\nРазвиваю навыки шаг за шагом. Продолжайте учиться и расти!\n\nНачните свой путь обучения: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category — сертификат DevOps Quiz';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'Моё достижение в изучении $category';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'Не удалось подтвердить отправку. Вы можете сохранить сертификат с помощью кнопки «Скачать PDF».';
+
+  @override
+  String get certificateShareFailed => 'Не удалось поделиться сертификатом. Попробуйте ещё раз или выберите «Скачать PDF».';
+
+  @override
+  String get certificateCertifyThat => 'Настоящим подтверждается, что';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'успешно прошёл(а) все $sets наборов викторины по теме';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return '$category в DevOps Quiz';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return 'со средним баллом $percent%';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'Дата выдачи';
+
+  @override
+  String get certificateIdLabel => 'ID сертификата';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'Не удалось сохранить таймер. Попробуйте ещё раз.';
+
+  @override
+  String get quizTimerUnlock45 => 'Откройте за 5 сертификатов, 500 000 очков или купон';
+
+  @override
+  String get quizTimerUnlock60 => 'Откройте за 10 сертификатов, 750 000 очков или купон';
+
+  @override
+  String get quizTimerUnlockOff => 'Откройте с помощью промокода';
+
+  @override
+  String get masterUnlockedTitle => 'Полная разблокировка!';
+
+  @override
+  String get masterUnlockedMessage => 'Все темы, викторины, сертификаты, достижения, игры и настройки таймера теперь открыты.';
+
+  @override
+  String get switchToGridView => 'Переключить на сетку';
+
+  @override
+  String get switchToListView => 'Переключить на список';
+
+  @override
+  String get reportEmailDialogTitle => 'Отправить отчёт по почте';
+
+  @override
+  String get reportEmailNoApp => 'Почтовое приложение не открылось.';
+
+  @override
+  String get reportEmailTo => 'Кому';
+
+  @override
+  String get reportEmailOpenDraft => 'Открыть черновик письма';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'Призовой купон Ironman открыт!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'Активируйте этот купон в Настройках -> Промокод.';
 
   @override
   String get notificationSettingTitle => 'Уведомления';
@@ -562,6 +667,36 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get speedChallenge => 'Испытание скоростью';
+
+  @override
+  String get challengeSpeedDesc => 'Ответьте на 20 вопросов за 60 секунд.';
+
+  @override
+  String get challengePerfectTitle => 'Идеальное испытание';
+
+  @override
+  String get challengePerfectDesc => 'Ответьте правильно на все 15 вопросов.';
+
+  @override
+  String get challengeSurvivalDesc => 'Один неверный ответ завершает испытание.';
+
+  @override
+  String get challengeRandomTitle => 'Случайное испытание';
+
+  @override
+  String get challengeRandomDesc => '25 случайных вопросов из всех категорий.';
+
+  @override
+  String get challengeMarathonTitle => 'Марафон';
+
+  @override
+  String get challengeMarathonDesc => 'Пройдите 100 вопросов.';
+
+  @override
+  String get challengeIronmanTitle => 'Испытание Ironman';
+
+  @override
+  String get challengeIronmanDesc => 'Ответьте правильно на 5 случайных вопросов из каждой категории, чтобы получить купон, достижение и сертификат.';
 
   @override
   String get dailyChallenge => 'Ежедневное испытание';
@@ -2520,6 +2655,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => 'Пройдите 7 ежедневных викторин.';
+
+  @override
+  String get achLocIronmanTitle => 'Чемпион Ironman';
+
+  @override
+  String get achLocIronmanDescription => 'Ответьте правильно на 5 случайных вопросов из каждой категории в испытании Ironman.';
 
   @override
   String get achLocDaily30Title => 'Чемпион дня';

@@ -224,6 +224,7 @@ class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   ThemeData _buildTheme(AppThemeInfo theme) {
     final bool dark = theme.brightness == Brightness.dark;
+    final bool combination = theme.isCombinationTheme;
 
     final colorScheme = ColorScheme.fromSeed(
       seedColor: theme.primaryColor,
@@ -240,9 +241,9 @@ class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
 
       colorScheme: colorScheme,
 
-      scaffoldBackgroundColor: dark
-          ? const Color(0xFF121212)
-          : const Color(0xFFF5F8F8),
+      scaffoldBackgroundColor: combination
+          ? Colors.transparent
+          : (dark ? const Color(0xFF121212) : const Color(0xFFF5F8F8)),
 
       // ==============================
       // APP BAR
@@ -250,9 +251,9 @@ class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
       appBarTheme: AppBarTheme(
         elevation: 0,
 
-        backgroundColor: dark
-            ? const Color(0xFF1C1C1C)
-            : colorScheme.surfaceContainer,
+        backgroundColor: combination
+            ? colorScheme.surface.withValues(alpha: 0.88)
+            : (dark ? const Color(0xFF1C1C1C) : colorScheme.surfaceContainer),
 
         foregroundColor: colorScheme.onSurface,
 
@@ -271,7 +272,11 @@ class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
       cardTheme: CardThemeData(
         elevation: 4,
 
-        color: dark ? const Color(0xFF1E1E1E) : colorScheme.surface,
+        color: combination
+            ? (dark
+                  ? const Color(0xE61E1E1E)
+                  : colorScheme.surface.withValues(alpha: 0.92))
+            : (dark ? const Color(0xFF1E1E1E) : colorScheme.surface),
 
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),

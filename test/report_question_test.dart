@@ -23,7 +23,8 @@ void main() {
     await tester.tap(find.text(labels.reportUnclearQuestion));
     await tester.pumpAndSettle();
     expect(find.text('Open email draft'), findsOneWidget);
-    expect(find.text('Copy report'), findsOneWidget);
+    expect(find.text('Copy report'), findsNothing);
+    expect(find.textContaining('Automatic submission was not confirmed'), findsNothing);
     expect(find.textContaining('Docker:1:1'), findsOneWidget);
     expect(find.text(labels.reportQuestionSubmitted), findsNothing);
   }, skip: const String.fromEnvironment('QUESTION_REPORT_URL').isNotEmpty);

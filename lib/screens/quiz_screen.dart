@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
+import '../models/app_theme.dart';
 import '../models/challenge.dart';
 import '../models/question.dart';
+import '../theme_provider.dart';
 import '../services/achievement_service.dart';
 import '../services/certificate_service.dart';
 import '../services/daily_quiz_service.dart';
+import '../services/entitlement_service.dart';
 import '../services/game_sound_service.dart';
 import '../services/game_vibration_service.dart';
 import '../services/point_service.dart';
@@ -127,7 +131,10 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
 
       if (!mounted) return;
 
-      if (widget.category == 'DailyQuiz') {
+      if (widget.challenge?.id == 'ironman' ||
+          widget.category == QuestionService.ironmanQuizCategory) {
+        questions = QuestionService.buildIronmanQuiz(allQuestions);
+      } else if (widget.category == 'DailyQuiz') {
         // One balanced set drawn from every category.
         questions = QuestionService.buildDailyQuiz(allQuestions);
       } else if (widget.category == 'DevOps') {
@@ -349,11 +356,19 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
     }
 
     final int finalPoints = getFinalPoints();
+final bool isIronman = widget.challenge?.id == 'ironman' ||
+        widget.category == QuestionService.ironmanQuizCategory;
+    final bool ironmanPerfect =
+        isIronman && questions.isNotEmpty && score == questions.length;
 
-    await PointService.addPoints(finalPoints, source: PointSource.quiz);
-
-    // Finished sets count towards the category certificate.
-    final CertificateInfo? newCertificate = isChallenge
+    // Finished sets count towards the category certificate, and a perfect
+    // Ironman Challenge awards its own certificate + coupon + achievement.
+    final CertificateInfo? newCertificate = ironmanPerfect
+        ? await CertificateService.recordIronmanCertificate(
+            score: score,
+            totalQuestions: questions.length,
+          )
+        : isChallenge
         ? null
         : await CertificateService.recordSetCompletion(
             category: widget.category,
@@ -365,6 +380,7 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
     await AchievementService.checkAchievements(
       score: score,
       totalQuestions: questions.length,
+      ironmanPerfect: ironmanPerfect,
     );
 
     if (!mounted) return;
@@ -385,6 +401,8 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
           ),
           timedOutQuestions: Set<int>.from(timedOutQuestions),
           newCertificate: newCertificate,
+          earnedCouponCode:
+              ironmanPerfect ? EntitlementService.ironmanRewardCode : null,
         ),
       ),
     );
@@ -760,6 +778,16 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
     // QUIZ
     // =======================================================
 
+    ThemeProvider? themeProvider;
+    try {
+      themeProvider = context.watch<ThemeProvider>();
+    } on ProviderNotFoundException {
+      themeProvider = null;
+    }
+    final combinationGradient = themeProvider == null
+        ? null
+        : AppThemes.backgroundGradient(themeProvider.currentTheme);
+
     return PopScope(
       // Prevent Flutter from immediately leaving.
       // We decide after showing the confirmation.
@@ -779,12 +807,12 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
         appBar: AppBar(
           title: Text(
             isChallenge
-                ? widget.challenge!.title
+                ? widget.challenge!.localizedTitle(AppLocalizations.of(context)!)
                 : widget.category == 'DailyQuiz'
                 ? '📅 ${AppLocalizations.of(context)!.dailyQuiz}'
                 : widget.category == 'DevOps'
                 ? '🚀 ${AppLocalizations.of(context)!.appName}'
-                : '${widget.category} - Set ${widget.setNumber}',
+                : '${widget.category} - ${AppLocalizations.of(context)!.set} ${widget.setNumber}',
           ),
         ),
 
@@ -797,11 +825,16 @@ class _QuizScreenState extends State<QuizScreen> with WidgetsBindingObserver {
             // THEME-AWARE BACKGROUND
             // ===============================================
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [colorScheme.surface, theme.scaffoldBackgroundColor],
-              ),
+              gradient:
+                  combinationGradient ??
+                  LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      colorScheme.surface,
+                      theme.scaffoldBackgroundColor,
+                    ],
+                  ),
             ),
 
             child: Padding(

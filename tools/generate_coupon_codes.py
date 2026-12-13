@@ -41,6 +41,9 @@ scopes = [
     ("Q", "all_quizzes", "All quizzes/categories"),
     ("C", "certificates", "Certificates"),
     ("A", "achievements", "Achievements"),
+    ("TE", "timer_extended", "Extended Quiz Timer (45s & 60s)"),
+    ("TO", "timer_off", "Quiz Timer Off"),
+    ("IRON", "ironman_champion", "Ironman Champion (All Themes)"),
 ]
 for prefix, entitlement, unlocks in scopes:
     code = generate(prefix)

@@ -386,6 +386,18 @@ class AchievementService {
         25000,
       ),
     ]),
+
+    const Achievement(
+      id: 'ironman_champion',
+      title: 'Ironman Champion',
+      description:
+          'Answer 5 random questions from every category correctly in Ironman Challenge.',
+      icon: '🦾',
+      reward: 2500,
+      unlocked: false,
+      current: 0,
+      target: 1,
+    ),
   ];
 
   static List<Achievement> _milestones(
@@ -468,7 +480,12 @@ class AchievementService {
   static Future<List<Achievement>> checkAchievements({
     required int score,
     required int totalQuestions,
-  }) => _scheduleCheck(score: score, totalQuestions: totalQuestions);
+    bool ironmanPerfect = false,
+  }) => _scheduleCheck(
+    score: score,
+    totalQuestions: totalQuestions,
+    ironmanPerfect: ironmanPerfect,
+  );
 
   /// Evaluate non-quiz progress without counting an extra quiz or perfect score.
   static Future<List<Achievement>> checkProgress() => _scheduleCheck();
@@ -476,18 +493,31 @@ class AchievementService {
   static Future<List<Achievement>> _scheduleCheck({
     int? score,
     int? totalQuestions,
+    bool ironmanPerfect = false,
   }) {
     final previous = _pendingCheck;
     if (previous != null) {
       return previous.then(
-        (_) => _scheduleCheck(score: score, totalQuestions: totalQuestions),
+        (_) => _scheduleCheck(
+          score: score,
+          totalQuestions: totalQuestions,
+          ironmanPerfect: ironmanPerfect,
+        ),
         onError: (Object error, StackTrace stack) {
           debugPrint('Previous achievement check failed: $error\n$stack');
-          return _scheduleCheck(score: score, totalQuestions: totalQuestions);
+          return _scheduleCheck(
+            score: score,
+            totalQuestions: totalQuestions,
+            ironmanPerfect: ironmanPerfect,
+          );
         },
       );
     }
-    final operation = _check(score: score, totalQuestions: totalQuestions);
+    final operation = _check(
+      score: score,
+      totalQuestions: totalQuestions,
+      ironmanPerfect: ironmanPerfect,
+    );
     final tracked = operation.whenComplete(() => _pendingCheck = null);
     _pendingCheck = tracked;
     return tracked;
@@ -496,6 +526,7 @@ class AchievementService {
   static Future<List<Achievement>> _check({
     int? score,
     int? totalQuestions,
+    bool ironmanPerfect = false,
   }) async {
     final unlocked = await _getUnlockedIds();
 
@@ -524,6 +555,8 @@ class AchievementService {
             totalQuestions != null &&
             totalQuestions > 0 &&
             score == totalQuestions;
+      } else if (achievement.id == 'ironman_champion') {
+        shouldUnlock = ironmanPerfect;
       } else {
         final metric = metricFor(achievement.id);
 
@@ -561,6 +594,8 @@ class AchievementService {
 
       if (achievement.id == "perfect_score") {
         current = unlocked.contains("perfect_score") ? 1 : 0;
+      } else if (achievement.id == 'ironman_champion') {
+        current = unlocked.contains('ironman_champion') ? 1 : 0;
       } else {
         final metric = metricFor(achievement.id);
 

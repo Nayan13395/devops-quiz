@@ -29,6 +29,7 @@ class CategoryScreen extends StatefulWidget {
 class _CategoryScreenState extends State<CategoryScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _categoryQuery = '';
+  bool _isGridView = true;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
   final _searchTourKey = GlobalKey();
   final _categoryTourKey = GlobalKey();
@@ -187,8 +188,20 @@ class _CategoryScreenState extends State<CategoryScreen> {
         // ===================================================
         // GOOGLE PLAY BADGE (TOP RIGHT - WEB ONLY)
         // ===================================================
-        actions: const [
-          Padding(
+        actions: [
+          IconButton(
+            key: const ValueKey('category-view-toggle'),
+            tooltip: _isGridView
+                ? AppLocalizations.of(context)!.switchToListView
+                : AppLocalizations.of(context)!.switchToGridView,
+            onPressed: () => setState(() => _isGridView = !_isGridView),
+            icon: Icon(
+              _isGridView
+                  ? Icons.view_list_rounded
+                  : Icons.grid_view_rounded,
+            ),
+          ),
+          const Padding(
             padding: EdgeInsets.only(right: 14),
             child: Center(child: PlayStoreBadge(height: 36)),
           ),
@@ -291,14 +304,18 @@ class _CategoryScreenState extends State<CategoryScreen> {
 
   Widget _categoryGrid(List<CategoryButton> categories, double availableWidth) {
     int columnCount = 1;
-    if (availableWidth >= 1000) {
-      columnCount = 4;
-    } else if (availableWidth >= 700) {
-      columnCount = 3;
-    } else if (availableWidth >= 520) {
-      columnCount = 2;
-    } else if (availableWidth >= 360) {
-      columnCount = 2;
+    if (_isGridView) {
+      if (availableWidth >= 1000) {
+        columnCount = 4;
+      } else if (availableWidth >= 700) {
+        columnCount = 3;
+      } else if (availableWidth >= 520) {
+        columnCount = 2;
+      } else if (availableWidth >= 360) {
+        columnCount = 2;
+      } else {
+        columnCount = 2;
+      }
     }
 
     final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;

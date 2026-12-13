@@ -23,14 +23,17 @@ String formatPointValue(int points) {
   }
 
   final text = points.toString();
+  if (text.length <= 3) return text;
+  final lastThree = text.substring(text.length - 3);
+  final prefix = text.substring(0, text.length - 3);
   final buffer = StringBuffer();
-  for (var i = 0; i < text.length; i++) {
-    if (i > 0 && (text.length - i) % 3 == 0) {
+  for (var i = 0; i < prefix.length; i++) {
+    if (i > 0 && (prefix.length - i) % 2 == 0) {
       buffer.write(',');
     }
-    buffer.write(text[i]);
+    buffer.write(prefix[i]);
   }
-  return buffer.toString();
+  return '$buffer,$lastThree';
 }
 
 String _formatCompactPoint(double value, String suffix) {

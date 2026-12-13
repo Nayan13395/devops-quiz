@@ -8,6 +8,7 @@ import '../models/question.dart';
 
 class QuestionService {
   static const String dailyQuizCategory = 'DailyQuiz';
+  static const String ironmanQuizCategory = 'Ironman';
 
   /// Number of question sets every category offers.
   static const int setsPerCategory = 5;
@@ -129,7 +130,9 @@ class QuestionService {
   Future<List<Question>> loadQuestions(Locale locale, String category) async {
     final String language = questionLanguage(locale);
 
-    if (category == dailyQuizCategory || category == 'RewardGame') {
+    if (category == dailyQuizCategory ||
+        category == ironmanQuizCategory ||
+        category == 'RewardGame') {
       return _loadAllCategories(language);
     }
 
@@ -278,6 +281,31 @@ class QuestionService {
 
     picked.shuffle(random);
 
+    return picked;
+  }
+
+  /// Picks [perCategory] random questions from each category in [pool].
+  static List<Question> buildIronmanQuiz(
+    List<Question> pool, {
+    int perCategory = 5,
+    Random? random,
+  }) {
+    final rng = random ?? Random();
+    final Set<String> seen = {};
+    final Map<String, List<Question>> byCategory = {};
+
+    for (final question in pool) {
+      if (!seen.add(question.question)) continue;
+      byCategory.putIfAbsent(question.category, () => []).add(question);
+    }
+
+    final List<String> names = byCategory.keys.toList()..sort();
+    final List<Question> picked = [];
+    for (final name in names) {
+      final list = byCategory[name]!..shuffle(rng);
+      picked.addAll(list.take(perCategory));
+    }
+    picked.shuffle(rng);
     return picked;
   }
 }

@@ -121,6 +121,30 @@ class CertificateService {
     return info;
   }
 
+  static const String ironmanCategory = 'Ironman Challenge';
+
+  static Future<CertificateInfo?> recordIronmanCertificate({
+    required int score,
+    required int totalQuestions,
+  }) async {
+    if (totalQuestions <= 0 || score != totalQuestions) return null;
+
+    final certificates = await _loadCertificates();
+    final existing = certificates[ironmanCategory];
+    if (existing != null) return existing;
+
+    final DateTime now = DateTime.now();
+    final info = CertificateInfo(
+      category: ironmanCategory,
+      certificateId: _buildId('IRN', now),
+      issuedOn: now,
+      averagePercent: 100,
+    );
+    certificates[ironmanCategory] = info;
+    await _saveCertificates(certificates);
+    return info;
+  }
+
   // =========================================================
   // CERTIFICATES
   // =========================================================

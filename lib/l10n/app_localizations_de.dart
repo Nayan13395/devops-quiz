@@ -112,6 +112,72 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$earned von $total Zertifikaten verdient';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'Erreiche in jedem der $sets Sets mindestens $percent %, um ein Zertifikat zu erhalten.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'Noch 1 Set zum Freischalten';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'Noch $count Sets zum Freischalten';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'Kursabschlusszertifikat';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'Ich habe alle $sets $category-Quizsets in DevOps Quiz mit einem Durchschnitt von $percent % abgeschlossen und mein Kursabschlusszertifikat erhalten!\n\nIch baue meine Fähigkeiten Schritt für Schritt aus. Lern weiter und wachse weiter!\n\nStarte deine eigene Lernreise: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category – DevOps Quiz-Zertifikat';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'Mein Lernmeilenstein in $category';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'Das Teilen konnte nicht bestätigt werden. Du kannst das Zertifikat über „PDF herunterladen“ speichern.';
+
+  @override
+  String get certificateShareFailed => 'Das Zertifikat konnte nicht geteilt werden. Bitte versuche es erneut oder nutze „PDF herunterladen“.';
+
+  @override
+  String get certificateCertifyThat => 'Hiermit wird bescheinigt, dass';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'alle $sets Quizsets erfolgreich abgeschlossen hat in';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return '$category auf DevOps Quiz';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return 'mit einer Durchschnittspunktzahl von $percent %';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'Ausstellungsdatum';
+
+  @override
+  String get certificateIdLabel => 'Zertifikats-ID';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'Der Timer konnte nicht gespeichert werden. Versuche es erneut.';
+
+  @override
+  String get quizTimerUnlock45 => 'Mit 5 Zertifikaten, 500.000 Punkten oder Gutschein freischalten';
+
+  @override
+  String get quizTimerUnlock60 => 'Mit 10 Zertifikaten, 750.000 Punkten oder Gutschein freischalten';
+
+  @override
+  String get quizTimerUnlockOff => 'Mit Gutscheincode freischalten';
+
+  @override
+  String get masterUnlockedTitle => 'Master-Freischaltung!';
+
+  @override
+  String get masterUnlockedMessage => 'Alle Designs, Quizze, Zertifikate, Erfolge, Spiele und Timer-Optionen sind jetzt freigeschaltet.';
+
+  @override
+  String get switchToGridView => 'Zur Rasteransicht wechseln';
+
+  @override
+  String get switchToListView => 'Zur Listenansicht wechseln';
+
+  @override
+  String get reportEmailDialogTitle => 'Meldung per E-Mail senden';
+
+  @override
+  String get reportEmailNoApp => 'Keine E-Mail-App geöffnet.';
+
+  @override
+  String get reportEmailTo => 'An';
+
+  @override
+  String get reportEmailOpenDraft => 'E-Mail-Entwurf öffnen';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'Ironman-Belohnungsgutschein freigeschaltet!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'Löse diesen Gutschein unter Einstellungen -> Gutscheincode ein.';
 
   @override
   String get notificationSettingTitle => 'Benachrichtigungen';
@@ -562,6 +667,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get speedChallenge => 'Tempo-Challenge';
+
+  @override
+  String get challengeSpeedDesc => 'Beantworte 20 Fragen in 60 Sekunden.';
+
+  @override
+  String get challengePerfectTitle => 'Perfekte Herausforderung';
+
+  @override
+  String get challengePerfectDesc => 'Beantworte alle 15 Fragen richtig.';
+
+  @override
+  String get challengeSurvivalDesc => 'Eine falsche Antwort beendet die Herausforderung.';
+
+  @override
+  String get challengeRandomTitle => 'Zufallsherausforderung';
+
+  @override
+  String get challengeRandomDesc => '25 zufällige Fragen aus allen Kategorien.';
+
+  @override
+  String get challengeMarathonTitle => 'Marathon';
+
+  @override
+  String get challengeMarathonDesc => 'Schließe 100 Fragen ab.';
+
+  @override
+  String get challengeIronmanTitle => 'Ironman-Herausforderung';
+
+  @override
+  String get challengeIronmanDesc => 'Beantworte 5 zufällige Fragen aus jeder Kategorie richtig, um einen Gutschein, einen Erfolg und ein Zertifikat zu gewinnen.';
 
   @override
   String get dailyChallenge => 'Tägliche Challenge';
@@ -2520,6 +2655,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => 'Schließe 7 Tägliche Quizze ab.';
+
+  @override
+  String get achLocIronmanTitle => 'Ironman-Champion';
+
+  @override
+  String get achLocIronmanDescription => 'Beantworte in der Ironman-Herausforderung 5 zufällige Fragen aus jeder Kategorie richtig.';
 
   @override
   String get achLocDaily30Title => 'Täglicher Champion';

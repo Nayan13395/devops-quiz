@@ -112,6 +112,72 @@ class AppLocalizationsGom extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total मदलीं $earned प्रमाणपत्रां मेळ्ळीं';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'प्रमाणपत्र मेळोवपाक सगळ्या $sets संचांनी दरेकांत उण्यांत उणे $percent% गुण मेळयात.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'उगडपाक आनीक 1 संच उरला';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'उगडपाक आनीक $count संच उरल्यात';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'अभ्यासक्रम पूर्णता प्रमाणपत्र';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'हांवें DevOps Quiz चेर $category चे सगळे $sets प्रस्नसंच सरासरी $percent% गुणांनी पूर्ण करून म्हजें अभ्यासक्रम पूर्णता प्रमाणपत्र मेळयलें!\n\nएकेक आव्हान जिखत म्हजें कसब वाडयतां. शिकत रावात आनी मुखार वचात!\n\nतुमची शिकपाची वाटचाल सुरू करात: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz प्रमाणपत्र';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'म्हजो $category शिकपाचो टप्पो';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'शेअर करपाची खात्री जावंक ना. प्रमाणपत्र जतन करपाक PDF डाउनलोड करात वापरूंक शकतात.';
+
+  @override
+  String get certificateShareFailed => 'प्रमाणपत्र शेअर करूंक जमना. कृपया परत यत्न करात वा PDF डाउनलोड करात वापरात.';
+
+  @override
+  String get certificateCertifyThat => 'ह्या द्वारे प्रमाणित केलें आसा की';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'यशस्वीपणान सगळे $sets प्रस्नसंच पूर्ण केल्यात';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz चेर $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return 'सरासरी $percent% गुणांनी';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'दिल्ल्याची तारीख';
+
+  @override
+  String get certificateIdLabel => 'प्रमाणपत्र ID';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsGom extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'टायमर जतन जावंक ना. परत यत्न करात.';
+
+  @override
+  String get quizTimerUnlock45 => '5 प्रमाणपत्रां, 5,00,000 गुणां वा कूपनान उगडात';
+
+  @override
+  String get quizTimerUnlock60 => '10 प्रमाणपत्रां, 7,50,000 गुणां वा कूपनान उगडात';
+
+  @override
+  String get quizTimerUnlockOff => 'कूपन कोडान उगडात';
+
+  @override
+  String get masterUnlockedTitle => 'मास्टर अनलॉक!';
+
+  @override
+  String get masterUnlockedMessage => 'सगळे थीम, प्रस्नमंजुशा, प्रमाणपत्रां, येस, खेळ आनी टायमर पर्याय आतां उगडले आसात.';
+
+  @override
+  String get switchToGridView => 'ग्रिड दृश्यांत बदलात';
+
+  @override
+  String get switchToListView => 'वळेर दृश्यांत बदलात';
+
+  @override
+  String get reportEmailDialogTitle => 'ईमेलान अहवाल धाडात';
+
+  @override
+  String get reportEmailNoApp => 'खंयचेंच ईमेल ॲप उगडलें ना.';
+
+  @override
+  String get reportEmailTo => 'प्रति';
+
+  @override
+  String get reportEmailOpenDraft => 'ईमेल मसुदो उगडात';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'आयर्नमॅन इनाम कूपन उगडलां!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'हें कूपन सेटिंग्ज -> कूपन कोडांत रिडीम करात.';
 
   @override
   String get notificationSettingTitle => 'सुचोवण्यो';
@@ -562,6 +667,36 @@ class AppLocalizationsGom extends AppLocalizations {
 
   @override
   String get speedChallenge => 'वेगाचें आव्हान';
+
+  @override
+  String get challengeSpeedDesc => '60 सेकंदांनी 20 प्रस्नांची जाप दियात.';
+
+  @override
+  String get challengePerfectTitle => 'परफेक्ट आव्हान';
+
+  @override
+  String get challengePerfectDesc => 'सगळ्या 15 प्रस्नांची बरोबर जाप दियात.';
+
+  @override
+  String get challengeSurvivalDesc => 'एक चुकीची जाप आव्हान सोंपयता.';
+
+  @override
+  String get challengeRandomTitle => 'यादृच्छिक आव्हान';
+
+  @override
+  String get challengeRandomDesc => 'सगळ्या विभागांतले 25 यादृच्छिक प्रस्न.';
+
+  @override
+  String get challengeMarathonTitle => 'मॅरेथॉन';
+
+  @override
+  String get challengeMarathonDesc => '100 प्रस्न पूर्ण करात.';
+
+  @override
+  String get challengeIronmanTitle => 'आयर्नमॅन आव्हान';
+
+  @override
+  String get challengeIronmanDesc => 'कूपन, येस आनी प्रमाणपत्र जिखपाक दरेक विभागांतले 5 यादृच्छिक प्रस्न बरोबर सोडयात.';
 
   @override
   String get dailyChallenge => 'दिसपट्टें आव्हान';
@@ -2520,6 +2655,12 @@ class AppLocalizationsGom extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 दिसाळी क्विझ पुराय कर.';
+
+  @override
+  String get achLocIronmanTitle => 'आयर्नमॅन चॅम्पियन';
+
+  @override
+  String get achLocIronmanDescription => 'आयर्नमॅन आव्हानांत दरेक विभागांतले 5 यादृच्छिक प्रस्न बरोबर सोडयात.';
 
   @override
   String get achLocDaily30Title => 'दिसाळो चॅम्पियन';

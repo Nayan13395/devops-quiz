@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 import '../../models/challenge.dart';
 import '../../services/point_service.dart';
 
@@ -9,6 +10,7 @@ class ChallengeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 20),
@@ -39,7 +41,7 @@ class ChallengeBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  challenge.title,
+                  challenge.localizedTitle(l10n),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 18,
@@ -49,7 +51,7 @@ class ChallengeBanner extends StatelessWidget {
                 const SizedBox(height: 4),
 
                 Text(
-                  challenge.description,
+                  challenge.localizedDescription(l10n),
                   style: TextStyle(color: Colors.grey.shade700),
                 ),
               ],

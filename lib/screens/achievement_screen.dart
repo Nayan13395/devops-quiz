@@ -18,6 +18,7 @@ class AchievementScreen extends StatefulWidget {
 
 class _AchievementScreenState extends State<AchievementScreen> {
   late final achievements = AchievementService.getAchievements();
+  bool _isGridView = false;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +32,23 @@ class _AchievementScreenState extends State<AchievementScreen> {
       'cert': (text.certificates, Icons.workspace_premium_outlined),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(text.achievements)),
+      appBar: AppBar(
+        title: Text(text.achievements),
+        actions: [
+          IconButton(
+            key: const ValueKey('achievements-view-toggle'),
+            tooltip: _isGridView
+                ? text.switchToListView
+                : text.switchToGridView,
+            onPressed: () => setState(() => _isGridView = !_isGridView),
+            icon: Icon(
+              _isGridView
+                  ? Icons.view_list_rounded
+                  : Icons.grid_view_rounded,
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: FutureBuilder(
           future: achievements,
@@ -46,6 +63,90 @@ class _AchievementScreenState extends State<AchievementScreen> {
             }
             final colors = Theme.of(context).colorScheme;
             var offset = 0;
+            final entries = groups.entries.toList();
+            if (_isGridView) {
+              return LayoutBuilder(
+                builder: (context, constraints) {
+                  final cols = constraints.maxWidth >= 900
+                      ? 4
+                      : constraints.maxWidth >= 600
+                      ? 3
+                      : 2;
+                  return GridView.builder(
+                    padding: const EdgeInsets.all(16),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: cols,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: 1.05,
+                    ),
+                    itemCount: entries.length,
+                    itemBuilder: (context, index) {
+                      final entry = entries[index];
+                      final items = entry.value
+                        ..sort(
+                          (first, second) =>
+                              first.target.compareTo(second.target),
+                        );
+                      final (label, icon) =
+                          categories[entry.key] ??
+                          (
+                            achievementText(context, items.first).title,
+                            Icons.verified_outlined,
+                          );
+                      final earned =
+                          items.where((item) => item.unlocked).length;
+                      final firstColor = offset;
+                      offset += items.length;
+                      return Card(
+                        key: ValueKey('achievement-category-${entry.key}'),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) =>
+                                  _PathScreen(label, items, firstColor),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: colors.primaryContainer,
+                                  foregroundColor: colors.onPrimaryContainer,
+                                  child: Icon(icon),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  label,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                LinearProgressIndicator(
+                                  value: earned / items.length,
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  '$earned/${items.length}',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              );
+            }
             return ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               children: groups.entries.map((entry) {

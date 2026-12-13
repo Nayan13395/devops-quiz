@@ -101,6 +101,35 @@ class AppThemeInfo {
   bool get isTimeLimitedRelease =>
       releaseDate != null ||
       annualFreePeriod == AnnualThemeFreePeriod.avengersDoomsday;
+
+  bool get isCombinationTheme =>
+      category == ThemeCategory.special ||
+      tertiaryColor != null ||
+      const {
+        AppThemeType.skyOrange,
+        AppThemeType.sunset,
+        AppThemeType.aurora,
+        AppThemeType.rainbow,
+        AppThemeType.dqSpecial,
+      }.contains(type);
+
+  List<Color> get gradientColors {
+    if (type == AppThemeType.dqSpecial || type == AppThemeType.rainbow) {
+      return const [
+        Color(0xFFE53935),
+        Color(0xFFFF9800),
+        Color(0xFFFDD835),
+        Color(0xFF43A047),
+        Color(0xFF039BE5),
+        Color(0xFF8E24AA),
+      ];
+    }
+    return [
+      primaryColor,
+      secondaryColor,
+      if (tertiaryColor != null) tertiaryColor!,
+    ];
+  }
 }
 
 class MovieReleaseDate {
@@ -230,8 +259,8 @@ class AppThemes {
       name: 'Sky Orange',
       emoji: '🌤️',
       requiredPoints: 175000,
-      primaryColor: Color(0xFF0277BD),
-      secondaryColor: Color(0xFFF57C00),
+      primaryColor: Color(0xFF2196F3),
+      secondaryColor: Color(0xFFFF6D00),
       brightness: Brightness.light,
     ),
 
@@ -805,6 +834,15 @@ class AppThemes {
 
   static AppThemeInfo getTheme(AppThemeType type) {
     return all.firstWhere((theme) => theme.type == type);
+  }
+
+  static LinearGradient? backgroundGradient(AppThemeInfo theme) {
+    if (!theme.isCombinationTheme) return null;
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: theme.gradientColors,
+    );
   }
 
   static bool isUnlocked(AppThemeInfo theme, int totalPoints, {DateTime? now}) {

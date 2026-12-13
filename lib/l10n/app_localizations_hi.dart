@@ -112,6 +112,72 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total में से $earned प्रमाणपत्र अर्जित किए गए';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'प्रमाणपत्र पाने के लिए सभी $sets सेटों में से प्रत्येक में कम से कम $percent% स्कोर करें।';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'अनलॉक करने के लिए 1 और सेट बाकी';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'अनलॉक करने के लिए $count और सेट बाकी';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'कोर्स पूर्णता प्रमाणपत्र';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'मैंने DevOps Quiz पर $category के सभी $sets क्विज़ सेट $percent% औसत के साथ पूरे किए और अपना कोर्स पूर्णता प्रमाणपत्र अर्जित किया!\n\nएक-एक चुनौती के साथ अपना कौशल बढ़ा रहा हूँ। सीखते रहें और आगे बढ़ते रहें!\n\nअपनी सीखने की यात्रा शुरू करें: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz प्रमाणपत्र';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'मेरा $category सीखने का मील का पत्थर';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'साझा करने की पुष्टि नहीं हो सकी। प्रमाणपत्र सहेजने के लिए आप PDF डाउनलोड करें का उपयोग कर सकते हैं।';
+
+  @override
+  String get certificateShareFailed => 'प्रमाणपत्र साझा नहीं किया जा सका। कृपया पुनः प्रयास करें या PDF डाउनलोड करें का उपयोग करें।';
+
+  @override
+  String get certificateCertifyThat => 'यह प्रमाणित किया जाता है कि';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'ने सभी $sets क्विज़ सेट सफलतापूर्वक पूरे कर लिए हैं';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz पर $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '$percent% औसत स्कोर के साथ';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'जारी करने की तिथि';
+
+  @override
+  String get certificateIdLabel => 'प्रमाणपत्र आईडी';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'टाइमर सहेजा नहीं जा सका। फिर कोशिश करें।';
+
+  @override
+  String get quizTimerUnlock45 => '5 प्रमाणपत्र, 5,00,000 अंक या कूपन से अनलॉक करें';
+
+  @override
+  String get quizTimerUnlock60 => '10 प्रमाणपत्र, 7,50,000 अंक या कूपन से अनलॉक करें';
+
+  @override
+  String get quizTimerUnlockOff => 'कूपन कोड से अनलॉक करें';
+
+  @override
+  String get masterUnlockedTitle => 'मास्टर अनलॉक!';
+
+  @override
+  String get masterUnlockedMessage => 'सभी थीम, क्विज़, प्रमाणपत्र, उपलब्धियाँ, गेम और टाइमर विकल्प अब अनलॉक हो गए हैं।';
+
+  @override
+  String get switchToGridView => 'ग्रिड व्यू में बदलें';
+
+  @override
+  String get switchToListView => 'सूची व्यू में बदलें';
+
+  @override
+  String get reportEmailDialogTitle => 'ईमेल द्वारा रिपोर्ट भेजें';
+
+  @override
+  String get reportEmailNoApp => 'कोई ईमेल ऐप नहीं खुला।';
+
+  @override
+  String get reportEmailTo => 'प्रति';
+
+  @override
+  String get reportEmailOpenDraft => 'ईमेल ड्राफ्ट खोलें';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'आयरनमैन इनाम कूपन अनलॉक हुआ!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'इस कूपन को सेटिंग्स -> कूपन कोड में रिडीम करें।';
 
   @override
   String get notificationSettingTitle => 'सूचनाएँ';
@@ -562,6 +667,36 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get speedChallenge => 'स्पीड चैलेंज';
+
+  @override
+  String get challengeSpeedDesc => '60 सेकंड में 20 प्रश्नों के उत्तर दें।';
+
+  @override
+  String get challengePerfectTitle => 'परफ़ेक्ट चैलेंज';
+
+  @override
+  String get challengePerfectDesc => 'सभी 15 प्रश्नों के सही उत्तर दें।';
+
+  @override
+  String get challengeSurvivalDesc => 'एक गलत उत्तर चैलेंज समाप्त कर देता है।';
+
+  @override
+  String get challengeRandomTitle => 'रैंडम चैलेंज';
+
+  @override
+  String get challengeRandomDesc => 'सभी श्रेणियों से 25 यादृच्छिक प्रश्न।';
+
+  @override
+  String get challengeMarathonTitle => 'मैराथन';
+
+  @override
+  String get challengeMarathonDesc => '100 प्रश्न पूरे करें।';
+
+  @override
+  String get challengeIronmanTitle => 'आयरनमैन चैलेंज';
+
+  @override
+  String get challengeIronmanDesc => 'कूपन, उपलब्धि और प्रमाणपत्र जीतने के लिए हर श्रेणी से 5 यादृच्छिक प्रश्नों के सही उत्तर दें।';
 
   @override
   String get dailyChallenge => 'दैनिक चैलेंज';
@@ -2520,6 +2655,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 डेली क्विज़ पूरे करें।';
+
+  @override
+  String get achLocIronmanTitle => 'आयरनमैन चैंपियन';
+
+  @override
+  String get achLocIronmanDescription => 'आयरनमैन चैलेंज में हर श्रेणी से 5 यादृच्छिक प्रश्नों के सही उत्तर दें।';
 
   @override
   String get achLocDaily30Title => 'डेली चैंपियन';

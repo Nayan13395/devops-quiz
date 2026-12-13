@@ -177,31 +177,40 @@ class _UnlockDialogState extends State<_UnlockDialog> {
     final l10n = AppLocalizations.of(context)!;
     final achievement = widget.notice.achievement;
     final theme = widget.notice.theme;
+    final isMaster = widget.notice.isMaster;
     return PopScope(
       canPop: false,
       child: AlertDialog(
         key: ValueKey('unlock-${widget.notice.id}'),
         scrollable: true,
         icon: Text(
-          achievement?.icon ?? theme!.emoji,
+          isMaster ? '👑' : (achievement?.icon ?? theme!.emoji),
           style: const TextStyle(fontSize: 44),
         ),
         title: Text(
-          achievement != null ? l10n.achievementUnlocked : l10n.themeUnlocked,
+          isMaster
+              ? l10n.masterUnlockedTitle
+              : (achievement != null
+                    ? l10n.achievementUnlocked
+                    : l10n.themeUnlocked),
           textAlign: TextAlign.center,
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              achievement != null
-                  ? achievementText(context, achievement).title
-                  : themeDisplayName(context, theme!),
-              style: Theme.of(context).textTheme.titleLarge,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 12),
-            if (achievement != null) ...[
+            if (!isMaster) ...[
+              Text(
+                achievement != null
+                    ? achievementText(context, achievement).title
+                    : themeDisplayName(context, theme!),
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 12),
+            ],
+            if (isMaster)
+              Text(l10n.masterUnlockedMessage, textAlign: TextAlign.center)
+            else if (achievement != null) ...[
               Text(
                 achievementText(context, achievement).description,
                 textAlign: TextAlign.center,

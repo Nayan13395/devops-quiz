@@ -112,6 +112,72 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return 'تم الحصول على $earned من $total شهادة';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'احصل على $percent% على الأقل في كل من المجموعات الـ $sets للحصول على الشهادة.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'مجموعة واحدة متبقية للفتح';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return '$count مجموعات متبقية للفتح';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'شهادة إتمام الدورة';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'أكملت جميع مجموعات اختبارات $category الـ $sets في DevOps Quiz بمتوسط $percent% وحصلت على شهادة إتمام الدورة!\n\nأطوّر مهاراتي تحديًا بعد تحدٍ. واصل التعلم والتطور!\n\nابدأ رحلتك التعليمية: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - شهادة DevOps Quiz';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'إنجازي التعليمي في $category';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'تعذر تأكيد المشاركة. يمكنك استخدام تنزيل PDF لحفظ الشهادة.';
+
+  @override
+  String get certificateShareFailed => 'تعذر مشاركة الشهادة. حاول مرة أخرى أو استخدم تنزيل PDF.';
+
+  @override
+  String get certificateCertifyThat => 'نشهد بأن';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'قد أتمّ بنجاح جميع مجموعات الاختبار الـ $sets في';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return '$category على DevOps Quiz';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return 'بمتوسط درجات $percent%';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'تاريخ الإصدار';
+
+  @override
+  String get certificateIdLabel => 'معرّف الشهادة';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'تعذر حفظ المؤقت. حاول مجددًا.';
+
+  @override
+  String get quizTimerUnlock45 => 'افتحه بـ 5 شهادات أو 500,000 نقطة أو قسيمة';
+
+  @override
+  String get quizTimerUnlock60 => 'افتحه بـ 10 شهادات أو 750,000 نقطة أو قسيمة';
+
+  @override
+  String get quizTimerUnlockOff => 'افتحه باستخدام رمز القسيمة';
+
+  @override
+  String get masterUnlockedTitle => 'فتح شامل!';
+
+  @override
+  String get masterUnlockedMessage => 'تم فتح جميع السمات والاختبارات والشهادات والإنجازات والألعاب وخيارات المؤقت الآن.';
+
+  @override
+  String get switchToGridView => 'التبديل إلى عرض الشبكة';
+
+  @override
+  String get switchToListView => 'التبديل إلى عرض القائمة';
+
+  @override
+  String get reportEmailDialogTitle => 'إرسال البلاغ عبر البريد الإلكتروني';
+
+  @override
+  String get reportEmailNoApp => 'لم يتم فتح أي تطبيق بريد إلكتروني.';
+
+  @override
+  String get reportEmailTo => 'إلى';
+
+  @override
+  String get reportEmailOpenDraft => 'فتح مسودة البريد';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'تم فتح قسيمة مكافأة الرجل الحديدي!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'استبدل هذه القسيمة في الإعدادات -> رمز القسيمة.';
 
   @override
   String get notificationSettingTitle => 'الإشعارات';
@@ -562,6 +667,36 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get speedChallenge => 'تحدي السرعة';
+
+  @override
+  String get challengeSpeedDesc => 'أجب عن 20 سؤالاً في 60 ثانية.';
+
+  @override
+  String get challengePerfectTitle => 'التحدي المثالي';
+
+  @override
+  String get challengePerfectDesc => 'أجب عن جميع الأسئلة الـ 15 بشكل صحيح.';
+
+  @override
+  String get challengeSurvivalDesc => 'إجابة خاطئة واحدة تنهي التحدي.';
+
+  @override
+  String get challengeRandomTitle => 'التحدي العشوائي';
+
+  @override
+  String get challengeRandomDesc => '25 سؤالاً عشوائياً من جميع الفئات.';
+
+  @override
+  String get challengeMarathonTitle => 'الماراثون';
+
+  @override
+  String get challengeMarathonDesc => 'أكمل 100 سؤال.';
+
+  @override
+  String get challengeIronmanTitle => 'تحدي الرجل الحديدي';
+
+  @override
+  String get challengeIronmanDesc => 'أجب عن 5 أسئلة عشوائية من كل فئة بشكل صحيح للفوز بقسيمة وإنجاز وشهادة.';
 
   @override
   String get dailyChallenge => 'التحدي اليومي';
@@ -2520,6 +2655,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => 'أكمل 7 اختبارات يومية.';
+
+  @override
+  String get achLocIronmanTitle => 'بطل الرجل الحديدي';
+
+  @override
+  String get achLocIronmanDescription => 'أجب عن 5 أسئلة عشوائية من كل فئة بشكل صحيح في تحدي الرجل الحديدي.';
 
   @override
   String get achLocDaily30Title => 'بطل اليوم';

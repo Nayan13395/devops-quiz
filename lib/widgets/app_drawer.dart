@@ -18,7 +18,6 @@ import '../screens/settings_screen.dart';
 import '../screens/learning_screen.dart';
 import '../screens/welcome_screen.dart';
 import '../services/daily_quiz_service.dart';
-import '../services/point_service.dart';
 import '../services/user_profile_service.dart';
 
 class AppDrawer extends StatelessWidget {
@@ -45,6 +44,7 @@ class AppDrawer extends StatelessWidget {
       return l10n?.accountWelcomeGuest ?? 'Guest';
     }
 
+    final locale = Localizations.localeOf(context);
     final String name = UserProfileService.displayName.trim();
 
     if (name.isEmpty || name == 'Guest') {
@@ -52,10 +52,10 @@ class AppDrawer extends StatelessWidget {
       if (first.isEmpty || first == 'Guest') {
         return l10n?.accountWelcomeUser ?? 'User';
       }
-      return first;
+      return UserProfileService.localizeName(first, locale);
     }
 
-    return name;
+    return UserProfileService.localizeName(name, locale);
   }
 
   // =========================================================
@@ -104,23 +104,6 @@ class AppDrawer extends StatelessWidget {
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        FutureBuilder<int>(
-                          future: PointService.getTotalPoints(),
-                          builder: (context, snapshot) {
-                            final points = snapshot.data ?? 0;
-                            return Text(
-                              '${formatPointValue(points)} ${AppLocalizations.of(context)!.pointsShort}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            );
-                          },
                         ),
                       ],
                     ),
@@ -703,6 +686,16 @@ class _UserProfileAvatarState extends State<_UserProfileAvatar> {
 
   Widget _buildInitialAvatar(BuildContext context) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    final String rawName = UserProfileService.displayName.trim();
+    final String localized = (rawName.isNotEmpty && rawName != 'Guest')
+        ? UserProfileService.localizeName(
+            rawName,
+            Localizations.localeOf(context),
+          )
+        : '';
+    final String initial = localized.isNotEmpty
+        ? localized.characters.first.toUpperCase()
+        : _initial;
 
     return Container(
       width: 60,
@@ -714,7 +707,7 @@ class _UserProfileAvatarState extends State<_UserProfileAvatar> {
         border: Border.all(color: colorScheme.outlineVariant, width: 1.5),
       ),
       child: Text(
-        _initial,
+        initial,
         style: TextStyle(
           fontSize: 26,
           fontWeight: FontWeight.bold,

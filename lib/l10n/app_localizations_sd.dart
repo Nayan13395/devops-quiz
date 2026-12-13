@@ -112,6 +112,72 @@ class AppLocalizationsSd extends AppLocalizations {
   }
 
   @override
+  String certificateEarnedSummary(int earned, int total) {
+    return '$total مان $earned سرٽيفڪيٽ حاصل ٿيا';
+  }
+
+  @override
+  String certificateUnlockRule(int percent, int sets) {
+    return 'سرٽيفڪيٽ حاصل ڪرڻ لاءِ سڀني $sets سيٽن مان هر هڪ ۾ گهٽ ۾ گهٽ $percent% اسڪور ڪريو.';
+  }
+
+  @override
+  String get certificateOneMoreSetToUnlock => 'کولڻ لاءِ 1 وڌيڪ سيٽ باقي';
+
+  @override
+  String certificateMoreSetsToUnlock(int count) {
+    return 'کولڻ لاءِ $count وڌيڪ سيٽ باقي';
+  }
+
+  @override
+  String get certificateCourseCompletionTitle => 'ڪورس مڪمل ڪرڻ جو سرٽيفڪيٽ';
+
+  @override
+  String certificateShareText(int sets, String category, int percent, String url) {
+    return 'مون DevOps Quiz تي $category جا سڀ $sets ڪوئز سيٽ $percent% اوسط سان مڪمل ڪيا ۽ پنهنجو ڪورس مڪمل ڪرڻ جو سرٽيفڪيٽ حاصل ڪيو!\n\nهڪ هڪ چئلينج سان پنهنجي مهارت وڌائي رهيو آهيان. سکڻ جاري رکو ۽ اڳتي وڌو!\n\nپنهنجو سکيا جو سفر شروع ڪريو: $url\n\n#DevOps #ContinuousLearning #LearningJourney';
+  }
+
+  @override
+  String certificateShareTitle(String category) {
+    return '$category - DevOps Quiz سرٽيفڪيٽ';
+  }
+
+  @override
+  String certificateShareSubject(String category) {
+    return 'منهنجي $category سکيا جو سنگ ميل';
+  }
+
+  @override
+  String get certificateShareUnavailable => 'شيئر ڪرڻ جي تصديق نه ٿي سگهي. سرٽيفڪيٽ محفوظ ڪرڻ لاءِ توهان PDF ڊائونلوڊ ڪريو استعمال ڪري سگهو ٿا.';
+
+  @override
+  String get certificateShareFailed => 'سرٽيفڪيٽ شيئر نه ٿي سگهيو. مهرباني ڪري ٻيهر ڪوشش ڪريو يا PDF ڊائونلوڊ ڪريو استعمال ڪريو.';
+
+  @override
+  String get certificateCertifyThat => 'هن ذريعي تصديق ڪجي ٿي ته';
+
+  @override
+  String certificateCompletedSets(int sets) {
+    return 'ڪاميابيءَ سان سڀ $sets ڪوئز سيٽ مڪمل ڪيا آهن';
+  }
+
+  @override
+  String certificateCategoryOnApp(String category) {
+    return 'DevOps Quiz تي $category';
+  }
+
+  @override
+  String certificateAverageScore(int percent) {
+    return '$percent% اوسط اسڪور سان';
+  }
+
+  @override
+  String get certificateDateOfIssue => 'جاري ٿيڻ جي تاريخ';
+
+  @override
+  String get certificateIdLabel => 'سرٽيفڪيٽ ID';
+
+  @override
   String get accountWelcomeContinueGitHub => 'Continue with GitHub';
 
   @override
@@ -134,6 +200,45 @@ class AppLocalizationsSd extends AppLocalizations {
 
   @override
   String get quizTimerSaveFailed => 'ٽائمر محفوظ نه ٿيو. ٻيهر ڪوشش ڪريو.';
+
+  @override
+  String get quizTimerUnlock45 => '5 سرٽيفڪيٽن، 5,00,000 پوائنٽن يا ڪوپن سان کوليو';
+
+  @override
+  String get quizTimerUnlock60 => '10 سرٽيفڪيٽن، 7,50,000 پوائنٽن يا ڪوپن سان کوليو';
+
+  @override
+  String get quizTimerUnlockOff => 'ڪوپن ڪوڊ سان کوليو';
+
+  @override
+  String get masterUnlockedTitle => 'ماسٽر ان لاڪ!';
+
+  @override
+  String get masterUnlockedMessage => 'سڀئي ٿيمون، ڪوئز، سرٽيفڪيٽ، ڪاميابيون، رانديون ۽ ٽائمر جا اختيار هاڻي کليل آهن.';
+
+  @override
+  String get switchToGridView => 'گرڊ منظر ڏانهن وڃو';
+
+  @override
+  String get switchToListView => 'لسٽ منظر ڏانهن وڃو';
+
+  @override
+  String get reportEmailDialogTitle => 'اي ميل ذريعي رپورٽ موڪليو';
+
+  @override
+  String get reportEmailNoApp => 'ڪو به اي ميل ايپ نه کليو.';
+
+  @override
+  String get reportEmailTo => 'ڏانهن';
+
+  @override
+  String get reportEmailOpenDraft => 'اي ميل مسودو کوليو';
+
+  @override
+  String get ironmanCouponEarnedTitle => 'آئرن مين انعام ڪوپن کلي ويو!';
+
+  @override
+  String get ironmanCouponEarnedHint => 'سيٽنگون -> ڪوپن ڪوڊ ۾ هي ڪوپن استعمال ڪريو.';
 
   @override
   String get notificationSettingTitle => 'اطلاع';
@@ -562,6 +667,36 @@ class AppLocalizationsSd extends AppLocalizations {
 
   @override
   String get speedChallenge => 'رفتار جو چئلينج';
+
+  @override
+  String get challengeSpeedDesc => '60 سيڪنڊن ۾ 20 سوالن جا جواب ڏيو.';
+
+  @override
+  String get challengePerfectTitle => 'مڪمل چئلينج';
+
+  @override
+  String get challengePerfectDesc => 'سڀني 15 سوالن جا صحيح جواب ڏيو.';
+
+  @override
+  String get challengeSurvivalDesc => 'هڪ غلط جواب چئلينج ختم ڪري ٿو.';
+
+  @override
+  String get challengeRandomTitle => 'بي ترتيب چئلينج';
+
+  @override
+  String get challengeRandomDesc => 'سڀني درجن مان 25 بي ترتيب سوال.';
+
+  @override
+  String get challengeMarathonTitle => 'ميراٿون';
+
+  @override
+  String get challengeMarathonDesc => '100 سوال مڪمل ڪريو.';
+
+  @override
+  String get challengeIronmanTitle => 'آئرن مين چئلينج';
+
+  @override
+  String get challengeIronmanDesc => 'ڪوپن، ڪاميابي ۽ سرٽيفڪيٽ کٽڻ لاءِ هر درجي مان 5 بي ترتيب سوالن جا صحيح جواب ڏيو.';
 
   @override
   String get dailyChallenge => 'روزاني چئلينج';
@@ -2520,6 +2655,12 @@ class AppLocalizationsSd extends AppLocalizations {
 
   @override
   String get achLocDaily7Description => '7 روزانو ڪوئز مڪمل ڪريو.';
+
+  @override
+  String get achLocIronmanTitle => 'آئرن مين چيمپيئن';
+
+  @override
+  String get achLocIronmanDescription => 'آئرن مين چئلينج ۾ هر درجي مان 5 بي ترتيب سوالن جا صحيح جواب ڏيو.';
 
   @override
   String get achLocDaily30Title => 'روزانو چيمپيئن';
